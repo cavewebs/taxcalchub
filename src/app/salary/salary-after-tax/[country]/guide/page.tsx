@@ -24,6 +24,9 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   return {
     title: `${country.name} Income Tax Guide – Rates, Deductions & Filing | TaxCalcBase`,
     description: `Complete guide to income tax in ${country.name}. Learn about tax brackets, deductions, filing deadlines, and special rules for expats.`,
+    alternates: {
+      canonical: `/salary/salary-after-tax/${slug}/guide/`,
+    },
   };
 }
 

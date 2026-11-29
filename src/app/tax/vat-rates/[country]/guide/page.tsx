@@ -24,6 +24,9 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   return {
     title: `${country.name} VAT Guide – Rates, Registration & Compliance | TaxCalcBase`,
     description: `Complete guide to VAT in ${country.name}. Standard and reduced rates, registration thresholds, filing requirements, and cross-border rules.`,
+    alternates: {
+      canonical: `/tax/vat-rates/${slug}/guide/`,
+    },
   };
 }
 

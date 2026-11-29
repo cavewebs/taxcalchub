@@ -14,6 +14,9 @@ import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "US Sales Tax Comparison – All 50 States + DC | TaxCalcBase",
   description: "Compare state, local, and combined sales tax rates across all 50 US states and DC. Interactive map and sortable table with official source links.",
+  alternates: {
+    canonical: "/compare/us-sales-tax/",
+  },
 };
 
 const breadcrumbItems = [

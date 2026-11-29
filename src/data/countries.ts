@@ -26,6 +26,8 @@ export interface Country {
   lastUpdated: string;
   /** Tax year the data applies to */
   taxYear: string;
+  /** For Canada: available provinces/territories */
+  provinces?: string[];
 }
 
 export const countries: Country[] = [
@@ -128,6 +130,7 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    provinces: ["ON", "BC", "QC", "AB", "MB", "SK", "NB", "NS", "PE", "NL", "NT", "NU", "YT"],
   },
   {
     // 2024-25 / 2025-26 Australia — Stage 3 tax cuts

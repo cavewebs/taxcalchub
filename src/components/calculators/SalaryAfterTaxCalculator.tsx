@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { countries } from "@/data/countries";
-import { calculateTaxFromBrackets, calculateSocialSecurity, getMarginalRate } from "@/lib/calculators";
+import { canadaProvinces, getProvinceByCode } from "@/data/canada-provinces";
+import { calculateTaxFromBrackets, calculateSocialSecurity, getMarginalRate, calculateCombinedCanadaTax } from "@/lib/calculators";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
 import CalculatorCard from "@/components/CalculatorCard";
 
@@ -20,6 +21,7 @@ export default function SalaryAfterTaxCalculator({
   const [selectedSlug, setSelectedSlug] = useState<string>(
     initialCountry.slug
   );
+  const [selectedProvince, setSelectedProvince] = useState<string>("ON");
   const [results, setResults] = useState<{
     gross: number;
     personalAllowance: number;
@@ -28,10 +30,15 @@ export default function SalaryAfterTaxCalculator({
     socialSecurity: number;
     net: number;
     taxRate: number;
+    federalTax?: number;
+    provincialTax?: number;
+    provinceName?: string;
   } | null>(null);
 
   const selectedCountry =
     countries.find((c) => c.slug === selectedSlug) ?? countries[0];
+  const isCanada = selectedCountry.slug === "canada";
+  const province = isCanada ? getProvinceByCode(selectedProvince) : undefined;
 
   function handleCalculate(e: React.FormEvent) {
     e.preventDefault();
@@ -43,20 +50,45 @@ export default function SalaryAfterTaxCalculator({
       max: b.max ?? Infinity,
     }));
 
-    const incomeTax = calculateTaxFromBrackets(
-      annualSalary,
-      bracketsWithMax,
-      selectedCountry.personalAllowance
-    );
     const ssBracketsWithMax = selectedCountry.socialSecurityBrackets.map((b) => ({
       ...b,
       max: b.max ?? Infinity,
     }));
     const socialSecurity = calculateSocialSecurity(annualSalary, ssBracketsWithMax);
+
+    let incomeTax: number;
+    let federalTax: number | undefined;
+    let provincialTax: number | undefined;
+    let provinceName: string | undefined;
+    const pa = Math.min(selectedCountry.personalAllowance, annualSalary);
+
+    if (isCanada && province) {
+      const provincialBracketsWithMax = province.taxBrackets.map((b) => ({
+        ...b,
+        max: b.max ?? Infinity,
+      }));
+      const combined = calculateCombinedCanadaTax(
+        annualSalary,
+        bracketsWithMax,
+        selectedCountry.personalAllowance,
+        provincialBracketsWithMax,
+        province.personalAllowance
+      );
+      incomeTax = combined.totalTax;
+      federalTax = combined.federalTax;
+      provincialTax = combined.provincialTax;
+      provinceName = province.name;
+    } else {
+      incomeTax = calculateTaxFromBrackets(
+        annualSalary,
+        bracketsWithMax,
+        selectedCountry.personalAllowance
+      );
+    }
+
     const net = annualSalary - incomeTax - socialSecurity;
     const taxRate = getMarginalRate(annualSalary, bracketsWithMax, selectedCountry.personalAllowance);
 
-    const pa = Math.min(selectedCountry.personalAllowance, annualSalary);
     setResults({
       gross: annualSalary,
       personalAllowance: pa,
@@ -65,6 +97,9 @@ export default function SalaryAfterTaxCalculator({
       socialSecurity,
       net,
       taxRate,
+      federalTax,
+      provincialTax,
+      provinceName,
     });
   }
 
@@ -117,6 +152,32 @@ export default function SalaryAfterTaxCalculator({
           </div>
         )}
 
+        {isCanada && (
+          <div>
+            <label
+              htmlFor="province"
+              className="mb-1 block text-sm font-medium text-foreground"
+            >
+              Province / Territory
+            </label>
+            <select
+              id="province"
+              value={selectedProvince}
+              onChange={(e) => setSelectedProvince(e.target.value)}
+              className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-background"
+            >
+              {canadaProvinces.map((p) => (
+                <option key={p.code} value={p.code}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Calculates combined federal + provincial income tax
+            </p>
+          </div>
+        )}
+
         <button
           type="submit"
           className="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
@@ -155,12 +216,31 @@ export default function SalaryAfterTaxCalculator({
                 {formatCurrency(results.taxableIncome, sym)}
               </p>
             </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Income Tax</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.incomeTax, sym)}
-              </p>
-            </div>
+            {isCanada && results.provinceName ? (
+              <>
+                <div className="rounded-lg bg-muted p-4">
+                  <p className="text-sm text-muted-foreground">Federal Income Tax</p>
+                  <p className="text-xl font-bold text-foreground">
+                    {formatCurrency(results.federalTax ?? 0, sym)}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-muted p-4">
+                  <p className="text-sm text-muted-foreground">
+                    {results.provinceName} Provincial Tax
+                  </p>
+                  <p className="text-xl font-bold text-foreground">
+                    {formatCurrency(results.provincialTax ?? 0, sym)}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-lg bg-muted p-4">
+                <p className="text-sm text-muted-foreground">Income Tax</p>
+                <p className="text-xl font-bold text-foreground">
+                  {formatCurrency(results.incomeTax, sym)}
+                </p>
+              </div>
+            )}
             <div className="rounded-lg bg-muted p-4">
               <p className="text-sm text-muted-foreground">{ssLabel}</p>
               <p className="text-xl font-bold text-foreground">

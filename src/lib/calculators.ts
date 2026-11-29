@@ -127,3 +127,38 @@ export function calculateSalesTax(
     total: amount + stateTax + localTax,
   };
 }
+
+/**
+ * Calculate combined federal + provincial tax for Canada
+ * Returns federal tax, provincial tax, and total tax
+ */
+export function calculateCombinedCanadaTax(
+  income: number,
+  federalBrackets: TaxBracket[],
+  federalPersonalAllowance: number,
+  provincialBrackets: TaxBracket[],
+  provincialPersonalAllowance: number
+): { federalTax: number; provincialTax: number; totalTax: number } {
+  const federalTaxableIncome = Math.max(0, income - federalPersonalAllowance);
+  const provincialTaxableIncome = Math.max(0, income - provincialPersonalAllowance);
+
+  let federalTax = 0;
+  for (const bracket of federalBrackets) {
+    if (federalTaxableIncome <= bracket.min) break;
+    const taxableInBracket = Math.min(federalTaxableIncome, bracket.max ?? Infinity) - bracket.min;
+    federalTax += taxableInBracket * bracket.rate;
+  }
+
+  let provincialTax = 0;
+  for (const bracket of provincialBrackets) {
+    if (provincialTaxableIncome <= bracket.min) break;
+    const taxableInBracket = Math.min(provincialTaxableIncome, bracket.max ?? Infinity) - bracket.min;
+    provincialTax += taxableInBracket * bracket.rate;
+  }
+
+  return {
+    federalTax,
+    provincialTax,
+    totalTax: federalTax + provincialTax,
+  };
+}

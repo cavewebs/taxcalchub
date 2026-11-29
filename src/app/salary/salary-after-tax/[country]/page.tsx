@@ -91,6 +91,40 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
 
         <AdPlaceholder slot="below-calculator" className="mt-8" />
 
+        <section className="mt-8 rounded-lg border border-card-border bg-card p-6">
+          <h3 className="text-sm font-semibold text-foreground">Data Sources & Freshness</h3>
+          <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Tax Year</dt>
+              <dd className="font-medium text-foreground">{country.taxYear}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Last Updated</dt>
+              <dd className="font-medium text-foreground">{country.lastUpdated}</dd>
+            </div>
+          </dl>
+          {country.sources.length > 0 && (
+            <div className="mt-4">
+              <dt className="text-sm font-medium text-muted-foreground">Sources</dt>
+              <ul className="mt-2 space-y-1 text-sm">
+                {country.sources.map((source, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      {source.label}
+                    </a>
+                    <span className="text-muted-foreground">(retrieved {source.retrieved})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
         <section className="mt-10 space-y-4 text-foreground leading-relaxed">
           <h2 className="text-2xl font-semibold">
             Understanding Your Take-Home Pay in {country.name}

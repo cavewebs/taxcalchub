@@ -137,7 +137,14 @@ export function GuideContent({
             <h2 className="text-2xl font-semibold text-foreground mb-4">Related Resources</h2>
             <ul className="space-y-2">
               {relatedLinks.map((link) => {
-                const isExternal = link.href.startsWith("http");
+                const isExternal = (() => {
+                  try {
+                    const url = new URL(link.href, "https://taxcalcbase.com");
+                    return url.origin !== "https://taxcalcbase.com";
+                  } catch {
+                    return true;
+                  }
+                })();
                 return (
                   <li key={link.href}>
                     <a

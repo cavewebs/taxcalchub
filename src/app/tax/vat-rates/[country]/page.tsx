@@ -10,7 +10,7 @@ import SiloLinks from "@/components/SiloLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import VATCalculator from "@/components/calculators/VATCalculator";
 import { vatRates } from "@/data/vat-rates";
-import { formatPercent } from "@/lib/formatting";
+import { formatPercent, isSafeUrl } from "@/lib/formatting";
 
 interface PageProps {
   params: Promise<{ country: string }>;
@@ -130,19 +130,21 @@ export default async function CountryVATPage({ params }: PageProps) {
             <div className="mt-4">
               <dt className="text-sm font-medium text-muted-foreground">Sources</dt>
               <ul className="mt-2 space-y-1 text-sm">
-                {data.sources.map((source, idx) => (
-                  <li key={idx} className="flex items-center gap-2">
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      {source.label}
-                    </a>
-                    <span className="text-muted-foreground">(retrieved {source.retrieved})</span>
-                  </li>
-                ))}
+                {data.sources
+                  .filter((source) => isSafeUrl(source.url))
+                  .map((source, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline"
+                      >
+                        {source.label}
+                      </a>
+                      <span className="text-muted-foreground">(retrieved {source.retrieved})</span>
+                    </li>
+                  ))}
               </ul>
             </div>
           )}

@@ -23,3 +23,16 @@ export function slugToTitle(slug: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+/**
+ * Validates that a URL uses a safe scheme (http: or https:).
+ * Prevents XSS/open redirect via javascript: or data: URLs.
+ */
+export function isSafeUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}

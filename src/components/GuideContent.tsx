@@ -136,16 +136,25 @@ export function GuideContent({
           <section className="mb-12">
             <h2 className="text-2xl font-semibold text-foreground mb-4">Related Resources</h2>
             <ul className="space-y-2">
-              {relatedLinks.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="text-primary hover:underline flex items-center gap-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {relatedLinks.map((link) => {
+                const isExternal = link.href.startsWith("http");
+                return (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      className="text-primary hover:underline flex items-center gap-2"
+                      {...(isExternal
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                      {link.label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

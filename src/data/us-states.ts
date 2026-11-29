@@ -8,6 +8,12 @@ export interface UsState {
   avgLocalRate: number;
   /** Combined state + average local rate as a percentage */
   combinedRate: number;
+  /** Official sources for this state's sales tax data */
+  sources: { label: string; url: string; retrieved: string }[];
+  /** ISO date when data was last updated */
+  lastUpdated: string;
+  /** Tax year the data applies to */
+  taxYear: string;
 }
 
 // Source: Tax Foundation, State and Local Sales Tax Rates, January 1, 2026
@@ -20,6 +26,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.0,
     avgLocalRate: 5.46,
     combinedRate: 9.46,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Alabama Department of Revenue", url: "https://revenue.alabama.gov/sales-use/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "alaska",
@@ -28,6 +40,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 0.0,
     avgLocalRate: 1.82,
     combinedRate: 1.82,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Alaska DOR Local Sales Tax", url: "https://www.tax.alaska.gov/programs/programs/index.aspx?60640", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "arizona",
@@ -36,6 +54,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.6,
     avgLocalRate: 2.92,
     combinedRate: 8.52,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Arizona DOR Transaction Privilege Tax", url: "https://azdor.gov/transaction-privilege-tax-tpt", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "arkansas",
@@ -44,6 +68,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.5,
     avgLocalRate: 2.96,
     combinedRate: 9.46,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Arkansas DFA Sales Tax", url: "https://www.dfa.arkansas.gov/excise-tax/sales-and-use-tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "california",
@@ -52,6 +82,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 7.25,
     avgLocalRate: 1.74,
     combinedRate: 8.99,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "CDTFA California Sales Tax", url: "https://www.cdtfa.ca.gov/taxes-and-fees/sales-and-use-tax.htm", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "colorado",
@@ -60,6 +96,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 2.9,
     avgLocalRate: 4.99,
     combinedRate: 7.89,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Colorado DOR Sales Tax", url: "https://tax.colorado.gov/sales-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "connecticut",
@@ -68,6 +110,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.35,
     avgLocalRate: 0.0,
     combinedRate: 6.35,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "CT DRS Sales Tax", url: "https://portal.ct.gov/DRS/Individuals/Sales-and-Use-Tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "delaware",
@@ -76,6 +124,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 0.0,
     avgLocalRate: 0.0,
     combinedRate: 0.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Delaware Division of Revenue", url: "https://revenue.delaware.gov/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "district-of-columbia",
@@ -84,6 +138,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.0,
     combinedRate: 6.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "DC Office of Tax and Revenue", url: "https://otr.cfo.dc.gov/page/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "florida",
@@ -92,6 +152,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.98,
     combinedRate: 6.98,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Florida DOR Sales Tax", url: "https://floridarevenue.com/taxes/sales", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "georgia",
@@ -100,6 +166,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.0,
     avgLocalRate: 3.49,
     combinedRate: 7.49,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Georgia DOR Sales Tax", url: "https://dor.georgia.gov/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "hawaii",
@@ -108,6 +180,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.0,
     avgLocalRate: 0.50,
     combinedRate: 4.50,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Hawaii DOTAX General Excise Tax", url: "https://tax.hawaii.gov/geninfo/get/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "idaho",
@@ -116,6 +194,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.03,
     combinedRate: 6.03,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Idaho State Tax Commission", url: "https://tax.idaho.gov/sales-use-tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "illinois",
@@ -124,6 +208,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.25,
     avgLocalRate: 2.71,
     combinedRate: 8.96,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Illinois DOR Sales Tax", url: "https://www2.illinois.gov/rev/businesses/sales/Pages/default.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "indiana",
@@ -132,6 +222,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 7.0,
     avgLocalRate: 0.0,
     combinedRate: 7.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Indiana DOR Sales Tax", url: "https://www.in.gov/dor/business-tax/sales-tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "iowa",
@@ -140,6 +236,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.94,
     combinedRate: 6.94,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Iowa DOR Sales Tax", url: "https://tax.iowa.gov/iowa-sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "kansas",
@@ -148,6 +250,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.5,
     avgLocalRate: 2.19,
     combinedRate: 8.69,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Kansas DOR Sales Tax", url: "https://www.ksrevenue.gov/bussalestax.html", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "kentucky",
@@ -156,6 +264,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.0,
     combinedRate: 6.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Kentucky DOR Sales Tax", url: "https://revenue.ky.gov/Business/SalesUseTax/Pages/default.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "louisiana",
@@ -164,6 +278,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.0,
     avgLocalRate: 5.11,
     combinedRate: 10.11,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Louisiana DOR Sales Tax", url: "https://revenue.louisiana.gov/taxes/sales-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "maine",
@@ -172,6 +292,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.5,
     avgLocalRate: 0.0,
     combinedRate: 5.5,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Maine Revenue Services", url: "https://www.maine.gov/revenue/taxes/sales-use", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "maryland",
@@ -180,6 +306,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.0,
     combinedRate: 6.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Maryland Comptroller Sales Tax", url: "https://www.marylandtaxes.gov/business/sales-use-tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "massachusetts",
@@ -188,6 +320,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.25,
     avgLocalRate: 0.0,
     combinedRate: 6.25,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Mass DOR Sales Tax", url: "https://www.mass.gov/guides/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "michigan",
@@ -196,6 +334,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.0,
     combinedRate: 6.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Michigan Treasury Sales Tax", url: "https://www.michigan.gov/taxes/0,4676,7-238-43535_43538---,00.html", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "minnesota",
@@ -204,6 +348,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.875,
     avgLocalRate: 1.26,
     combinedRate: 8.14,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Minnesota DOR Sales Tax", url: "https://www.revenue.state.mn.us/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "mississippi",
@@ -212,6 +362,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 7.0,
     avgLocalRate: 0.06,
     combinedRate: 7.06,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Mississippi DOR Sales Tax", url: "https://www.dor.ms.gov/taxes/sales-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "missouri",
@@ -220,6 +376,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.225,
     avgLocalRate: 4.22,
     combinedRate: 8.44,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Missouri DOR Sales Tax", url: "https://dor.mo.gov/business/sales/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "montana",
@@ -228,6 +390,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 0.0,
     avgLocalRate: 0.0,
     combinedRate: 0.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Montana DOR", url: "https://mtrevenue.gov/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "nebraska",
@@ -236,6 +404,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.5,
     avgLocalRate: 1.48,
     combinedRate: 6.98,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Nebraska DOR Sales Tax", url: "https://revenue.nebraska.gov/sales-use", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "nevada",
@@ -244,6 +418,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.85,
     avgLocalRate: 1.39,
     combinedRate: 8.24,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Nevada DOT Sales Tax", url: "https://tax.nv.gov/Businesses/Sales_and_Use_Tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "new-hampshire",
@@ -252,6 +432,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 0.0,
     avgLocalRate: 0.0,
     combinedRate: 0.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "NH DRA", url: "https://www.revenue.nh.gov/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "new-jersey",
@@ -260,6 +446,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.625,
     avgLocalRate: -0.02,
     combinedRate: 6.60,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "NJ Division of Taxation", url: "https://www.state.nj.us/treasury/taxation/su.shtml", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "new-mexico",
@@ -268,6 +460,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.875,
     avgLocalRate: 2.79,
     combinedRate: 7.67,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "NM TRD Gross Receipts Tax", url: "https://www.tax.newmexico.gov/businesses/gross-receipts-tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "new-york",
@@ -276,6 +474,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.0,
     avgLocalRate: 4.54,
     combinedRate: 8.54,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "NY DTF Sales Tax", url: "https://www.tax.ny.gov/bus/st/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "north-carolina",
@@ -284,6 +488,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.75,
     avgLocalRate: 2.25,
     combinedRate: 7.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "NC DOR Sales Tax", url: "https://www.ncdor.gov/taxes-forms/sales-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "north-dakota",
@@ -292,6 +502,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.0,
     avgLocalRate: 2.09,
     combinedRate: 7.09,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "ND Tax Commissioner", url: "https://www.nd.gov/tax/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "ohio",
@@ -300,6 +516,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.75,
     avgLocalRate: 1.54,
     combinedRate: 7.29,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Ohio DOT Sales Tax", url: "https://tax.ohio.gov/business/sales-and-use", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "oklahoma",
@@ -308,6 +530,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.5,
     avgLocalRate: 4.56,
     combinedRate: 9.06,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Oklahoma Tax Commission", url: "https://www.ok.gov/tax/Sales_Tax/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "oregon",
@@ -316,6 +544,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 0.0,
     avgLocalRate: 0.0,
     combinedRate: 0.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Oregon DOR", url: "https://www.oregon.gov/dor/programs/businesses/Pages/sales-use.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "pennsylvania",
@@ -324,6 +558,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.34,
     combinedRate: 6.34,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "PA DOR Sales Tax", url: "https://www.revenue.pa.gov/Businesses/SalesUseTax/Pages/default.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "rhode-island",
@@ -332,6 +572,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 7.0,
     avgLocalRate: 0.0,
     combinedRate: 7.0,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "RI Division of Taxation", url: "https://tax.ri.gov/taxes/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "south-carolina",
@@ -340,6 +586,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 1.49,
     combinedRate: 7.49,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "SC DOR Sales Tax", url: "https://dor.sc.gov/taxes/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "south-dakota",
@@ -348,6 +600,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.2,
     avgLocalRate: 1.91,
     combinedRate: 6.11,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "SD DOR Sales Tax", url: "https://dor.sd.gov/taxes/sales/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "tennessee",
@@ -356,6 +614,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 7.0,
     avgLocalRate: 2.61,
     combinedRate: 9.61,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "TN DOR Sales Tax", url: "https://www.tn.gov/revenue/taxes/sales-and-use-tax.html", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "texas",
@@ -364,6 +628,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.25,
     avgLocalRate: 1.95,
     combinedRate: 8.20,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Texas Comptroller Sales Tax", url: "https://comptroller.texas.gov/taxes/sales/", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "utah",
@@ -372,6 +642,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.1,
     avgLocalRate: 1.32,
     combinedRate: 7.42,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Utah Tax Commission", url: "https://tax.utah.gov/sales", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "vermont",
@@ -380,6 +656,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.39,
     combinedRate: 6.39,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "VT DOR Sales Tax", url: "https://tax.vermont.gov/business/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "virginia",
@@ -388,6 +670,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.3,
     avgLocalRate: 0.47,
     combinedRate: 5.77,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "Virginia Tax Sales Tax", url: "https://www.tax.virginia.gov/sales-and-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "washington",
@@ -396,6 +684,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.5,
     avgLocalRate: 3.01,
     combinedRate: 9.51,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "WA DOR Sales Tax", url: "https://dor.wa.gov/taxes-rates/tax-incentives/sales-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "west-virginia",
@@ -404,6 +698,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 6.0,
     avgLocalRate: 0.59,
     combinedRate: 6.59,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "WV State Tax Dept", url: "https://tax.wv.gov/Business/SalesTax/Pages/default.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "wisconsin",
@@ -412,6 +712,12 @@ export const usStates: UsState[] = [
     stateTaxRate: 5.0,
     avgLocalRate: 0.72,
     combinedRate: 5.72,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "WI DOR Sales Tax", url: "https://www.revenue.wi.gov/Pages/Businesses/Sales-Home.aspx", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
   {
     slug: "wyoming",
@@ -420,5 +726,11 @@ export const usStates: UsState[] = [
     stateTaxRate: 4.0,
     avgLocalRate: 1.56,
     combinedRate: 5.56,
+    sources: [
+      { label: "Tax Foundation 2026 Sales Tax Rates", url: "https://taxfoundation.org/data/all/state/sales-tax-rates/", retrieved: "2026-01-01" },
+      { label: "WY DOR Sales Tax", url: "https://revenue.wyo.gov/home/business/sales-use-tax", retrieved: "2026-01-01" },
+    ],
+    lastUpdated: "2026-01-01",
+    taxYear: "2026",
   },
 ];

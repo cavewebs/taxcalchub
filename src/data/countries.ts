@@ -20,6 +20,12 @@ export interface Country {
   socialSecurityBrackets: TaxBracket[];
   /** Income tax brackets applied to TAXABLE income (after personalAllowance) */
   taxBrackets: TaxBracket[];
+  /** Official sources for this country's tax data */
+  sources: { label: string; url: string; retrieved: string }[];
+  /** ISO date when data was last updated */
+  lastUpdated: string;
+  /** Tax year the data applies to */
+  taxYear: string;
 }
 
 export const countries: Country[] = [
@@ -49,6 +55,12 @@ export const countries: Country[] = [
       { min: 250525, max: 626350, rate: 0.35 },
       { min: 626350, max: null, rate: 0.37 },
     ],
+    sources: [
+      { label: "IRS 2025 Tax Brackets", url: "https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2025", retrieved: "2025-01-15" },
+      { label: "Social Security Administration 2025", url: "https://www.ssa.gov/oact/cola/", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025-26 UK — personal allowance £12,570 (frozen until 2028)
@@ -76,6 +88,12 @@ export const countries: Country[] = [
       { min: 37700, max: 112570, rate: 0.40 },
       { min: 112570, max: null, rate: 0.45 },
     ],
+    sources: [
+      { label: "GOV.UK Income Tax Rates 2025-26", url: "https://www.gov.uk/income-tax-rates", retrieved: "2025-01-15" },
+      { label: "GOV.UK National Insurance Rates", url: "https://www.gov.uk/government/publications/rates-and-thresholds-for-employers-2025-to-2026", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025-26",
   },
   {
     // 2025 Canada federal — BPA $16,129 (indexed for 2025)
@@ -104,6 +122,12 @@ export const countries: Country[] = [
       { min: 177882, max: 253414, rate: 0.29 },
       { min: 253414, max: null, rate: 0.33 },
     ],
+    sources: [
+      { label: "Canada Revenue Agency 2025 Tax Rates", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html", retrieved: "2025-01-15" },
+      { label: "CPP/EI Rates 2025", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2024-25 / 2025-26 Australia — Stage 3 tax cuts
@@ -127,6 +151,11 @@ export const countries: Country[] = [
       { min: 135000, max: 190000, rate: 0.37 },
       { min: 190000, max: null, rate: 0.45 },
     ],
+    sources: [
+      { label: "ATO Tax Rates 2024-25", url: "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2024-25",
   },
   {
     // 2025 Germany — Grundfreibetrag €12,096
@@ -154,6 +183,11 @@ export const countries: Country[] = [
       { min: 68480, max: 277825, rate: 0.42 },
       { min: 277825, max: null, rate: 0.45 },
     ],
+    sources: [
+      { label: "PwC Germany Tax Summary 2025", url: "https://taxsummaries.pwc.com/germany", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025 France — barème for 2024 income (declared 2025)
@@ -180,6 +214,11 @@ export const countries: Country[] = [
       { min: 83823, max: 180294, rate: 0.41 },
       { min: 180294, max: null, rate: 0.45 },
     ],
+    sources: [
+      { label: "Service Public France Barème 2025", url: "https://www.service-public.fr/particuliers/vosdroits/F31663", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025 Ireland — standard rate band €44,000 (single)
@@ -206,6 +245,11 @@ export const countries: Country[] = [
       { min: 0, max: 44000, rate: 0.20 },
       { min: 44000, max: null, rate: 0.40 },
     ],
+    sources: [
+      { label: "Revenue Ireland 2025 Tax Rates", url: "https://www.revenue.ie/en/jobs-and-pensions/tax-credits-and-reliefs/tax-credits-and-reliefs.htm", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025 Netherlands Box 1 — combined income tax + social insurance in brackets
@@ -225,6 +269,11 @@ export const countries: Country[] = [
       { min: 38441, max: 76817, rate: 0.3748 },
       { min: 76817, max: null, rate: 0.495 },
     ],
+    sources: [
+      { label: "Belastingdienst 2025 Tarieven", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/tarieven_en_bedragen/tarieven_box_1", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025 Spain — IRPF national brackets
@@ -249,6 +298,11 @@ export const countries: Country[] = [
       { min: 60000, max: 300000, rate: 0.45 },
       { min: 300000, max: null, rate: 0.47 },
     ],
+    sources: [
+      { label: "PwC Spain Tax Summary 2025", url: "https://taxsummaries.pwc.com/spain", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // 2025 Italy — IRPEF 3 brackets (structural from 2024 Budget Law)
@@ -272,6 +326,11 @@ export const countries: Country[] = [
       { min: 28000, max: 50000, rate: 0.35 },
       { min: 50000, max: null, rate: 0.43 },
     ],
+    sources: [
+      { label: "PwC Italy Tax Summary 2025", url: "https://taxsummaries.pwc.com/italy", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
   },
   {
     // FY 2025-26 India new tax regime
@@ -298,6 +357,11 @@ export const countries: Country[] = [
       { min: 2000000, max: 2400000, rate: 0.25 },
       { min: 2400000, max: null, rate: 0.30 },
     ],
+    sources: [
+      { label: "Income Tax India FY 2025-26", url: "https://www.incometax.gov.in/iec/foportal/", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025-26",
   },
   {
     // 2025/2026 Singapore — YA 2025/2026 rates (from YA 2024 onwards)
@@ -331,5 +395,11 @@ export const countries: Country[] = [
       { min: 500000, max: 1000000, rate: 0.23 },
       { min: 1000000, max: null, rate: 0.24 },
     ],
+    sources: [
+      { label: "IRAS Singapore Tax Rates YA 2025", url: "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates", retrieved: "2025-01-15" },
+      { label: "CPF Contribution Rates", url: "https://www.cpf.gov.sg/employer/contribution-rates", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025-26",
   },
 ];

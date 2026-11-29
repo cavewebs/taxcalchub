@@ -9,6 +9,7 @@ import SiloLinks from "@/components/SiloLinks";
 import SalaryAfterTaxCalculator from "@/components/calculators/SalaryAfterTaxCalculator";
 import { countries } from "@/data/countries";
 import { isSafeUrl } from "@/lib/formatting";
+import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ country: string }>;
@@ -23,9 +24,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const country = countries.find((c) => c.slug === slug);
   if (!country) return {};
 
+  const canonicalPath = `/salary/salary-after-tax/${country.slug}`;
+
   return {
     title: `Salary After Tax Calculator \u2013 ${country.name}`,
     description: `Calculate your salary after tax in ${country.name}. See your net take-home pay in ${country.currency} after income tax and ${country.socialSecurityLabel} deductions.`,
+    alternates: {
+      canonical: buildCanonical(canonicalPath),
+    },
   };
 }
 
@@ -64,18 +70,34 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
     },
   ];
 
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Salary", href: "/salary" },
+    { label: "Salary After Tax", href: "/salary/salary-after-tax" },
+    { label: country.name },
+  ];
+  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
+  const canonicalPath = `/salary/salary-after-tax/${country.slug}`;
+
   return (
     <>
       <SiteHeader />
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Salary", href: "/salary" },
-            { label: "Salary After Tax", href: "/salary/salary-after-tax" },
-            { label: country.name },
-          ]}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebPage",
+              canonicalUrl: buildCanonical(canonicalPath),
+            }),
+          }}
+        />
+        <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
           Salary After Tax Calculator &ndash; {country.name}

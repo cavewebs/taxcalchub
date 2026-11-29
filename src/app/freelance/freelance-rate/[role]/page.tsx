@@ -11,6 +11,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FreelanceRateCalculator from "@/components/calculators/FreelanceRateCalculator";
 import { freelanceRoles } from "@/data/freelance-roles";
 import { formatCurrency } from "@/lib/formatting";
+import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
 
 interface RolePageProps {
   params: Promise<{ role: string }>;
@@ -29,9 +30,14 @@ export async function generateMetadata({ params }: RolePageProps): Promise<Metad
     return { title: "Role Not Found" };
   }
 
+  const canonicalPath = `/freelance/freelance-rate/${role.slug}`;
+
   return {
     title: `${role.name} Freelance Rate – Average Rates & Calculator`,
     description: `Discover average freelance rates for ${role.name} professionals. Use our calculator to find your ideal ${role.name} hourly and day rate based on your income goals.`,
+    alternates: {
+      canonical: buildCanonical(canonicalPath),
+    },
   };
 }
 
@@ -65,18 +71,34 @@ export default async function RolePage({ params }: RolePageProps) {
     },
   ];
 
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Freelance", href: "/freelance" },
+    { label: "Freelance Rates", href: "/freelance" },
+    { label: role.name },
+  ];
+  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
+  const canonicalPath = `/freelance/freelance-rate/${role.slug}`;
+
   return (
     <>
       <SiteHeader />
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Freelance", href: "/freelance" },
-            { label: "Freelance Rates", href: "/freelance" },
-            { label: role.name },
-          ]}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebPage",
+              canonicalUrl: buildCanonical(canonicalPath),
+            }),
+          }}
+        />
+        <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground mb-4">
           {role.name} Freelance Rates

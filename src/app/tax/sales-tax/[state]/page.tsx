@@ -11,6 +11,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import SalesTaxCalculator from "@/components/calculators/SalesTaxCalculator";
 import { usStates } from "@/data/us-states";
 import { formatPercent, isSafeUrl } from "@/lib/formatting";
+import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ state: string }>;
@@ -25,9 +26,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = usStates.find((s) => s.slug === state);
   if (!data) return {};
 
+  const canonicalPath = `/tax/sales-tax/${data.slug}`;
+
   return {
     title: `${data.name} Sales Tax Calculator \u2013 ${formatPercent(data.combinedRate)} Combined Rate`,
     description: `Calculate sales tax in ${data.name} (${data.abbreviation}). State rate: ${formatPercent(data.stateTaxRate)}, average local rate: ${formatPercent(data.avgLocalRate)}, combined rate: ${formatPercent(data.combinedRate)}.`,
+    alternates: {
+      canonical: buildCanonical(canonicalPath),
+    },
   };
 }
 
@@ -68,18 +74,34 @@ export default async function StateSalesTaxPage({ params }: PageProps) {
     },
   ];
 
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Tax", href: "/tax" },
+    { label: "Sales Tax", href: "/tax/sales-tax" },
+    { label: data.name },
+  ];
+  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
+  const canonicalPath = `/tax/sales-tax/${data.slug}`;
+
   return (
     <>
       <SiteHeader />
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Tax", href: "/tax" },
-            { label: "Sales Tax", href: "/tax/sales-tax" },
-            { label: data.name },
-          ]}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebPage",
+              canonicalUrl: buildCanonical(canonicalPath),
+            }),
+          }}
+        />
+        <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="mb-2 text-3xl font-bold text-foreground">
           {data.name} Sales Tax Calculator

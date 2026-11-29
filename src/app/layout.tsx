@@ -19,10 +19,21 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "TaxCalcBase",
+    url: "https://taxcalcbase.com",
+  },
+  twitter: {
+    card: "summary",
+    title: "TaxCalcBase – Free Financial Calculators",
+    description:
+      "Free online financial calculators for salary, tax, VAT, sales tax, and freelance rates.",
   },
   robots: {
     index: true,
     follow: true,
+  },
+  viewport: {
+    width: "device-width",
+    initialScale: 1,
   },
 };
 
@@ -33,6 +44,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <meta name="theme-color" content="#0f172a" />
+      </head>
       <body className={`${geistSans.variable} font-sans antialiased`}>
         {children}
       </body>

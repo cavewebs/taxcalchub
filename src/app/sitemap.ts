@@ -51,10 +51,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const countryGuidePages: MetadataRoute.Sitemap = countries.map((c) => ({
+    url: `${BASE_URL}/salary/salary-after-tax/${c.slug}/guide`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  const vatGuidePages: MetadataRoute.Sitemap = vatRates.map((c) => ({
+    url: `${BASE_URL}/tax/vat-rates/${c.slug}/guide`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  const comparePages: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/compare/vat-rates`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/compare/us-sales-tax`, changeFrequency: "monthly", priority: 0.8 },
+  ];
+
   return [
     ...staticPages,
+    ...comparePages,
     ...countryPages,
+    ...countryGuidePages,
     ...vatCountryPages,
+    ...vatGuidePages,
     ...statePages,
     ...rolePages,
   ];

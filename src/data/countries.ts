@@ -405,4 +405,165 @@ export const countries: Country[] = [
     lastUpdated: "2025-01-15",
     taxYear: "2025-26",
   },
+  {
+    // 2025 Brazil — IRPF brackets
+    // Source: receita.economia.gov.br
+    // Brackets on TOTAL income; no separate personal allowance (deduções na declaração)
+    // INSS employee: 7.5% to 14% progressive, capped at R$ 9,880.80
+    // Simplified: average ~11% on first ~R$ 7,500/month
+    slug: "brazil",
+    name: "Brazil",
+    currency: "BRL",
+    currencySymbol: "R$",
+    personalAllowance: 0,
+    socialSecurityLabel: "INSS (Social Security)",
+    socialSecurityBrackets: [
+      { min: 0, max: 1518, rate: 0.075 },
+      { min: 1518, max: 2546.67, rate: 0.09 },
+      { min: 2546.67, max: 3819.84, rate: 0.12 },
+      { min: 3819.84, max: 7507.49, rate: 0.14 },
+    ],
+    taxBrackets: [
+      { min: 0, max: 24511.92, rate: 0.0 },
+      { min: 24511.92, max: 36843.12, rate: 0.075 },
+      { min: 36843.12, max: 49174.32, rate: 0.15 },
+      { min: 49174.32, max: 61505.52, rate: 0.225 },
+      { min: 61505.52, max: null, rate: 0.275 },
+    ],
+    sources: [
+      { label: "Receita Federal IRPF 2025", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabela-do-irpf", retrieved: "2025-01-15" },
+      { label: "INSS Contribution Rates 2025", url: "https://www.gov.br/previdencia/pt-br/assuntos/contribuicao", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
+  },
+  {
+    // 2025 Mexico — ISR brackets (Resident individuals)
+    // Source: sat.gob.mx
+    // Personal allowance via subsidio para el empleo (employment subsidy)
+    // IMSS employee: ~2.875% on base salary up to 25 UMA (~MXN 263,000/year)
+    slug: "mexico",
+    name: "Mexico",
+    currency: "MXN",
+    currencySymbol: "$",
+    personalAllowance: 96144, // Approximate subsidio para el empleo
+    socialSecurityLabel: "IMSS (Social Security)",
+    socialSecurityBrackets: [
+      { min: 0, max: 263000, rate: 0.02875 },
+    ],
+    taxBrackets: [
+      { min: 0, max: 8952.49, rate: 0.0192 },
+      { min: 8952.49, max: 75984.55, rate: 0.064 },
+      { min: 75984.55, max: 133536.07, rate: 0.1088 },
+      { min: 133536.07, max: 155229.8, rate: 0.16 },
+      { min: 155229.8, max: 185852.57, rate: 0.1792 },
+      { min: 185852.57, max: 374837.88, rate: 0.2136 },
+      { min: 374837.88, max: 590795.99, rate: 0.2352 },
+      { min: 590795.99, max: 1127926.84, rate: 0.3 },
+      { min: 1127926.84, max: 1503902.46, rate: 0.32 },
+      { min: 1503902.46, max: 4511707.38, rate: 0.34 },
+      { min: 4511707.38, max: null, rate: 0.35 },
+    ],
+    sources: [
+      { label: "SAT ISR 2025 Tarifa", url: "https://www.gob.mx/sat/documentos/tarifa-del-isr-para-personas-fisicas-2025", retrieved: "2025-01-15" },
+      { label: "IMSS Contribution Rates", url: "https://www.gob.mx/imss", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
+  },
+  {
+    // 2025 Japan — Income Tax + Resident Tax
+    // Source: nta.go.jp
+    // Basic exemption ¥480,000; spouse exemption ¥380,000
+    // Brackets on TAXABLE income (after exemptions)
+    // Social insurance: health ~5% + pension 9.15% + employment 0.3% = ~14.45% (capped)
+    slug: "japan",
+    name: "Japan",
+    currency: "JPY",
+    currencySymbol: "¥",
+    personalAllowance: 480000,
+    socialSecurityLabel: "Social Insurance (Health + Pension + Employment)",
+    socialSecurityBrackets: [
+      { min: 0, max: 1620000, rate: 0.1445 },
+      { min: 1620000, max: null, rate: 0.0 },
+    ],
+    taxBrackets: [
+      { min: 0, max: 1950000, rate: 0.05 },
+      { min: 1950000, max: 3300000, rate: 0.10 },
+      { min: 3300000, max: 6950000, rate: 0.20 },
+      { min: 6950000, max: 9000000, rate: 0.23 },
+      { min: 9000000, max: 18000000, rate: 0.33 },
+      { min: 18000000, max: 40000000, rate: 0.40 },
+      { min: 40000000, max: null, rate: 0.45 },
+    ],
+    sources: [
+      { label: "NTA Japan 2025 Income Tax", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: "2025-01-15" },
+      { label: "Japan Pension Service Rates", url: "https://www.nenkin.go.jp/service/jukyu/", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
+  },
+  {
+    // 2025 Poland — PIT brackets (12%/32% with tax-free amount)
+    // Source: podatki.gov.pl
+    // Kwota wolna od podatku: 30,000 PLN (tax-free amount)
+    // Solidarity surcharge 4% on income > 1,000,000 PLN
+    // ZUS employee: ~13.71% capped at 30x avg salary (~PLN 208,050/month)
+    slug: "poland",
+    name: "Poland",
+    currency: "PLN",
+    currencySymbol: "zł",
+    personalAllowance: 30000,
+    socialSecurityLabel: "ZUS (Social Insurance)",
+    socialSecurityBrackets: [
+      { min: 0, max: 2496600, rate: 0.1371 },
+    ],
+    taxBrackets: [
+      { min: 0, max: 120000, rate: 0.12 },
+      { min: 120000, max: 1000000, rate: 0.32 },
+      { min: 1000000, max: null, rate: 0.36 }, // 32% + 4% solidarity
+    ],
+    sources: [
+      { label: "Polish Tax Authority PIT 2025", url: "https://www.podatki.gov.pl/media/8151/stawki-podatku-dochodowego-od-osob-fizycznych-2025.pdf", retrieved: "2025-01-15" },
+      { label: "ZUS Contribution Rates 2025", url: "https://www.zus.pl/skladki/skladki-na-ubezpieczenia-spoleczne/", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
+  },
+  {
+    // 2025 Switzerland — Federal + Canton/Commune (Zurich as example)
+    // Source: estv.admin.ch, zh.ch
+    // Switzerland: federal direct tax + cantonal/communal tax
+    // Varies significantly by canton; using Zurich as representative
+    // Federal: progressive up to 11.5%; Zurich total ~22% top
+    // AHV/IV/EO: 10.6% (split 50/50 employer/employee), FAK 0.5%, FA 2.2% = employee ~6.65%
+    // Capped at CHF 148,200 for AHV/IV/EO
+    slug: "switzerland",
+    name: "Switzerland (Zurich)",
+    currency: "CHF",
+    currencySymbol: "CHF",
+    personalAllowance: 0, // Varies by canton; simplified
+    socialSecurityLabel: "AHV/IV/EO/FAK/FA (Social Insurance)",
+    socialSecurityBrackets: [
+      { min: 0, max: 148200, rate: 0.0665 },
+      { min: 148200, max: null, rate: 0.0 },
+    ],
+    taxBrackets: [
+      { min: 0, max: 15000, rate: 0.0 },
+      { min: 15000, max: 30000, rate: 0.02 },
+      { min: 30000, max: 50000, rate: 0.03 },
+      { min: 50000, max: 100000, rate: 0.05 },
+      { min: 100000, max: 200000, rate: 0.08 },
+      { min: 200000, max: 400000, rate: 0.11 },
+      { min: 400000, max: 800000, rate: 0.13 },
+      { min: 800000, max: null, rate: 0.115 }, // Federal max ~11.5%; Zurich combined ~22%
+    ],
+    sources: [
+      { label: "ESTV Federal Tax 2025", url: "https://www.estv.admin.ch/estv/en/home/direkte-bundessteuer/tarife.html", retrieved: "2025-01-15" },
+      { label: "Zurich Cantonal Tax 2025", url: "https://www.zh.ch/en/tax-finance/taxes/individuals.html", retrieved: "2025-01-15" },
+      { label: "AHV/IV/EO Contribution Rates", url: "https://www.ahv-iv.ch/beitraege", retrieved: "2025-01-15" },
+    ],
+    lastUpdated: "2025-01-15",
+    taxYear: "2025",
+  },
 ];

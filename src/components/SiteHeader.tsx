@@ -137,7 +137,23 @@ const navItems: NavItem[] = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  // Desktop menu open/close state
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const menuTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Close desktop menu with a small delay so moving to dropdown items doesn't dismiss it
+  function closeMenuWithDelay() {
+    menuTimeoutRef.current = setTimeout(() => {
+      setOpenMenu(null);
+    }, 150);
+  }
+
+  function clearMenuTimeout() {
+    if (menuTimeoutRef.current) {
+      clearTimeout(menuTimeoutRef.current);
+      menuTimeoutRef.current = null;
+    }
+  }
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -306,8 +322,11 @@ export default function SiteHeader() {
             <div
               key={item.key}
               className="relative"
-              onMouseEnter={() => setOpenMenu(item.key)}
-              onMouseLeave={() => setOpenMenu(null)}
+              onMouseEnter={() => {
+                clearMenuTimeout();
+                setOpenMenu(item.key);
+              }}
+              onMouseLeave={closeMenuWithDelay}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node)) {
                   setOpenMenu(null);

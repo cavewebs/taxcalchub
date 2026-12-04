@@ -353,8 +353,8 @@ export default function SiteHeader() {
               {openMenu === item.key && (
                 <div
                   id={`mega-${item.key}`}
-                  className="absolute left-0 top-full z-[60] mt-2 w-[min(560px,calc(100vw-3rem))] border border-[#e5e5e5] bg-card p-4 shadow-[0_4px_24px_rgba(0,0,0,0.08)]"
-                  style={{ borderRadius: 8 }}
+                  className="absolute left-0 z-[60] mt-2 w-[min(560px,calc(100vw-3rem))] border border-[#e5e5e5] bg-card p-4 shadow-[0_4px_24px_rgba(0,0,0,0.08)]"
+                  style={{ borderRadius: 8, top: "calc(100% + 8px)", left: "50%", transform: "translateX(-50%)" }}
                 >
                   <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                     {item.sections.map((section) => (
@@ -489,6 +489,7 @@ export default function SiteHeader() {
                 key={item.key}
                 open={pathname.startsWith(`/${item.key}`)}
                 className="group border-b border-hairline"
+                style={{ maxHeight: "none" }}
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
                   {item.label}

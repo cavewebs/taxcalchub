@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00.000Z",
+  "title": "Design System: TaxCalcBase",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "oklch(98.5% 0.002 85)", "tonalRamp": ["#fafafa", "#f5f5f5", "#eeeeee", "#e0e0e0", "#d4d4d4", "#bdbdbd", "#9e9e9e", "#757575"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(15% 0 0)", "tonalRamp": ["#0a0a0a", "#111111", "#1c1c1c", "#333333", "#4a4a4a", "#666666", "#828282", "#9e9e9e"] },
+      "primary": { "role": "primary", "displayName": "Brand Green", "canonical": "oklch(45% 0.18 152)", "tonalRamp": ["#052e16", "#0a4d21", "#0f6d2c", "#14532d", "#166534", "#1a7f3d", "#2ab056", "#4ade80"] },
+      "primary-deep": { "role": "primary", "displayName": "Brand Green Deep", "canonical": "oklch(40% 0.18 152)", "tonalRamp": ["#042612", "#08451b", "#0c6426", "#14532d", "#166534", "#1d7a3f", "#2ec95e", "#5eea8a"] },
+      "border": { "role": "neutral", "displayName": "Border", "canonical": "oklch(85% 0.002 85)", "tonalRamp": ["#e5e5e5", "#d4d4d4", "#c0c0c0", "#a3a3a3", "#8a8a8a", "#737373", "#525252", "#404040"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "oklch(80% 0.002 85)", "tonalRamp": ["#d4d4d4", "#c0c0c0", "#a3a3a3", "#8a8a8a", "#737373", "#525252", "#404040", "#262626"] },
+      "card": { "role": "neutral", "displayName": "Card White", "canonical": "oklch(100% 0 0)", "tonalRamp": ["#ffffff", "#fafafa", "#f5f5f5", "#eeeeee", "#e0e0e0", "#d4d4d4", "#bdbdbd", "#9e9e9e"] },
+      "soft-neutral": { "role": "neutral", "displayName": "Soft Neutral", "canonical": "oklch(94% 0.005 85)", "tonalRamp": ["#f3f4f6", "#e5e7eb", "#d1d5db", "#b2bec3", "#9ca3af", "#7f8c8d", "#6b7280", "#4b5563"] },
+      "muted-text": { "role": "neutral", "displayName": "Muted Text", "canonical": "oklch(55% 0.02 260)", "tonalRamp": ["#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f3f4f6", "#f9fafb", "#ffffff"] },
+      "muted-strong": { "role": "neutral", "displayName": "Muted Strong", "canonical": "oklch(40% 0.02 260)", "tonalRamp": ["#374151", "#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f3f4f6", "#f9fafb"] },
+      "footer-paper": { "role": "neutral", "displayName": "Footer Paper", "canonical": "oklch(95% 0.008 280)", "tonalRamp": ["#f5f4f6", "#e9e7eb", "#d9d6dc", "#c4bfc8", "#a8a2ac", "#8d8591", "#736b76", "#5c545f"] },
+      "footer-ink": { "role": "neutral", "displayName": "Footer Ink", "canonical": "oklch(14% 0.01 280)", "tonalRamp": ["#101113", "#16181a", "#1f2225", "#33373b", "#4a4f55", "#636970", "#7d848c", "#989fa8"] },
+      "slate-text": { "role": "neutral", "displayName": "Slate Text", "canonical": "oklch(35% 0.01 260)", "tonalRamp": ["#2d3748", "#374151", "#4a5568", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9"] },
+      "periwinkle": { "role": "tertiary", "displayName": "Periwinkle", "canonical": "oklch(55% 0.15 285)", "tonalRamp": ["#2d2d5e", "#3d3d7a", "#4d4d97", "#5a5ec0", "#6b70d6", "#848aed", "#a0a4f5", "#c4c7fa"] },
+      "periwinkle-soft": { "role": "tertiary", "displayName": "Periwinkle Soft", "canonical": "oklch(80% 0.08 285)", "tonalRamp": ["#a5a8e0", "#b4b7e8", "#c3c5ef", "#d2d4f7", "#e1e3fe", "#f0f1ff", "#f8f9ff", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Brand Mark)", "purpose": "TaxCalcBase wordmark only. Variable weight 300–700 driven by slider; rest 600." },
+      "title": { "displayName": "Title (Nav Trigger)", "purpose": "Navigation triggers at 14px/500." },
+      "body": { "displayName": "Body (Link)", "purpose": "Menu and plate links at 13px/400." },
+      "label": { "displayName": "Label (Section Head)", "purpose": "Mono 10px/600 uppercase 0.08–0.1em — section titles, plate labels." },
+      "micro": { "displayName": "Micro (Data/Count)", "purpose": "Mono 11px/500 — reference strip values, token chips, legal, copyright." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 4px 24px rgba(0,0,0,0.08)", "purpose": "The one floating surface: mega-menu panel. No other surface casts a shadow." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default easing for all state transitions." },
+      { "name": "duration-fast", "value": "100ms", "purpose": "Weight slider live preview, font-variation-settings transition." },
+      { "name": "duration-standard", "value": "150ms", "purpose": "Link hover nudge, color/background transitions, chip transitions." },
+      { "name": "duration-slow", "value": "200ms", "purpose": "Tagline fade, weight slider panel slide, chevron rotation, focus rings." },
+      { "name": "stamp-rotate", "value": "30s linear infinite", "purpose": "Single continuous animation: periwinkle stamp rotation." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-menu", "value": "1024px", "purpose": "Nav triggers collapse; mobile menu button shows; weight slider hidden." },
+      { "name": "footer-registration", "value": "1024px", "purpose": "Registration marks and stamp appear at lg breakpoint." },
+      { "name": "tablet", "value": "768px", "purpose": "Footer row stacks; token bar becomes horizontal scroll with snap." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Brand Mark",
+      "kind": "custom",
+      "refersTo": "brand-mark",
+      "description": "Variable-weight wordmark with live weight slider on hover/focus.",
+      "html": "<a href=\"/\" class=\"ds-brand-mark\" aria-label=\"TaxCalcBase home\"><span class=\"ds-brand-text\">TaxCalcBase</span><span class=\"ds-brand-tagline\">Free Financial Calculators</span><div class=\"ds-weight-slider\"><label for=\"weightRange\">Weight</label><input type=\"range\" id=\"weightRange\" min=\"300\" max=\"700\" step=\"100\" value=\"600\"><span class=\"ds-weight-value\">600</span></div></a>",
+      "css": ".ds-brand-mark{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-0.02em;color:#111;text-decoration:none;display:flex;flex-direction:column;gap:4px}.ds-brand-tagline{font-family:'Geist',sans-serif;font-size:11px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;opacity:0;transition:opacity 200ms}.ds-brand-mark:hover .ds-brand-tagline,.ds-brand-mark:focus-within .ds-brand-tagline{opacity:1}.ds-weight-slider{display:flex;align-items:center;gap:8px;padding:8px 0;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity 200ms,transform 200ms}.ds-brand-mark:hover .ds-weight-slider,.ds-brand-mark:focus-within .ds-weight-slider{opacity:1;transform:translateY(0);pointer-events:auto}.ds-weight-slider label{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;white-space:nowrap}.ds-weight-slider input{flex:1;max-width:160px;height:4px;-webkit-appearance:none;appearance:none;background:#e5e5e5;border-radius:2px;outline:none;accent-color:#166534}.ds-weight-value{font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;color:#166534;min-width:36px;text-align:right}@media (max-width: 1024px){.ds-weight-slider{display:none!important}}"
+    },
+    {
+      "name": "Nav Trigger",
+      "kind": "nav",
+      "refersTo": "nav-trigger",
+      "description": "Ghost button with rotating chevron; opens mega menu on hover/focus.",
+      "html": "<button class=\"ds-nav-trigger\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-controls=\"mega-menu\"><span>Salary</span><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 9l6 6 6-6\"/></svg></button>",
+      "css": ".ds-nav-trigger{font-family:'Geist',sans-serif;font-size:14px;font-weight:500;color:#111;background:transparent;border:none;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:color 150ms,background 150ms}.ds-nav-trigger:hover{background:rgba(0,0,0,0.04)}.ds-nav-trigger:focus-visible{outline:2px solid #166534;outline-offset:2px}.ds-chevron{width:16px;height:16px;stroke:currentColor;flex-shrink:0;transition:transform 200ms}.ds-nav-trigger[aria-expanded=\"true\"] .ds-chevron{transform:rotate(180deg)}@media (max-width: 1024px){.ds-nav-trigger{display:none}}"
+    },
+    {
+      "name": "Mega Menu Panel",
+      "kind": "custom",
+      "refersTo": "mega-menu-panel",
+      "description": "Floating white card with soft shadow; contains sectioned link grids.",
+      "html": "<div class=\"ds-mega-menu\" role=\"menu\" aria-label=\"Calculators\"><div class=\"ds-mega-section\"><div class=\"ds-mega-title\">Core Calculators</div><div class=\"ds-mega-grid\"><a class=\"ds-mega-link\" href=\"#\">Salary After Tax</a><a class=\"ds-mega-link\" href=\"#\">Monthly Take-Home Pay</a><a class=\"ds-mega-link\" href=\"#\">Salary to Hourly</a></div></div><div class=\"ds-mega-section\"><div class=\"ds-mega-title\">Popular Countries</div><div class=\"ds-mega-grid\"><a class=\"ds-mega-link\" href=\"#\">United States</a><a class=\"ds-mega-link\" href=\"#\">United Kingdom</a></div></div><a class=\"ds-view-all\" href=\"#\">View all 18 countries →</a></div>",
+      "css": ".ds-mega-menu{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);min-width:280px;max-width:480px}.ds-mega-section{margin-bottom:16px}.ds-mega-section:last-child{margin-bottom:0}.ds-mega-title{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #d4d4d4}.ds-mega-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px}.ds-mega-link{font-family:'Geist',sans-serif;font-size:13px;font-weight:400;color:#111;text-decoration:none;padding:8px 12px;border-radius:6px;transition:color 150ms,background 150ms,padding-left 150ms}.ds-mega-link:hover,.ds-mega-link:focus{color:#166534;background:rgba(22,101,52,0.08);padding-left:16px;outline:none}.ds-mega-link:focus-visible{outline:2px solid #166534;outline-offset:2px}.ds-view-all{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;color:#166534;background:rgba(22,101,52,0.08);border:1px solid #166534;border-radius:8px;text-decoration:none;transition:background 150ms,color 150ms;margin-top:4px}.ds-view-all:hover,.ds-view-all:focus{color:#fff;background:#166534;padding-left:12px}.ds-view-all:focus-visible{outline:2px solid #166534;outline-offset:2px}"
+    },
+    {
+      "name": "Footer Plate",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "White card with corner ticks, mono label + count, stacked links, footer-view-all CTA.",
+      "html": "<article class=\"ds-plate\"><div class=\"ds-plate-corners\"><div class=\"ds-plate-corner tl\"></div><div class=\"ds-plate-corner tr\"></div><div class=\"ds-plate-corner bl\"></div><div class=\"ds-plate-corner br\"></div></div><header class=\"ds-plate-header\"><h3 class=\"ds-plate-label\"><span class=\"ds-plate-dot\"></span>Salary Calculators</h3><span class=\"ds-plate-count\">3 tools · 18 countries</span></header><nav class=\"ds-plate-links\"><a class=\"ds-plate-link\" href=\"#\">Salary After Tax</a><a class=\"ds-plate-link\" href=\"#\">Monthly Take-Home Pay</a><a class=\"ds-plate-link\" href=\"#\">Salary to Hourly</a><a class=\"ds-plate-link-all\" href=\"#\">View all 18 countries →</a></nav></article>",
+      "css": ".ds-plate{background:#fff;border:1px solid #e5e5e5;border-radius:4px;padding:24px;position:relative;min-width:280px}.ds-plate-corners{position:absolute;inset:0;pointer-events:none}.ds-plate-corner{position:absolute;width:8px;height:8px;border:1px solid #d4d4d4}.ds-plate-corner.tl{top:-1px;left:-1px;border-radius:2px 0 0 0}.ds-plate-corner.tr{top:-1px;right:-1px;border-radius:0 2px 0 0}.ds-plate-corner.bl{bottom:-1px;left:-1px;border-radius:0 0 0 2px}.ds-plate-corner.br{bottom:-1px;right:-1px;border-radius:0 0 2px 0}.ds-plate-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #d4d4d4}.ds-plate-label{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#16181a;display:flex;align-items:center;gap:8px}.ds-plate-dot{width:6px;height:6px;background:#5a5ec0;border-radius:1px;flex-shrink:0}.ds-plate-count{font-family:'Geist Mono',monospace;font-size:11px;color:#374151}.ds-plate-links{display:flex;flex-direction:column;gap:4px}.ds-plate-link{font-family:'Geist',sans-serif;font-size:13px;color:#16181a;text-decoration:none;transition:color 150ms,padding-left 150ms}.ds-plate-link:hover{color:#5a5ec0;padding-left:6px}.ds-plate-link-all{margin-top:4px;padding-top:12px;border-top:1px solid #d4d4d4;font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;color:#5a5ec0;text-decoration:none;transition:color 150ms}.ds-plate-link-all:hover{color:#16181a}"
+    },
+    {
+      "name": "Token Chip",
+      "kind": "chip",
+      "refersTo": "token-chip",
+      "description": "Pill-shaped quick-jump link in the sticky footer token bar.",
+      "html": "<a class=\"ds-token-chip\" href=\"#\">United States</a>",
+      "css": ".ds-token-chip{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;letter-spacing:0.05em;color:#16181a;background:#f5f4f6;border:1px solid #e5e5e5;border-radius:9999px;padding:6px 12px;text-decoration:none;white-space:nowrap;transition:color 150ms,border-color 150ms,background 150ms}.ds-token-chip:hover{color:#5a5ec0;border-color:#5a5ec0;background:#fff}.ds-token-chip:focus-visible{outline:2px solid #5a5ec0;outline-offset:2px}"
+    },
+    {
+      "name": "Reference Strip Item",
+      "kind": "custom",
+      "refersTo": "reference-strip",
+      "description": "Mono data line with periwinkle dot; used in the footer reference strip.",
+      "html": "<div class=\"ds-ref-item\"><span class=\"ds-ref-dot\"></span><span class=\"ds-ref-label\">Countries:</span><span class=\"ds-ref-value\">18</span></div>",
+      "css": ".ds-ref-item{display:flex;align-items:center;gap:8px}.ds-ref-dot{width:5px;height:5px;background:#5a5ec0;border-radius:50%;flex-shrink:0}.ds-ref-label{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;color:#16181a}.ds-ref-value{font-family:'Geist Mono',monospace;font-size:11px;color:#16181a}"
+    },
+    {
+      "name": "Periwinkle Stamp",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "Rotating periwinkle ring with mono TCB; single continuous animation.",
+      "html": "<div class=\"ds-stamp\" aria-hidden=\"true\"><div class=\"ds-stamp-inner\">TCB</div></div>",
+      "css": ".ds-stamp{width:48px;height:48px;display:flex;align-items:center;justify-content:center;animation:stamp-rotate 30s linear infinite}.ds-stamp-inner{width:40px;height:40px;border:2px solid #5a5ec0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#5a5ec0}@keyframes stamp-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@media (max-width: 1023px){.ds-stamp{display:none}}"
+    },
+    {
+      "name": "Footer Registration Marks",
+      "kind": "custom",
+      "refersTo": "registration-marks",
+      "description": "TL and BR 16px hairline corner marks proving grid alignment (lg+ only).",
+      "html": "<div class=\"ds-reg-marks\" aria-hidden=\"true\"><div class=\"ds-reg-mark tl\"></div><div class=\"ds-reg-mark br\"></div></div>",
+      "css": ".ds-reg-marks{position:absolute;inset:0;pointer-events:none}.ds-reg-mark{position:absolute;width:16px;height:16px;border:1px solid #d4d4d4}.ds-reg-mark.tl{top:-8px;left:-8px;border-radius:8px 0 0 0}.ds-reg-mark.br{bottom:-8px;right:-8px;border-radius:0 0 8px 0}@media (max-width: 1023px){.ds-reg-marks{display:none}}"
+    },
+    {
+      "name": "Mobile Menu Button",
+      "kind": "nav",
+      "refersTo": "mobile-menu-btn",
+      "description": "44×44px hamburger button; panel behavior unbuilt.",
+      "html": "<button class=\"ds-mobile-menu-btn\" aria-label=\"Open menu\" aria-expanded=\"false\" aria-controls=\"mobile-menu\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M3 12h18M3 6h18M3 18h18\"/></svg></button>",
+      "css": ".ds-mobile-menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fff;border:1px solid #e5e5e5;border-radius:8px;cursor:pointer;transition:background 150ms}.ds-mobile-menu-btn:hover{background:#fafafa}.ds-mobile-menu-btn:focus-visible{outline:2px solid #166534;outline-offset:2px}.ds-mobile-menu-btn svg{width:24px;height:24px;color:#111}@media (min-width: 1025px){.ds-mobile-menu-btn{display:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Type Specimen Book",
+    "overview": "TaxCalcBase is set like a specimen book turned reference document. The page is near-white paper, the content sits on hairlines instead of shadows, and every data-bearing surface — a menu, a plate, a chip — is printed like a card from a catalogue: crisp white fill, 1px border, small radii, mono annotation. The letterforms do the branding: the wordmark is set in the only display face in the product (Space Grotesk, variable weight 300–700) and can be driven live by a weight slider, so the brand literally demonstrates its claim of precision.\n\nThe system has two committed fronts. The header front is a foundry instrument: paper (#fafafa), ink (#111111), one accent — brand green (#166534) — spent only on interactive states (hover, focus, view-all links). The footer front is a design-annual plate page: cool paper (#f5f4f6), near-black ink (#16181a), one accent — periwinkle (#5a5ec0) — spent on metadata marks, dots, and hover states, plus a slowly rotating stamp and registration corner ticks. The division is load-bearing: each accent stays inside its own front, and that restraint is what makes either one legible at a glance.\n\nDensity is compact and even. Type runs 28 / 14 / 13 / 11 / 10px, spacing on a 4-8-12-16-24-48 rhythm inside a 1200px container with 24px gutters. Motion is limited to 100–200ms state transitions and exactly one continuous animation (the stamp); a global reduced-motion kill switch collapses all of it.",
+    "keyCharacteristics": [
+      "Paper-and-hairline surfaces; white cards float forward only with a single soft shadow",
+      "Two committed accents, one per front: green (header, interaction) and periwinkle (footer, metadata)",
+      "Mono type (Geist Mono, uppercase, tracked 0.05–0.1em) is the voice for all data, counts, and labels",
+      "Registration geometry (corner ticks, registration marks, stamp) is the only ornament",
+      "Variable-weight brand mark as the site's signature instrument"
+    ],
+    "rules": [
+      { "name": "The Two-Fronts Rule", "body": "Green appears only in the header front; periwinkle only in the footer front. No cross-front mixing, and no third chromatic accent. If new chrome is built, it inherits the accent of the front it lives in.", "section": "colors" },
+      { "name": "The Accent Serves the State Rule", "body": "Neither accent is decorative wash. Green marks interactability (hover/focus/selection); periwinkle marks metadata (dots, counts, hovers). Text and surfaces stay neutral; the accent is the signal.", "section": "colors" },
+      { "name": "The Hairline Over Shadow Rule", "body": "Structure is conveyed by 1px rules — #d4d4d4 for division, #e5e5e5 for object strokes — and by the tonal step from #fafafa/#f5f4f6 paper to #ffffff card. The one soft shadow (0 4px 24px rgba(0,0,0,0.08)) is reserved for the floating mega-menu panel. No other surface shadows.", "section": "elevation" },
+      { "name": "The Mono Speaks Data Rule", "body": "Anything that is a number, a count, a citation, a date, or a legal clause is set in Geist Mono 10–11px, uppercase where it labels. Prose in the nav stays Geist Sans. When a value earns emphasis, increase weight (500→600), never size.", "section": "typography" },
+      { "name": "The Brand Is Driven Rule", "body": "The wordmark's weight is a live variable, not a static asset: rest is 600, the range is 300–700 in 100 steps, and the slider is the only place in the product where a user mutates typography.", "section": "typography" },
+      { "name": "The 1200 Rule", "body": "All full-width chrome (header, footer inner, token bar) aligns to the same 1200px/24px-gutter measure. New page chrome aligns to it, not to viewport edges.", "section": "layout" },
+      { "name": "The Flat-Until-Overlay Rule", "body": "Resting surfaces are flat; a shadow exists on exactly one component type, the floating menu. New floating surfaces may reuse the same Float shadow; new resting surfaces may not.", "section": "elevation" },
+      { "name": "The Corner Tick Rule", "body": "Registration ticks and marks are structural annotation, not decoration: 1px, in the hairline color, sized 8px or 16px. They appear on the footer page and plates only; header surfaces stay clean. Do not add new tick sizes or colors.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do keep both accents inside their front: green (#166534) for header interactive states, periwinkle (#5a5ec0) for footer marks and hovers; both fronts otherwise run on ink, papers, and grays.",
+      "Do frame objects with 1px strokes — #e5e5e5 for card borders, #d4d4d4 for division lines — and let the paper-to-white step do the layering.",
+      "Do render all data (counts, references, tokens, legal) in Geist Mono 10–11px uppercase with 0.05–0.1em tracking; emphasize data with weight, not size.",
+      "Do give every interactive element the 2px accent-outline focus ring with 2px offset, and respect the global reduced-motion kill switch (all durations collapse to 0.01ms).",
+      "Do use the padding-left nudge (+4px menu links, +6px plate links, 150ms) as the link-hover affordance — it is the system's signature micro-motion."
+    ],
+    "donts": [
+      "Don't add a third accent or bleed periwinkle into the header / green into the footer; new color needs a new PRODUCT.md brand decision, not a hex in a className.",
+      "Don't put shadows on resting surfaces — the Float shadow (0 4px 24px rgba(0,0,0,0.08)) belongs to the footer's mega-menu panel only; new resting chrome uses paper-step + hairline layering.",
+      "Don't introduce continuous animation beyond the 30s stamp, or state transitions beyond the 100/150/200ms steps with default easing.",
+      "Don't reach for new radii: the scale is 1 / 2 / 4 / 6 / 8 / 12px plus full for pills and the stamp; new geometry should be hairline-stroked if it wants to look printed.",
+      "Don't set the wordmark as a static weight beyond the 300–700 variable range, and don't give any other component user-mutable typography — the weight slider is the brand's one instrument.",
+      "Don't ship a mobile drawer/menu — the button exists and fires correctly, but the panel it opens is unbuilt; until it lands, treat \"mobile menu pattern\" as undecided rather than copying the button."
+    ]
+  }
+}

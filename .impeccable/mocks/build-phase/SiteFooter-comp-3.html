@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Footer Comp 3: Design Annual Plate Section — Dense Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4f6;
+      --fg: #16181a;
+      --muted: #374151;
+      --muted-light: #4b5563;
+      --accent: #a5a8e0;
+      --accent-strong: #5a5ec0;
+      --border: #e5e5e5;
+      --hairline: #d4d4d4;
+      --card: #ffffff;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 900px;
+      line-height: 1.5;
+    }
+    .mono { font-family: 'Geist', monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Page content above footer */
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 120px;
+    }
+    .demo-calc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 48px;
+    }
+    .demo-calc h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .demo-calc p { color: var(--muted); margin-bottom: 24px; }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 3px rgba(90, 94, 192, 0.2);
+    }
+    .demo-result {
+      background: linear-gradient(135deg, var(--accent-strong), #4a4dc0);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    .demo-result .label {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .demo-result .value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Footer - Design Annual Plate Section (Dense Reference) */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--hairline);
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 0;
+      position: relative;
+    }
+    @media (max-width: 1024px) {
+      .footer-inner { padding: 24px 16px 0; }
+    }
+
+    /* No Registration Marks - Pure Reference Grid */
+
+    /* Plate Grid - Dense 4-up with expanded links */
+    .plate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 1024px) {
+      .plate-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .plate-grid { grid-template-columns: 1fr; }
+    }
+    .plate {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .plate::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border: 1px solid var(--hairline);
+      pointer-events: none;
+    }
+    .plate-corners {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+    .plate-corner {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--hairline);
+    }
+    .plate-corner.tl { top: -1px; left: -1px; border-radius: 3px 0 0 0; }
+    .plate-corner.tr { top: -1px; right: -1px; border-radius: 0 3px 0 0; }
+    .plate-corner.bl { bottom: -1px; left: -1px; border-radius: 0 0 0 3px; }
+    .plate-corner.br { bottom: -1px; right: -1px; border-radius: 0 0 3px 0; }
+    .plate-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .plate-label {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .plate-label::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      background: var(--accent-strong);
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .plate-count {
+      font-family: 'Geist', monospace;
+      font-size: 10px;
+      color: var(--muted-light);
+    }
+    .plate-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plate-link {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 3px 0;
+      transition: color 0.15s, padding-left 0.15s;
+    }
+    .plate-link:hover,
+    .plate-link:focus {
+      color: var(--accent-strong);
+      padding-left: 4px;
+      outline: none;
+    }
+    .plate-link:focus-visible {
+      outline: 2px solid var(--accent-strong);
+      outline-offset: 2px;
+    }
+    .plate-link-all {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      font-weight: 600;
+      color: var(--accent-strong);
+      font-size: 11px;
+    }
+    .plate-link-all:hover,
+    .plate-link-all:focus {
+      color: var(--fg);
+      padding-left: 4px;
+    }
+
+    /* Reference Strip - Live metadata inline */
+    .reference-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      align-items: center;
+      padding: 16px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 16px;
+      font-family: 'Geist', monospace;
+      font-size: 11px;
+    }
+    @media (max-width: 640px) {
+      .reference-strip { gap: 8px 16px; justify-content: center; }
+    }
+    .ref-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .ref-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--accent-strong);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .ref-label { font-weight: 500; color: var(--fg); }
+    .ref-value { color: var(--muted); }
+    .ref-sources {
+      color: var(--muted-light);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Token Bar - Compact, horizontal scroll */
+    .token-bar {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--hairline);
+      padding: 10px 24px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      z-index: 10;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+    }
+    @media (min-width: 640px) {
+      .token-bar { flex-wrap: wrap; overflow-x: visible; }
+    }
+    .token {
+      font-family: 'Geist', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+      scroll-snap-align: start;
+    }
+    .token:hover,
+    .token:focus {
+      color: var(--accent-strong);
+      border-color: var(--accent-strong);
+      background: var(--card);
+      outline: none;
+    }
+    .token:focus-visible {
+      outline: 2px solid var(--accent-strong);
+      outline-offset: 2px;
+    }
+    .token.active {
+      color: var(--accent-strong);
+      border-color: var(--accent-strong);
+      background: var(--card);
+    }
+
+    /* No Stamp */
+
+    /* Bottom Copyright - Minimal */
+    .footer-bottom {
+      padding: 12px 24px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 640px) {
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+    .copyright {
+      font-family: 'Geist', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-light);
+    }
+    .legal-links {
+      display: flex;
+      gap: 20px;
+    }
+    .legal-link {
+      font-family: 'Geist', monospace;
+      font-size: 10px;
+      font-weight: 500
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .legal-link:hover,
+    .legal-link:focus { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <main class="page-content">
+    <section class="demo-calc">
+      <h2 class="display">Salary After Tax — United States</h2>
+      <p>Enter your annual salary to see your take-home pay after federal tax and FICA.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="salary">Annual Salary (USD)</label>
+          <input type="number" id="salary" value="100000" min="0" step="1000" aria-label="Annual salary in USD">
+        </div>
+        <div class="demo-input">
+          <label for="state">State</label>
+          <select id="state" aria-label="Select state">
+            <option value="federal-only">Federal Only</option>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas (no state tax)</option>
+            <option value="fl">Florida (no state tax)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Estimated Take-Home Pay</div>
+        <div class="value display">$74,320</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <!-- Plate Grid - Dense 4-up -->
+      <div class="plate-grid" role="list" aria-label="Navigation plates">
+
+        <!-- Plate 1: Salary Calculators -->
+        <article class="plate" role="listitem">
+          <div class="plate-corners" aria-hidden="true">
+            <div class="plate-corner tl"></div>
+            <div class="plate-corner tr"></div>
+            <div class="plate-corner bl"></div>
+            <div class="plate-corner br"></div>
+          </div>
+          <header class="plate-header">
+            <h3 class="plate-label">Salary Calculators</h3>
+            <span class="plate-count">3 tools · 18 countries</span>
+          </header>
+          <nav class="plate-links">
+            <a href="/salary/salary-after-tax" class="plate-link">Salary After Tax</a>
+            <a href="/salary/take-home-pay" class="plate-link">Monthly Take-Home Pay</a>
+            <a href="/salary/salary-to-hourly" class="plate-link">Salary to Hourly</a>
+            <a href="/salary/salary-after-tax" class="plate-link plate-link-all">View all 18 countries →</a>
+          </nav>
+        </article>
+
+        <!-- Plate 2: Tax Calculators -->
+        <article class="plate" role="listitem">
+          <div class="plate-corners" aria-hidden="true">
+            <div class="plate-corner tl"></div>
+            <div class="plate-corner tr"></div>
+            <div class="plate-corner bl"></div>
+            <div class="plate-corner br"></div>
+          </div>
+          <header class="plate-header">
+            <h3 class="plate-label">Tax Calculators</h3>
+            <span class="plate-count">3 tools · 26 VAT · 51 states</span>
+          </header>
+          <nav class="plate-links">
+            <a href="/tax/vat-calculator" class="plate-link">VAT Calculator</a>
+            <a href="/tax/vat-rates" class="plate-link">VAT Rates by Country</a>
+            <a href="/tax/sales-tax" class="plate-link">US Sales Tax Calculator</a>
+            <a href="/tax/sales-tax" class="plate-link plate-link-all">View all 50 states + DC →</a>
+          </nav>
+        </article>
+
+        <!-- Plate 3: Freelance Calculators -->
+        <article class="plate" role="listitem">
+          <div class="plate-corners" aria-hidden="true">
+            <div class="plate-corner tl"></div>
+            <div class="plate-corner tr"></div>
+            <div class="plate-corner bl"></div>
+            <div class="plate-corner br"></div>
+          </div>
+          <header class="plate-header">
+            <h3 class="plate-label">Freelance Calculators</h3>
+            <span class="plate-count">4 tools · 16 roles</span>
+          </header>
+          <nav class="plate-links">
+            <a href="/freelance/freelance-rate-calculator" class="plate-link">Freelance Rate Calculator</a>
+            <a href="/freelance/freelance-rate" class="plate-link">Rates by Role</a>
+            <a href="/freelance/day-rate-to-salary" class="plate-link">Day Rate to Salary</a>
+            <a href="/freelance/hourly-to-annual" class="plate-link">Hourly to Annual</a>
+            <a href="/freelance/freelance-rate-calculator" class="plate-link plate-link-all">Open calculator →</a>
+          </nav>
+        </article>
+
+        <!-- Plate 4: Compare & Guides -->
+        <article class="plate" role="listitem">
+          <div class="plate-corners" aria-hidden="true">
+            <div class="plate-corner tl"></div>
+            <div class="plate-corner tr"></div>
+            <div class="plate-corner bl"></div>
+            <div class="plate-corner br"></div>
+          </div>
+          <header class="plate-header">
+            <h3 class="plate-label">Compare & Guides</h3>
+            <span class="plate-count">2 compare · 43 guides</span>
+          </header>
+          <nav class="plate-links">
+            <a href="/compare/vat-rates" class="plate-link">VAT Rates Comparison</a>
+            <a href="/compare/us-sales-tax" class="plate-link">US Sales Tax Comparison</a>
+            <a href="/salary/salary-after-tax/germany/guide" class="plate-link">Tax Guides Hub</a>
+            <a href="/salary/salary-after-tax" class="plate-link plate-link-all">All salary calculators →</a>
+          </nav>
+        </article>
+
+      </div>
+
+      <!-- Reference Strip - Live metadata -->
+      <div class="reference-strip" role="contentinfo" aria-label="Data reference">
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Countries:</span>
+          <span class="ref-value">18</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">VAT Rates:</span>
+          <span class="ref-value">26</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">US States:</span>
+          <span class="ref-value">51</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Provinces:</span>
+          <span class="ref-value">13</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Roles:</span>
+          <span class="ref-value">16</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Guides:</span>
+          <span class="ref-value">43</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Updated:</span>
+          <span class="ref-value">Jan 2025</span>
+        </div>
+        <div class="ref-item">
+          <span class="ref-dot" aria-hidden="true"></span>
+          <span class="ref-label">Sources:</span>
+          <span class="ref-value ref-sources">IRS, GOV.UK, CRA, ATO, BZSt, PwC, Tax Foundation...</span>
+        </div>
+      </div>
+
+      <!-- Token Bar - Compact -->
+      <nav class="token-bar" role="navigation" aria-label="Quick jump tokens">
+        <a href="#salary" class="token" data-target="salary">Salary</a>
+        <a href="#tax" class="token" data-target="tax">Tax</a>
+        <a href="#freelance" class="token" data-target="freelance">Freelance</a>
+        <a href="#compare" class="token" data-target="compare">Compare</a>
+        <a href="#guides" class="token" data-target="guides">Guides</a>
+        <a href="/salary/salary-after-tax/us" class="token" data-target="us">United States</a>
+        <a href="/salary/salary-after-tax/uk" class="token" data-target="uk">United Kingdom</a>
+        <a href="/salary/salary-after-tax/canada" class="token" data-target="canada">Canada</a>
+        <a href="/salary/salary-after-tax/australia" class="token" data-target="australia">Australia</a>
+        <a href="/salary/salary-after-tax/germany" class="token" data-target="germany">Germany</a>
+        <a href="/tax/vat-rates/uk" class="token" data-target="uk-vat">UK VAT</a>
+        <a href="/tax/vat-rates/germany" class="token" data-target="de-vat">Germany VAT</a>
+        <a href="/tax/sales-tax/california" class="token" data-target="ca">California</a>
+        <a href="/tax/sales-tax/texas" class="token" data-target="tx">Texas</a>
+        <a href="/tax/sales-tax/new-york" class="token" data-target="ny">New York</a>
+      </nav>
+
+      <!-- Bottom Copyright - Minimal -->
+      <div class="footer-bottom">
+        <p class="copyright mono">TaxCalcBase &copy; 2025</p>
+        <nav class="legal-links" aria-label="Legal">
+          <a href="/privacy" class="legal-link mono">Privacy Policy</a>
+          <a href="/terms" class="legal-link mono">Terms</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

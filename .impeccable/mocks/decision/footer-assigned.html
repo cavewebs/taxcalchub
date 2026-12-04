@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Footer Concept: Centre-Rail Reference Setting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --fg: #111111;
+      --muted: #4b5563;
+      --muted-light: #6b7280;
+      --accent: #166534;
+      --accent-hover: #14532d;
+      --border: #e5e5e5;
+      --hairline: #d4d4d4;
+      --card: #ffffff;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 900px;
+      line-height: 1.5;
+    }
+    .mono { font-family: 'Geist', monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Page content above footer */
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 120px;
+    }
+    .demo-calc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 48px;
+    }
+    .demo-calc h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .demo-calc p { color: var(--muted); margin-bottom: 24px; }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.15);
+    }
+    .demo-result {
+      background: linear-gradient(135deg, var(--accent), #1a7a3a);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    .demo-result .label {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .demo-result .value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Footer - Centre Rail Reference Setting */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--hairline);
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 32px;
+      display: grid;
+      grid-template-columns: 1fr 200px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 32px 16px 24px;
+      }
+    }
+
+    /* Left Column - Calculator Groups */
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-group-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 4px 0;
+      border-radius: 4px;
+      transition: color 0.15s, padding-left 0.15s;
+    }
+    .nav-link:hover,
+    .nav-link:focus {
+      color: var(--accent);
+      padding-left: 8px;
+      outline: none;
+    }
+    .nav-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Centre Rail - Live Metadata */
+    .centre-rail {
+      position: relative;
+      padding: 0 24px;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+    @media (max-width: 1024px) {
+      .centre-rail {
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+        padding: 24px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 32px;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+    .rail-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+      font-family: 'Geist', monospace;
+      color: var(--muted);
+    }
+    .rail-item:last-child { border-bottom: none; }
+    .rail-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .rail-label {
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .rail-value { color: var(--muted); }
+    .rail-sources {
+      font-size: 11px;
+      color: var(--muted-light);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 1024px) {
+      .rail-item { border-bottom: none; padding: 4px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; }
+      .rail-sources { max-width: 200px; }
+    }
+
+    /* Right Column - Popular Links */
+    .popular-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 24px;
+    }
+    @media (max-width: 640px) {
+      .popular-grid { grid-template-columns: 1fr; }
+    }
+    .popular-group h4 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .popular-group h4::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .popular-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .popular-link {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 4px 0;
+      transition: color 0.15s;
+    }
+    .popular-link:hover,
+    .popular-link:focus { color: var(--accent); }
+
+    /* Bottom Bar - Copyright + Legal */
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid var(--hairline);
+      margin-top: 16px;
+    }
+    @media (max-width: 640px) {
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+    .copyright {
+      font-family: 'Geist', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legal-links {
+      display: flex;
+      gap: 24px;
+    }
+    .legal-link {
+      font-family: 'Geist', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .legal-link:hover,
+    .legal-link:focus { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <main class="page-content">
+    <section class="demo-calc">
+      <h2 class="display">Salary After Tax — United States</h2>
+      <p>Enter your annual salary to see your take-home pay after federal tax and FICA.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="salary">Annual Salary (USD)</label>
+          <input type="number" id="salary" value="100000" min="0" step="1000" aria-label="Annual salary in USD">
+        </div>
+        <div class="demo-input">
+          <label for="state">State</label>
+          <select id="state" aria-label="Select state">
+            <option value="federal-only">Federal Only</option>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas (no state tax)</option>
+            <option value="fl">Florida (no state tax)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Estimated Take-Home Pay</div>
+        <div class="value display">$74,320</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <!-- Left Column: Calculator Groups -->
+      <div class="footer-col">
+        <nav class="nav-group" aria-label="Salary Calculators">
+          <h3 class="nav-group-title">Salary Calculators</h3>
+          <div class="nav-links">
+            <a href="/salary/salary-after-tax" class="nav-link">Salary After Tax</a>
+            <a href="/salary/take-home-pay" class="nav-link">Monthly Take-Home Pay</a>
+            <a href="/salary/salary-to-hourly" class="nav-link">Salary to Hourly</a>
+          </div>
+        </nav>
+        <nav class="nav-group" aria-label="Tax Calculators">
+          <h3 class="nav-group-title">Tax Calculators</h3>
+          <div class="nav-links">
+            <a href="/tax/vat-calculator" class="nav-link">VAT Calculator</a>
+            <a href="/tax/vat-rates" class="nav-link">VAT Rates by Country</a>
+            <a href="/tax/sales-tax" class="nav-link">US Sales Tax Calculator</a>
+          </div>
+        </nav>
+        <nav class="nav-group" aria-label="Freelance Calculators">
+          <h3 class="nav-group-title">Freelance Calculators</h3>
+          <div class="nav-links">
+            <a href="/freelance/freelance-rate-calculator" class="nav-link">Freelance Rate Calculator</a>
+            <a href="/freelance/freelance-rate" class="nav-link">Rates by Role</a>
+            <a href="/freelance/day-rate-to-salary" class="nav-link">Day Rate to Salary</a>
+            <a href="/freelance/hourly-to-annual" class="nav-link">Hourly to Annual</a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Centre Rail: Live Metadata -->
+      <div class="centre-rail" role="contentinfo" aria-label="Data freshness and sources">
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Countries:</span>
+          <span class="rail-value">18</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">VAT Rates:</span>
+          <span class="rail-value">26</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">US States:</span>
+          <span class="rail-value">51</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Canada Provinces:</span>
+          <span class="rail-value">13</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Freelance Roles:</span>
+          <span class="rail-value">16</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Guide Pages:</span>
+          <span class="rail-value">43</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Last Updated:</span>
+          <span class="rail-value">January 2025</span>
+        </div>
+        <div class="rail-item">
+          <span class="rail-dot" aria-hidden="true"></span>
+          <span class="rail-label">Sources:</span>
+          <span class="rail-value rail-sources">IRS, GOV.UK, CRA, ATO, BZSt, PwC, Tax Foundation...</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Popular Links -->
+      <div class="footer-col">
+        <div class="popular-grid">
+          <div class="popular-group">
+            <h4>Popular Countries</h4>
+            <div class="popular-links">
+              <a href="/salary/salary-after-tax/us" class="popular-link">United States</a>
+              <a href="/salary/salary-after-tax/uk" class="popular-link">United Kingdom</a>
+              <a href="/salary/salary-after-tax/canada" class="popular-link">Canada</a>
+              <a href="/salary/salary-after-tax/australia" class="popular-link">Australia</a>
+              <a href="/salary/salary-after-tax/germany" class="popular-link">Germany</a>
+              <a href="/salary/salary-after-tax/france" class="popular-link">France</a>
+              <a href="/salary/salary-after-tax/brazil" class="popular-link">Brazil</a>
+              <a href="/salary/salary-after-tax/japan" class="popular-link">Japan</a>
+            </div>
+          </div>
+          <div class="popular-group">
+            <h4>VAT Countries</h4>
+            <div class="popular-links">
+              <a href="/tax/vat-rates/uk" class="popular-link">United Kingdom</a>
+              <a href="/tax/vat-rates/germany" class="popular-link">Germany</a>
+              <a href="/tax/vat-rates/france" class="popular-link">France</a>
+              <a href="/tax/vat-rates/canada" class="popular-link">Canada</a>
+              <a href="/tax/vat-rates/australia" class="popular-link">Australia</a>
+              <a href="/tax/vat-rates/italy" class="popular-link">Italy</a>
+              <a href="/tax/vat-rates/spain" class="popular-link">Spain</a>
+              <a href="/tax/vat-rates/netherlands" class="popular-link">Netherlands</a>
+            </div>
+          </div>
+          <div class="popular-group">
+            <h4>US States</h4>
+            <div class="popular-links">
+              <a href="/tax/sales-tax/california" class="popular-link">California</a>
+              <a href="/tax/sales-tax/texas" class="popular-link">Texas</a>
+              <a href="/tax/sales-tax/new-york" class="popular-link">New York</a>
+              <a href="/tax/sales-tax/florida" class="popular-link">Florida</a>
+              <a href="/tax/sales-tax/illinois" class="popular-link">Illinois</a>
+              <a href="/tax/sales-tax/pennsylvania" class="popular-link">Pennsylvania</a>
+              <a href="/tax/sales-tax/ohio" class="popular-link">Ohio</a>
+              <a href="/tax/sales-tax/georgia" class="popular-link">Georgia</a>
+            </div>
+          </div>
+          <div class="popular-group">
+            <h4>Compare & Guides</h4>
+            <div class="popular-links">
+              <a href="/compare/vat-rates" class="popular-link">VAT Rates Comparison</a>
+              <a href="/compare/us-sales-tax" class="popular-link">US Sales Tax Comparison</a>
+              <a href="/salary/salary-after-tax/germany/guide" class="popular-link">Tax Guides Hub</a>
+              <a href="/salary/salary-after-tax" class="popular-link">All Salary Calculators</a>
+              <a href="/tax/vat-rates" class="popular-link">All VAT Rates</a>
+              <a href="/tax/sales-tax" class="popular-link">All US Sales Tax</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      <p class="copyright mono">&copy; 2025 TaxCalcBase. All rights reserved.</p>
+      <nav class="legal-links" aria-label="Legal">
+        <a href="/privacy" class="legal-link mono">Privacy Policy</a>
+        <a href="/terms" class="legal-link mono">Terms</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

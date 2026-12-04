@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Header Concept: Pocket Timetable Rack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Trade+Gothic+Condensed:ital,wght@0,400;0,700;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --goldenrod: #f5f0e1;
+      --goldenrod-dark: #e8e0cc;
+      --slate: #1a1a2e;
+      --slate-light: #2a2a4a;
+      --carbon: #0d0d0d;
+      --vermilion: #e74c3c;
+      --bottle-green: #1e8a2f;
+      --ivory: #fffff0;
+      --glass: rgba(26, 26, 46, 0.92);
+      --glass-border: rgba(255, 255, 240, 0.15);
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Trade Gothic Condensed', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--goldenrod);
+      color: var(--carbon);
+      min-height: 900px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    .mono { font-family: 'Space Mono', monospace; }
+
+    /* Header as timetable rack */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--goldenrod);
+      border-bottom: 2px solid var(--slate);
+    }
+    .rack {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    /* Rake transform for the whole rack */
+    .rack-slide {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transform: skewX(-11deg);
+      min-width: 160px;
+      max-width: 200px;
+      flex: 1;
+    }
+    .rack-slide > * {
+      transform: skewX(11deg); /* Counter-skew content */
+    }
+
+    /* Brand slide (first) - opaque ivory */
+    .slide-brand {
+      background: var(--ivory);
+      border-right: 2px solid var(--slate);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+    }
+    .brand-mark {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+    .brand-tagline {
+      display: none; /* Single type size rule */
+    }
+
+    /* Category slides */
+    .slide-category {
+      background: linear-gradient(180deg, var(--slate) 0%, var(--slate-light) 100%);
+      border-right: 1px solid rgba(255,255,240,0.08);
+      color: var(--ivory);
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slide-category:hover {
+      background: linear-gradient(180deg, var(--slate-light) 0%, var(--slate) 100%);
+    }
+    .slide-category:focus-within {
+      outline: 2px solid var(--bottle-green);
+      outline-offset: -2px;
+    }
+    .slide-label {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slide-chevron {
+      width: 14px;
+      height: 14px;
+      stroke: var(--ivory);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .slide-category[aria-expanded="true"] .slide-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Glass pane dropdown */
+    .timetable-pane {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 0 0 8px 8px;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px) skewX(-11deg);
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+      z-index: 100;
+      min-width: 320px;
+      max-width: 520px;
+    }
+    .slide-category:hover .timetable-pane,
+    .slide-category:focus-within .timetable-pane {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) skewX(-11deg);
+    }
+    .timetable-pane > * {
+      transform: skewX(11deg); /* Counter-skew */
+    }
+
+    .pane-section {
+      margin-bottom: 16px;
+    }
+    .pane-section:last-child { margin-bottom: 0; }
+    .pane-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--vermilion);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .pane-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 4px;
+    }
+    .pane-link {
+      display: block;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ivory);
+      text-decoration: none;
+      background: transparent;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .pane-link:hover,
+    .pane-link:focus {
+      background: var(--bottle-green);
+      color: var(--ivory);
+      outline: none;
+    }
+    .pane-link:focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 2px;
+    }
+    .pane-link-all {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-weight: 700;
+      color: var(--vermilion);
+      background: transparent;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+    .pane-link-all:hover {
+      background: rgba(192, 57, 43, 0.15);
+      color: var(--vermilion);
+    }
+
+    /* Guides link - separate slide */
+    .slide-guides {
+      background: var(--bottle-green);
+      color: var(--ivory);
+    }
+    .slide-guides:hover {
+      background: #256a28;
+    }
+
+    /* Mobile */
+    .mobile-toggle { display: none; }
+    @media (max-width: 1024px) {
+      .rack-slide:not(.slide-brand) { display: none; }
+      .mobile-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        background: var(--slate);
+        color: var(--ivory);
+        border: none;
+        cursor: pointer;
+      }
+      .mobile-toggle svg { width: 24px; height: 24px; }
+    }
+
+    /* Demo content */
+    .demo-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    .demo-calculator {
+      background: var(--ivory);
+      border: 2px solid var(--slate);
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: 4px 4px 0 var(--slate);
+    }
+    .demo-calculator h2 {
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+      color: var(--slate);
+    }
+    .demo-calculator p {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+    }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate);
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Space Mono', monospace;
+      background: var(--goldenrod);
+      border: 2px solid var(--slate);
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--vermilion);
+    }
+    .demo-result {
+      background: var(--slate);
+      color: var(--ivory);
+      padding: 24px;
+      border-radius: 4px;
+    }
+    .demo-result .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--vermilion);
+    }
+    .demo-result .value {
+      font-size: 42px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="rack">
+      <!-- Brand Slide -->
+      <div class="rack-slide slide-brand">
+        <a href="/" class="brand-mark">TaxCalcBase</a>
+      </div>
+
+      <!-- Salary Calculators Slide -->
+      <div class="rack-slide slide-category" aria-haspopup="true" aria-expanded="false">
+        <div class="slide-label">
+          <span>Salary Calculators</span>
+          <svg class="slide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+        <div class="timetable-pane" role="menu">
+          <div class="pane-section">
+            <div class="pane-title">Core Calculators</div>
+            <div class="pane-links">
+              <a href="/salary/salary-after-tax" class="pane-link" role="menuitem">Salary After Tax</a>
+              <a href="/salary/take-home-pay" class="pane-link" role="menuitem">Monthly Take-Home</a>
+              <a href="/salary/salary-to-hourly" class="pane-link" role="menuitem">Salary to Hourly</a>
+            </div>
+          </div>
+          <div class="pane-section">
+            <div class="pane-title">Popular Countries</div>
+            <div class="pane-links">
+              <a href="/salary/salary-after-tax/us" class="pane-link" role="menuitem">United States</a>
+              <a href="/salary/salary-after-tax/uk" class="pane-link" role="menuitem">United Kingdom</a>
+              <a href="/salary/salary-after-tax/canada" class="pane-link" role="menuitem">Canada</a>
+              <a href="/salary/salary-after-tax/australia" class="pane-link" role="menuitem">Australia</a>
+              <a href="/salary/salary-after-tax/germany" class="pane-link" role="menuitem">Germany</a>
+              <a href="/salary/salary-after-tax/france" class="pane-link" role="menuitem">France</a>
+            </div>
+          </div>
+          <a href="/salary/salary-after-tax" class="pane-link pane-link-all" role="menuitem">View all 18 countries →</a>
+        </div>
+      </div>
+
+      <!-- Tax Calculators Slide -->
+      <div class="rack-slide slide-category" aria-haspopup="true" aria-expanded="false">
+        <div class="slide-label">
+          <span>Tax Calculators</span>
+          <svg class="slide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+        <div class="timetable-pane" role="menu">
+          <div class="pane-section">
+            <div class="pane-title">Core Calculators</div>
+            <div class="pane-links">
+              <a href="/tax/vat-calculator" class="pane-link" role="menuitem">VAT Calculator</a>
+              <a href="/tax/vat-rates" class="pane-link" role="menuitem">VAT Rates by Country</a>
+              <a href="/tax/sales-tax" class="pane-link" role="menuitem">US Sales Tax</a>
+            </div>
+          </div>
+          <div class="pane-section">
+            <div class="pane-title">Popular VAT Countries</div>
+            <div class="pane-links">
+              <a href="/tax/vat-rates/uk" class="pane-link" role="menuitem">United Kingdom</a>
+              <a href="/tax/vat-rates/germany" class="pane-link" role="menuitem">Germany</a>
+              <a href="/tax/vat-rates/france" class="pane-link" role="menuitem">France</a>
+              <a href="/tax/vat-rates/canada" class="pane-link" role="menuitem">Canada</a>
+              <a href="/tax/vat-rates/australia" class="pane-link" role="menuitem">Australia</a>
+            </div>
+          </div>
+          <div class="pane-section">
+            <div class="pane-title">Popular US States</div>
+            <div class="pane-links">
+              <a href="/tax/sales-tax/california" class="pane-link" role="menuitem">California</a>
+              <a href="/tax/sales-tax/texas" class="pane-link" role="menuitem">Texas</a>
+              <a href="/tax/sales-tax/new-york" class="pane-link" role="menuitem">New York</a>
+              <a href="/tax/sales-tax/florida" class="pane-link" role="menuitem">Florida</a>
+              <a href="/tax/sales-tax/illinois" class="pane-link" role="menuitem">Illinois</a>
+            </div>
+          </div>
+          <a href="/tax/sales-tax" class="pane-link pane-link-all" role="menuitem">View all 50 states + DC →</a>
+        </div>
+      </div>
+
+      <!-- Freelance Calculators Slide -->
+      <div class="rack-slide slide-category" aria-haspopup="true" aria-expanded="false">
+        <div class="slide-label">
+          <span>Freelance Calculators</span>
+          <svg class="slide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+        <div class="timetable-pane" role="menu">
+          <div class="pane-section">
+            <div class="pane-title">Calculators</div>
+            <div class="pane-links">
+              <a href="/freelance/freelance-rate-calculator" class="pane-link" role="menuitem">Freelance Rate Calculator</a>
+              <a href="/freelance/freelance-rate" class="pane-link" role="menuitem">Rates by Role</a>
+              <a href="/freelance/day-rate-to-salary" class="pane-link" role="menuitem">Day Rate to Salary</a>
+              <a href="/freelance/hourly-to-annual" class="pane-link" role="menuitem">Hourly to Annual</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compare Slide -->
+      <div class="rack-slide slide-category" aria-haspopup="true" aria-expanded="false">
+        <div class="slide-label">
+          <span>Compare</span>
+          <svg class="slide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+        <div class="timetable-pane" role="menu">
+          <div class="pane-section">
+            <div class="pane-title">Comparison Tools</div>
+            <div class="pane-links">
+              <a href="/compare/vat-rates" class="pane-link" role="menuitem">VAT Rates Comparison</a>
+              <a href="/compare/us-sales-tax" class="pane-link" role="menuitem">US Sales Tax Comparison</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guides Slide -->
+      <a href="/guides" class="rack-slide slide-category slide-guides" style="text-decoration:none; transform:skewX(-11deg);">
+        <div style="transform:skewX(11deg); display:flex; align-items:center; justify-content:center; height:100%;">
+          <span class="slide-label" style="margin:0; border:none;">Tax Guides</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="demo-content">
+    <section class="demo-calculator">
+      <h2>Salary After Tax — United States</h2>
+      <p>Enter your annual salary to see your take-home pay after federal tax and FICA.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="salary">Annual Salary (USD)</label>
+          <input type="number" id="salary" value="100000" min="0" step="1000" aria-label="Annual salary in USD">
+        </div>
+        <div class="demo-input">
+          <label for="state">State</label>
+          <select id="state" aria-label="Select state">
+            <option value="federal-only">Federal Only</option>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas (no state tax)</option>
+            <option value="fl">Florida (no state tax)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Estimated Take-Home Pay</div>
+        <div class="value">$74,320</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

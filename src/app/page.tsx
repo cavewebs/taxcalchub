@@ -46,19 +46,19 @@ export default function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-5xl mx-auto px-4 py-12">
-        <section className="text-center mb-12">
+      <main className="max-w-3xl mx-auto px-4 py-12">
+        <section className="text-center mb-12 max-w-[65ch] mx-auto">
           <h1 className="text-4xl font-bold mb-4">
             Free Financial Calculators
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-lg text-gray-600">
             Instant salary, tax, and freelance calculations. No sign-up
             required. Accurate results for professionals, freelancers, and
             businesses worldwide.
           </p>
         </section>
 
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <div className="grid md:grid-cols-3 gap-8 mb-12 max-w-4xl">
           {silos.map((silo) => (
             <div
               key={silo.href}
@@ -69,7 +69,7 @@ export default function HomePage() {
                   {silo.title}
                 </h2>
               </Link>
-              <p className="text-gray-600 text-sm mb-4">{silo.description}</p>
+              <p className="text-gray-600 text-sm mb-4 max-w-[55ch]">{silo.description}</p>
               <ul className="space-y-2">
                 {silo.tools.map((tool) => (
                   <li key={tool.href}>
@@ -88,9 +88,9 @@ export default function HomePage() {
 
         <AdPlaceholder slot="below-calculator" />
 
-        <section className="mt-12 max-w-3xl mx-auto">
+        <section className="mt-12 max-w-prose mx-auto">
           <h2 className="text-2xl font-bold mb-4">Why Use TaxCalcBase?</h2>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-700 mb-4 leading-relaxed">
             TaxCalcBase provides free, accurate financial calculators designed for
             employees, freelancers, and small business owners. Whether you need
             to calculate your salary after tax, work out VAT on an invoice, or
@@ -98,13 +98,13 @@ export default function HomePage() {
             deliver instant results without the need for spreadsheets or complex
             formulas.
           </p>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-700 mb-4 leading-relaxed">
             Every calculator uses up-to-date tax brackets, VAT rates, and
             industry benchmarks. Results are calculated entirely in your browser
             for maximum speed and privacy. No data is stored or transmitted to
             any server.
           </p>
-          <p className="text-gray-700">
+          <p className="text-gray-700 leading-relaxed">
             Built for speed and simplicity, TaxCalcBase works on any device.
             Bookmark the calculators you use most and come back whenever you need
             a quick financial answer.

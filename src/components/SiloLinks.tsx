@@ -37,12 +37,13 @@ const SILO_MAP: Record<string, { hub: string; guides: string; pages: SiloPage[] 
 };
 
 interface SiloLinksProps {
-  silo: "salary" | "tax" | "freelance";
+  silo?: "salary" | "tax" | "freelance";
   currentPath: string;
 }
 
 export default function SiloLinks({ silo, currentPath }: SiloLinksProps) {
-  const siloData = SILO_MAP[silo];
+  const siloKey = silo ?? "salary";
+  const siloData = SILO_MAP[siloKey];
   if (!siloData) return null;
 
   return (

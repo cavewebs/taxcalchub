@@ -11,7 +11,7 @@ import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "VAT Rates Comparison – All Countries | TaxCalcBase",
-  description: "Compare standard and reduced VAT/GST rates across 26+ countries. Sortable table with currency and official source links.",
+  description: "Compare standard and reduced VAT/GST rates across 26+ countries with 2026 tax rates. Sortable table with currency and official source links.",
   alternates: {
     canonical: "/compare/vat-rates/",
   },

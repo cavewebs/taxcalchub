@@ -24,10 +24,10 @@ export const vatRates: VatCountry[] = [
     currency: "GBP",
     currencySymbol: "\u00A3",
     sources: [
-      { label: "GOV.UK VAT Rates", url: "https://www.gov.uk/vat-rates", retrieved: "2025-01-15" },
+      { label: "GOV.UK VAT Rates", url: "https://www.gov.uk/vat-rates", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "germany",
@@ -37,10 +37,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "BZSt German VAT Rates", url: "https://www.bzst.de/EN/Steuern_international/Umsatzsteuer/Steuersaetze/steuersaetze_node.html", retrieved: "2025-01-15" },
+      { label: "BZSt German VAT Rates", url: "https://www.bzst.de/EN/Steuern_international/Umsatzsteuer/Steuersaetze/steuersaetze_node.html", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "france",
@@ -50,10 +50,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "French Tax Authority VAT Rates", url: "https://www.impots.gouv.fr/particulier/questions/taux-tva", retrieved: "2025-01-15" },
+      { label: "French Tax Authority VAT Rates", url: "https://www.impots.gouv.fr/particulier/questions/taux-tva", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "italy",
@@ -63,10 +63,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "Agenzia delle Entrate VAT Rates", url: "https://www.agenziaentrate.gov.it/portale/web/guest/schede/agevolazioni/iva/aliquote-iva", retrieved: "2025-01-15" },
+      { label: "Agenzia delle Entrate VAT Rates", url: "https://www.agenziaentrate.gov.it/portale/web/guest/schede/agevolazioni/iva/aliquote-iva", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "spain",
@@ -76,10 +76,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "AEAT Spanish VAT Rates", url: "https://www.agenciatributaria.gob.es/AEAT.internet/en_gb/Inicio/La_Agencia_Tributaria/Campanas/Campana_del_IVA/Tipos_impositivos_IVA.shtml", retrieved: "2025-01-15" },
+      { label: "AEAT Spanish VAT Rates", url: "https://www.agenciatributaria.gob.es/AEAT.internet/en_gb/Inicio/La_Agencia_Tributaria/Campanas/Campana_del_IVA/Tipos_impositivos_IVA.shtml", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "netherlands",
@@ -89,10 +89,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "Belastingdienst BTW Tarieven", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/btw/tarieven_btw/tarieven_btw", retrieved: "2025-01-15" },
+      { label: "Belastingdienst BTW Tarieven", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/btw/tarieven_btw/tarieven_btw", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "belgium",
@@ -102,10 +102,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "FPS Finance Belgium VAT", url: "https://finances.belgium.be/fr/entreprises/tva/taux_tva", retrieved: "2025-01-15" },
+      { label: "FPS Finance Belgium VAT", url: "https://finances.belgium.be/fr/entreprises/tva/taux_tva", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "austria",
@@ -115,10 +115,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "BMF Austria VAT Rates", url: "https://www.bmf.gv.at/themen/steuern/umsatzsteuer/umsatzsteuerliche-vorschriften/steuersaetze.html", retrieved: "2025-01-15" },
+      { label: "BMF Austria VAT Rates", url: "https://www.bmf.gv.at/themen/steuern/umsatzsteuer/umsatzsteuerliche-vorschriften/steuersaetze.html", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "portugal",
@@ -128,10 +128,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "AT Portugal VAT Rates", url: "https://www.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/iva.htm", retrieved: "2025-01-15" },
+      { label: "AT Portugal VAT Rates", url: "https://www.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/iva.htm", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "ireland",
@@ -141,10 +141,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "Revenue Ireland VAT Rates", url: "https://www.revenue.ie/en/vat/vat-rates/index.aspx", retrieved: "2025-01-15" },
+      { label: "Revenue Ireland VAT Rates", url: "https://www.revenue.ie/en/vat/vat-rates/index.aspx", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "sweden",
@@ -154,10 +154,10 @@ export const vatRates: VatCountry[] = [
     currency: "SEK",
     currencySymbol: "kr",
     sources: [
-      { label: "Skatteverket Swedish VAT", url: "https://www.skatteverket.se/foretagochorganisationer/moms/momssatser.4.18e1b10334ebe8bc80001712.html", retrieved: "2025-01-15" },
+      { label: "Skatteverket Swedish VAT", url: "https://www.skatteverket.se/foretagochorganisationer/moms/momssatser.4.18e1b10334ebe8bc80001712.html", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "denmark",
@@ -167,10 +167,10 @@ export const vatRates: VatCountry[] = [
     currency: "DKK",
     currencySymbol: "kr",
     sources: [
-      { label: "SKAT Denmark VAT", url: "https://www.skat.dk/skat.aspx?oid=2255603", retrieved: "2025-01-15" },
+      { label: "SKAT Denmark VAT", url: "https://www.skat.dk/skat.aspx?oid=2255603", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "norway",
@@ -180,10 +180,10 @@ export const vatRates: VatCountry[] = [
     currency: "NOK",
     currencySymbol: "kr",
     sources: [
-      { label: "Skatteetaten Norway VAT", url: "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/rates/", retrieved: "2025-01-15" },
+      { label: "Skatteetaten Norway VAT", url: "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/rates/", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "finland",
@@ -193,10 +193,10 @@ export const vatRates: VatCountry[] = [
     currency: "EUR",
     currencySymbol: "\u20AC",
     sources: [
-      { label: "Vero Finland VAT Rates", url: "https://www.vero.fi/en/businesses-and-organisations/vat/vat-rates/", retrieved: "2025-01-15" },
+      { label: "Vero Finland VAT Rates", url: "https://www.vero.fi/en/businesses-and-organisations/vat/vat-rates/", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "poland",
@@ -206,10 +206,10 @@ export const vatRates: VatCountry[] = [
     currency: "PLN",
     currencySymbol: "z\u0142",
     sources: [
-      { label: "Polish Tax Authority VAT", url: "https://www.gov.pl/web/finanse/stawki-podatku-od-towarow-i-uslug", retrieved: "2025-01-15" },
+      { label: "Polish Tax Authority VAT", url: "https://www.gov.pl/web/finanse/stawki-podatku-od-towarow-i-uslug", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "switzerland",
@@ -219,10 +219,10 @@ export const vatRates: VatCountry[] = [
     currency: "CHF",
     currencySymbol: "CHF",
     sources: [
-      { label: "ESTV Swiss VAT Rates", url: "https://www.estv.admin.ch/estv/en/home/mehrwertsteuer/mwst-saetze.html", retrieved: "2025-01-15" },
+      { label: "ESTV Swiss VAT Rates", url: "https://www.estv.admin.ch/estv/en/home/mehrwertsteuer/mwst-saetze.html", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "canada",
@@ -232,10 +232,10 @@ export const vatRates: VatCountry[] = [
     currency: "CAD",
     currencySymbol: "$",
     sources: [
-      { label: "CRA GST/HST Rates", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-rates.html", retrieved: "2025-01-15" },
+      { label: "CRA GST/HST Rates", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-rates.html", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "australia",
@@ -245,10 +245,10 @@ export const vatRates: VatCountry[] = [
     currency: "AUD",
     currencySymbol: "$",
     sources: [
-      { label: "ATO GST Rates", url: "https://www.ato.gov.au/business/gst/gst-rates-and-calculating-gst", retrieved: "2025-01-15" },
+      { label: "ATO GST Rates", url: "https://www.ato.gov.au/business/gst/gst-rates-and-calculating-gst", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "new-zealand",
@@ -258,10 +258,10 @@ export const vatRates: VatCountry[] = [
     currency: "NZD",
     currencySymbol: "$",
     sources: [
-      { label: "IRD NZ GST Rates", url: "https://www.ird.govt.nz/gst/gst-rates", retrieved: "2025-01-15" },
+      { label: "IRD NZ GST Rates", url: "https://www.ird.govt.nz/gst/gst-rates", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "japan",
@@ -271,10 +271,10 @@ export const vatRates: VatCountry[] = [
     currency: "JPY",
     currencySymbol: "\u00A5",
     sources: [
-      { label: "NTA Japan Consumption Tax", url: "https://www.nta.go.jp/english/taxes/consumption/", retrieved: "2025-01-15" },
+      { label: "NTA Japan Consumption Tax", url: "https://www.nta.go.jp/english/taxes/consumption/", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "south-korea",
@@ -284,10 +284,10 @@ export const vatRates: VatCountry[] = [
     currency: "KRW",
     currencySymbol: "\u20A9",
     sources: [
-      { label: "NTS Korea VAT Rates", url: "https://www.nts.go.kr/eng/", retrieved: "2025-01-15" },
+      { label: "NTS Korea VAT Rates", url: "https://www.nts.go.kr/eng/", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "india",
@@ -297,10 +297,10 @@ export const vatRates: VatCountry[] = [
     currency: "INR",
     currencySymbol: "\u20B9",
     sources: [
-      { label: "CBIC India GST Rates", url: "https://www.cbic.gov.in/htdocs-cbec/gst/gst-rates", retrieved: "2025-01-15" },
+      { label: "CBIC India GST Rates", url: "https://www.cbic.gov.in/htdocs-cbec/gst/gst-rates", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "singapore",
@@ -310,10 +310,10 @@ export const vatRates: VatCountry[] = [
     currency: "SGD",
     currencySymbol: "$",
     sources: [
-      { label: "IRAS Singapore GST", url: "https://www.iras.gov.sg/taxes/goods-services-tax/gst-rates", retrieved: "2025-01-15" },
+      { label: "IRAS Singapore GST", url: "https://www.iras.gov.sg/taxes/goods-services-tax/gst-rates", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "south-africa",
@@ -323,10 +323,10 @@ export const vatRates: VatCountry[] = [
     currency: "ZAR",
     currencySymbol: "R",
     sources: [
-      { label: "SARS South Africa VAT", url: "https://www.sars.gov.za/types-of-tax/value-added-tax/", retrieved: "2025-01-15" },
+      { label: "SARS South Africa VAT", url: "https://www.sars.gov.za/types-of-tax/value-added-tax/", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "brazil",
@@ -336,10 +336,10 @@ export const vatRates: VatCountry[] = [
     currency: "BRL",
     currencySymbol: "R$",
     sources: [
-      { label: "Receita Federal Brazil ICMS/IPI", url: "https://www.gov.br/receitafederal/pt-br/assuntos/tributarios/impostos", retrieved: "2025-01-15" },
+      { label: "Receita Federal Brazil ICMS/IPI", url: "https://www.gov.br/receitafederal/pt-br/assuntos/tributarios/impostos", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
   {
     slug: "mexico",
@@ -349,9 +349,9 @@ export const vatRates: VatCountry[] = [
     currency: "MXN",
     currencySymbol: "$",
     sources: [
-      { label: "SAT Mexico IVA", url: "https://www.gob.mx/sat/documentos/tasas-del-iva-2025", retrieved: "2025-01-15" },
+      { label: "SAT Mexico IVA", url: "https://www.gob.mx/sat/documentos/tasas-del-iva-2025", retrieved: "2026-01-15" },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: "2026-01-15",
+    taxYear: "2026",
   },
 ];

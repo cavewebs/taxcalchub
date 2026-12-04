@@ -269,7 +269,7 @@ export default function SiteHeader() {
         <div className="group relative flex items-center gap-3">
           <Link
             href="/"
-            aria-label="TaxCalcBase home"
+            aria-label="Tax Calculator Base home"
             className="flex items-baseline gap-3 rounded-[4px]"
           >
             <span
@@ -279,9 +279,9 @@ export default function SiteHeader() {
                 fontVariationSettings: `'wght' ${brandWeight}`,
               }}
             >
-              TaxCalcBase
+              Tax Calculator Base
             </span>
-            <span className="hidden text-[11px] uppercase tracking-[0.08em] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 xl:inline">
+            <span className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 xl:inline">
               Free financial calculators
             </span>
           </Link>

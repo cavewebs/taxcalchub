@@ -127,6 +127,7 @@ export const countries: Country[] = [
       "The personal allowance falls by £1 for every £2 earned above £100,000, which creates the 60% marginal band between £100,000 and £125,140.",
       "Employee National Insurance is 8% between £12,570 and £50,270 and 2% above.",
       "Scotland has different income tax bands; this model uses England, Wales and Northern Ireland.",
+      "Tax band breakdown (sample: £50,000 gross): Tax-free allowance £12,570. Taxable income £37,430. Tax at 20% on £37,700 basic band = £7,540. Tax at 40% on £−270 higher band = £−108. Total tax approx £7,432. Net approx £42,568.",
     ],
   },
   {

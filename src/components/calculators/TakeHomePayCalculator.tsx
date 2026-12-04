@@ -167,7 +167,7 @@ export default function TakeHomePayCalculator() {
             value={formatCurrency(result.net / 12, symbol, 0)}
             note={`${formatCurrency(result.net, symbol, 0)} a year · effective ${formatPercent(
               result.effectiveRate
-            )}${result.stateName ? ` · ${result.stateName}` : ""}`}
+            )}${result.stateName ? ` · ${result.stateName}` : ""}${result.taxBracketLabel ? ` · ${result.taxBracketLabel}` : ""}`}
             action={<CopyLink label="Copy result link" />}
           />
 

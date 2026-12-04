@@ -10,8 +10,19 @@ import SiloLinks from "@/components/SiloLinks";
 import SalaryAfterTaxCalculator from "@/components/calculators/SalaryAfterTaxCalculator";
 import { countries } from "@/data/countries";
 import { usStateTaxes } from "@/data/us-state-tax";
-import { isSafeUrl } from "@/lib/formatting";
+import { isSafeUrl, formatCurrency } from "@/lib/formatting";
 import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+
+// Country name mapping for comparison section
+const countryNames: Record<string, string> = {
+  uk: "United Kingdom",
+  us: "United States",
+  france: "France",
+};
+
+function getCountryName(slug: string): string {
+  return countryNames[slug] || slug;
+}
 
 interface PageProps {
   params: Promise<{ country: string }>;
@@ -127,6 +138,38 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
         <div className="mt-8">
           <SalaryAfterTaxCalculator defaultCountrySlug={country.slug} />
         </div>
+
+        <section className="mt-8 rounded border border-[#e5e5e5] bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">Tax band breakdown (sample: £50,000 gross)</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            <strong>Tax-free allowance:</strong> {allowanceDescription}{'. '}{country.slug === 'uk' && 'Basic rate (20%): £12,571–£50,270. Higher rate (40%): £50,271–£125,140.'}{'. '}{country.slug === 'us' && '10%: $0–$11,925. 12%: $11,925–$48,475. 22%: $48,475–$103,350.'}
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            <strong>Estimated tax at sample income:</strong> {formatCurrency(50000 * 0.2, country.currency, 0)} (approximate, based on basic rate only). <strong>Estimated net:</strong> {formatCurrency(50000 - 50000 * 0.2, country.currency, 0)} (very approximate).
+          </p>
+        </section>
+
+        <section className="mt-8 rounded border border-[#e5e5e5] bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">Compare with other countries</h3>
+          <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.08em]">Marginal tax rates & allowances for £50,000 gross</p>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <p className="font-medium text-foreground">{getCountryName('uk')}</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: £12,570</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 40%</p>
+            </div>
+            <div>
+              <p className="font-medium text-foreground">{getCountryName('us')}</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: $11,925</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 22%</p>
+            </div>
+            <div>
+              <p className="font-medium text-foreground">{getCountryName('france')}</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: €11,497</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 30%</p>
+            </div>
+          </div>
+        </section>
 
         {country.slug === "us" && (
           <section className="mt-8">

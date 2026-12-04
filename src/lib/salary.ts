@@ -29,6 +29,7 @@ export interface SalaryBreakdown {
   stateTax?: number;
   stateName?: string;
   stateTaxable?: number;
+  taxBracketLabel?: string; // e.g. "40% tax band", "Basic (20%)"
 }
 
 function withInfiniteMax(brackets: TaxBracket[]) {
@@ -37,6 +38,80 @@ function withInfiniteMax(brackets: TaxBracket[]) {
     max: bracket.max ?? Infinity,
     rate: bracket.rate,
   }));
+}
+
+/**
+ * Determines the primary tax bracket label for a given gross income and country.
+ * Returns a human-readable label like "Basic (20%)", "Higher (40%)", "Additional (45%)",
+ * or the marginal rate percentage.
+ */
+function taxBracketLabel(country: Country, gross: number): string | undefined {
+  const allowance = allowanceFor(country, gross);
+  const taxBase = Math.max(0, gross - (country.deductSocialSecurityFromTaxBase ? 0 : 0));
+  const taxable = Math.max(0, taxBase - allowance);
+  const brackets = country.taxBrackets.map((bracket) => ({
+    min: bracket.min,
+    max: bracket.max ?? Infinity,
+    rate: bracket.rate,
+  }));
+
+  // Find the bracket where taxable income falls
+  let marginalRate = 0;
+  let bracketLabel = undefined;
+
+  for (const bracket of brackets) {
+    if (taxable <= bracket.min) break;
+    marginalRate = bracket.rate;
+    // Determine label based on country-specific bracket names
+    if (country.slug === "uk") {
+      if (taxable <= 50270) {
+        bracketLabel = "Basic (20%)";
+      } else if (taxable <= 125140) {
+        bracketLabel = "Higher (40%)";
+      } else {
+        bracketLabel = "Additional (45%)";
+      }
+    } else if (country.slug === "us") {
+      // Federal brackets for single filer 2025
+      if (taxable <= 11925) {
+        bracketLabel = "10%";
+      } else if (taxable <= 48475) {
+        bracketLabel = "12%";
+      } else if (taxable <= 103350) {
+        bracketLabel = "22%";
+      } else if (taxable <= 197300) {
+        bracketLabel = "24%";
+      } else if (taxable <= 250525) {
+        bracketLabel = "32%";
+      } else if (taxable <= 626350) {
+        bracketLabel = "35%";
+      } else {
+        bracketLabel = "37%";
+      }
+    } else if (country.slug === "france") {
+      if (taxable <= 11497) {
+        bracketLabel = "0%";
+      } else if (taxable <= 29315) {
+        bracketLabel = "11%";
+      } else if (taxable <= 83823) {
+        bracketLabel = "30%";
+      } else if (taxable <= 180294) {
+        bracketLabel = "41%";
+      } else {
+        bracketLabel = "45%";
+      }
+    }
+
+    // Once we've set a label, continue to find the highest applicable bracket
+    // but we'll use the last one set (highest bracket)
+  }
+
+  // If no specific country label, use the marginal rate
+  if (!bracketLabel) {
+    return `${Math.round(marginalRate * 100)}%`;
+  }
+
+  return bracketLabel;
 }
 
 /**
@@ -231,6 +306,8 @@ export function calculateSalaryBreakdown(
 
   const net = gross - tax.total - socialSecurity - healthContribution;
 
+  const bracketLabel = taxBracketLabel(country, gross);
+
   return {
     gross,
     allowance,
@@ -254,5 +331,6 @@ export function calculateSalaryBreakdown(
       state && state.taxesWages
         ? Math.max(0, gross - state.deduction)
         : undefined,
+    taxBracketLabel: bracketLabel,
   };
 }

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Header Concept: Vertical Feed Surface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+      --muted: #a3a3a3;
+      --accent: #166534;
+      --accent-light: #22c55e;
+      --card: #0a0a0a;
+      --border: #262626;
+      --scrim: linear-gradient(180deg, transparent 0%, #000000 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 900px;
+    }
+    .display { font-family: 'Syne', sans-serif; }
+
+    /* Minimal top bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .top-bar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--fg);
+    }
+    .brand-mark {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .brand-tagline {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: var(--card); border-color: var(--muted); }
+    .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* Primary CTA Band - Salary Calculator inline */
+    .primary-band {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 24px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .primary-band { grid-template-columns: 1fr; padding: 0 16px 16px; }
+    }
+
+    .salary-cta {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .salary-cta::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    }
+    .salary-cta h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .salary-cta p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .salary-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) { .salary-inputs { grid-template-columns: 1fr; } }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.2);
+    }
+    .salary-result {
+      background: linear-gradient(135deg, var(--accent), #0f4a24);
+      padding: 20px;
+      border-radius: 12px;
+    }
+    .salary-result .label {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .salary-result .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Right Rail - Navigation Glyphs */
+    .nav-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 100px;
+    }
+    @media (max-width: 1024px) {
+      .nav-rail {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        flex-direction: row;
+        padding: 12px 16px;
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        z-index: 100;
+        gap: 8px;
+      }
+    }
+    .nav-glyph {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--fg);
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    @media (max-width: 1024px) {
+      .nav-glyph {
+        flex: 1;
+        justify-content: center;
+        padding: 12px 8px;
+        gap: 6px;
+      }
+      .nav-glyph span { display: none; }
+    }
+    .nav-glyph:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+    @media (max-width: 1024px) {
+      .nav-glyph:hover { transform: translateY(-2px); }
+    }
+    .nav-glyph:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .nav-glyph.primary {
+      border-color: var(--accent);
+      background: rgba(22, 101, 52, 0.1);
+    }
+    .nav-glyph svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      flex-shrink: 0;
+    }
+    .nav-glyph.primary svg { stroke: var(--accent-light); }
+    .nav-glyph .label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-glyph .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    @media (max-width: 1024px) { .nav-glyph .hint { display: none; } }
+
+    /* Demo content */
+    .demo-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+    }
+    @media (max-width: 1024px) {
+      .demo-content { grid-template-columns: 1fr; padding: 16px; padding-bottom: 120px; }
+    }
+    .demo-calculator {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .demo-calculator h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .demo-calculator p { color: var(--muted); margin-bottom: 24px; }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.2);
+    }
+    .demo-result {
+      background: linear-gradient(135deg, var(--accent), #0f4a24);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    .demo-result .label {
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .demo-result .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Minimal Top Bar -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark display">TaxCalcBase</span>
+        <span class="brand-tagline">Free Financial Calculators</span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-btn" aria-label="Search calculators">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+        </button>
+        <button class="icon-btn" aria-label="Bookmark this page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary CTA Band -->
+  <section class="primary-band" aria-labelledby="salary-heading">
+    <div class="salary-cta">
+      <h2 id="salary-heading">Salary After Tax</h2>
+      <p>Enter your annual salary to see instant take-home pay.</p>
+      <div class="salary-inputs">
+        <div class="input-group">
+          <label for="salary-inline">Annual Salary</label>
+          <input type="number" id="salary-inline" value="100000" min="0" step="1000" aria-label="Annual salary">
+        </div>
+        <div class="input-group">
+          <label for="country-inline">Country</label>
+          <select id="country-inline" aria-label="Select country">
+            <option value="us">United States</option>
+            <option value="uk">United Kingdom</option>
+            <option value="canada">Canada</option>
+            <option value="australia">Australia</option>
+            <option value="germany">Germany</option>
+          </select>
+        </div>
+      </div>
+      <div class="salary-result">
+        <div class="label">Estimated Take-Home</div>
+        <div class="value display">$74,320</div>
+      </div>
+    </div>
+
+    <!-- Right Rail Navigation -->
+    <nav class="nav-rail" role="navigation" aria-label="Calculator categories">
+      <a href="/salary/salary-after-tax" class="nav-glyph primary" aria-current="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <span class="label">Salary</span>
+        <span class="hint">3 calculators</span>
+      </a>
+      <a href="/tax/vat-calculator" class="nav-glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+        </svg>
+        <span class="label">Tax</span>
+        <span class="hint">VAT + Sales</span>
+      </a>
+      <a href="/freelance/freelance-rate-calculator" class="nav-glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span class="label">Freelance</span>
+        <span class="hint">4 calculators</span>
+      </a>
+      <a href="/compare/vat-rates" class="nav-glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+        </svg>
+        <span class="label">Compare</span>
+        <span class="hint">2 tools</span>
+      </a>
+      <a href="/guides" class="nav-glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span class="label">Guides</span>
+        <span class="hint">43 guides</span>
+      </a>
+    </nav>
+  </section>
+
+  <main class="demo-content">
+    <section class="demo-calculator">
+      <h2 class="display">VAT Calculator — Germany</h2>
+      <p>Add or remove 19% VAT from any amount. Standard rate applies to most goods and services.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="vat-amount">Amount</label>
+          <input type="number" id="vat-amount" value="1000" min="0" step="0.01" aria-label="Amount in EUR">
+        </div>
+        <div class="demo-input">
+          <label for="vat-direction">Direction</label>
+          <select id="vat-direction" aria-label="Add or remove VAT">
+            <option value="add">Add VAT (net → gross)</option>
+            <option value="remove">Remove VAT (gross → net)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Gross Amount (incl. 19% VAT)</div>
+        <div class="value display">€1,190.00</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

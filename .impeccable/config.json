@@ -1,0 +1,17 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/build-phase/SiteHeader-comp-2.html"
+        ],
+        "createdAt": "2026-12-04T00:52:35.132Z"
+      }
+    ]
+  }
+}

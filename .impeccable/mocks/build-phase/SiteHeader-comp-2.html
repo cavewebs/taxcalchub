@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Header Comp 2: Variable-Font Specimen — Width Axis + Mark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&wdth@100&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --fg: #111111;
+      --muted: #374151;
+      --muted-light: #6b7280;
+      --accent: #166534;
+      --accent-hover: #14532d;
+      --border: #e5e5e5;
+      --hairline: #d4d4d4;
+      --card: #ffffff;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 900px;
+      line-height: 1.5;
+    }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'Geist', monospace; }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    /* Brand with Width Slider and SVG Mark */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--fg);
+      position: relative;
+    }
+    .brand-mark-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      border-radius: 8px;
+      color: white;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 20px; height: 20px; }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variation-settings: 'wdth' 100;
+      transition: font-variation-settings 0.1s;
+    }
+    .brand-tagline {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Width Axis Slider */
+    .width-slider {
+      position: absolute;
+      bottom: -36px;
+      left: 42px;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      transform: translateY(4px);
+    }
+    .brand:hover .width-slider,
+    .brand:focus-within .width-slider {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .width-slider label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .width-slider input[type="range"] {
+      flex: 1;
+      max-width: 160px;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+    }
+    .width-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .width-slider input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 4px rgba(22, 101, 52, 0.2);
+    }
+    .width-value {
+      font-family: 'Geist', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* Nav Triggers - Clean inline */
+    .nav-triggers {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-trigger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-trigger:hover,
+    .nav-trigger:focus {
+      color: var(--accent);
+      background: rgba(22, 101, 52, 0.08);
+      outline: none;
+    }
+    .nav-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .nav-trigger[aria-expanded="true"] {
+      color: var(--accent);
+      background: rgba(22, 101, 52, 0.12);
+    }
+    .nav-trigger svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .nav-trigger[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    /* Mega Menu Dropdown - Wider, card-style */
+    .mega-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 8px;
+      min-width: 320px;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+      z-index: 100;
+    }
+    .nav-trigger:hover + .mega-menu,
+    .nav-trigger:focus + .mega-menu,
+    .mega-menu:hover,
+    .mega-menu:focus-within {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .mega-menu-section {
+      margin-bottom: 20px;
+    }
+    .mega-menu-section:last-child { margin-bottom: 0; }
+    .mega-menu-title {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mega-menu-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .mega-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+    }
+    .mega-menu-link {
+      display: block;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--fg);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s, padding-left 0.15s;
+    }
+    .mega-menu-link:hover,
+    .mega-menu-link:focus {
+      color: var(--accent);
+      background: rgba(22, 101, 52, 0.08);
+      padding-left: 20px;
+      outline: none;
+    }
+    .mega-menu-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .mega-menu-link-all {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      font-weight: 600;
+      color: white;
+      background: var(--accent);
+      border-radius: 10px;
+      margin-top: 6px;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .mega-menu-link-all:hover,
+    .mega-menu-link-all:focus {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      padding-left: 14px;
+    }
+
+    /* Mobile Menu Button */
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mobile-menu-btn:hover { background: var(--card); }
+    .mobile-menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mobile-menu-btn svg { width: 24px; height: 24px; stroke: var(--fg); }
+    @media (max-width: 1024px) {
+      .mobile-menu-btn { display: flex; }
+      .nav-triggers { display: none; }
+      .width-slider { display: none; }
+    }
+
+    /* Demo Content */
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    .demo-calc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+    .demo-calc h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .demo-calc p { color: var(--muted); margin-bottom: 24px; }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.15);
+    }
+    .demo-result {
+      background: linear-gradient(135deg, var(--accent), #1a7a3a);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    .demo-result .label {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .demo-result .value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand" aria-label="TaxCalcBase home">
+        <div class="brand-mark-wrapper">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name display" id="brandName">TaxCalcBase</span>
+            <span class="brand-tagline">Free Financial Calculators</span>
+          </div>
+        </div>
+        <div class="width-slider" aria-label="Adjust brand width">
+          <label for="widthRange">Width</label>
+          <input type="range" id="widthRange" min="100" max="100" value="100" step="25" aria-label="Font width axis">
+          <span class="width-value" id="widthValue">100%</span>
+        </div>
+      </a>
+
+      <nav class="nav-triggers" role="navigation" aria-label="Main navigation">
+        <!-- Salary -->
+        <button class="nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mega-salary" id="trigger-salary">
+          Salary
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-salary" role="menu" aria-label="Salary calculators">
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Core Calculators</div>
+            <div class="mega-menu-grid">
+              <a href="/salary/salary-after-tax" class="mega-menu-link" role="menuitem">Salary After Tax</a>
+              <a href="/salary/take-home-pay" class="mega-menu-link" role="menuitem">Monthly Take-Home Pay</a>
+              <a href="/salary/salary-to-hourly" class="mega-menu-link" role="menuitem">Salary to Hourly</a>
+              <a href="/salary/salary-after-tax" class="mega-menu-link mega-menu-link-all" role="menuitem">View all 18 countries →</a>
+            </div>
+          </div>
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Popular Countries</div>
+            <div class="mega-menu-grid">
+              <a href="/salary/salary-after-tax/us" class="mega-menu-link" role="menuitem">United States</a>
+              <a href="/salary/salary-after-tax/uk" class="mega-menu-link" role="menuitem">United Kingdom</a>
+              <a href="/salary/salary-after-tax/canada" class="mega-menu-link" role="menuitem">Canada</a>
+              <a href="/salary/salary-after-tax/australia" class="mega-menu-link" role="menuitem">Australia</a>
+              <a href="/salary/salary-after-tax/germany" class="mega-menu-link" role="menuitem">Germany</a>
+              <a href="/salary/salary-after-tax/france" class="mega-menu-link" role="menuitem">France</a>
+              <a href="/salary/salary-after-tax/brazil" class="mega-menu-link" role="menuitem">Brazil</a>
+              <a href="/salary/salary-after-tax/japan" class="mega-menu-link" role="menuitem">Japan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tax -->
+        <button class="nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mega-tax" id="trigger-tax">
+          Tax
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-tax" role="menu" aria-label="Tax calculators">
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Core Calculators</div>
+            <div class="mega-menu-grid">
+              <a href="/tax/vat-calculator" class="mega-menu-link" role="menuitem">VAT Calculator</a>
+              <a href="/tax/vat-rates" class="mega-menu-link" role="menuitem">VAT Rates by Country</a>
+              <a href="/tax/sales-tax" class="mega-menu-link" role="menuitem">US Sales Tax Calculator</a>
+            </div>
+          </div>
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Popular VAT Countries</div>
+            <div class="mega-menu-grid">
+              <a href="/tax/vat-rates/uk" class="mega-menu-link" role="menuitem">United Kingdom</a>
+              <a href="/tax/vat-rates/germany" class="mega-menu-link" role="menuitem">Germany</a>
+              <a href="/tax/vat-rates/france" class="mega-menu-link" role="menuitem">France</a>
+              <a href="/tax/vat-rates/canada" class="mega-menu-link" role="menuitem">Canada</a>
+              <a href="/tax/vat-rates/australia" class="mega-menu-link" role="menuitem">Australia</a>
+            </div>
+          </div>
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Popular US States</div>
+            <div class="mega-menu-grid">
+              <a href="/tax/sales-tax/california" class="mega-menu-link" role="menuitem">California</a>
+              <a href="/tax/sales-tax/texas" class="mega-menu-link" role="menuitem">Texas</a>
+              <a href="/tax/sales-tax/new-york" class="mega-menu-link" role="menuitem">New York</a>
+              <a href="/tax/sales-tax/florida" class="mega-menu-link" role="menuitem">Florida</a>
+              <a href="/tax/sales-tax/illinois" class="mega-menu-link" role="menuitem">Illinois</a>
+              <a href="/tax/sales-tax" class="mega-menu-link mega-menu-link-all" role="menuitem">View all 50 states + DC →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Freelance -->
+        <button class="nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mega-freelance" id="trigger-freelance">
+          Freelance
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-freelance" role="menu" aria-label="Freelance calculators">
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Calculators</div>
+            <div class="mega-menu-grid">
+              <a href="/freelance/freelance-rate-calculator" class="mega-menu-link" role="menuitem">Freelance Rate Calculator</a>
+              <a href="/freelance/freelance-rate" class="mega-menu-link" role="menuitem">Rates by Role</a>
+              <a href="/freelance/day-rate-to-salary" class="mega-menu-link" role="menuitem">Day Rate to Salary</a>
+              <a href="/freelance/hourly-to-annual" class="mega-menu-link" role="menuitem">Hourly to Annual</a>
+              <a href="/freelance/freelance-rate-calculator" class="mega-menu-link mega-menu-link-all" role="menuitem">Open calculator →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compare -->
+        <button class="nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mega-compare" id="trigger-compare">
+          Compare
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-compare" role="menu" aria-label="Comparison tools">
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Comparison Tools</div>
+            <div class="mega-menu-grid">
+              <a href="/compare/vat-rates" class="mega-menu-link" role="menuitem">VAT Rates Comparison</a>
+              <a href="/compare/us-sales-tax" class="mega-menu-link" role="menuitem">US Sales Tax Comparison</a>
+              <a href="/compare/vat-rates" class="mega-menu-link mega-menu-link-all" role="menuitem">Open VAT compare →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guides -->
+        <button class="nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mega-guides" id="trigger-guides">
+          Guides
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-guides" role="menu" aria-label="Tax guides">
+          <div class="mega-menu-section">
+            <div class="mega-menu-title">Tax Guides</div>
+            <div class="mega-menu-grid">
+              <a href="/salary/salary-after-tax/germany/guide" class="mega-menu-link" role="menuitem">Tax Guides Hub</a>
+              <a href="/salary/salary-after-tax/us/guide" class="mega-menu-link" role="menuitem">US Tax Guide</a>
+              <a href="/salary/salary-after-tax/uk/guide" class="mega-menu-link" role="menuitem">UK Tax Guide</a>
+              <a href="/salary/salary-after-tax/canada/guide" class="mega-menu-link" role="menuitem">Canada Tax Guide</a>
+              <a href="/salary/salary-after-tax/australia/guide" class="mega-menu-link" role="menuitem">Australia Tax Guide</a>
+              <a href="/salary/salary-after-tax/germany/guide" class="mega-menu-link mega-menu-link-all" role="menuitem">Browse all 43 guides →</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <section class="demo-calc">
+      <h2 class="display">Salary After Tax — United States</h2>
+      <p>Enter your annual salary to see your take-home pay after federal tax and FICA.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="salary">Annual Salary (USD)</label>
+          <input type="number" id="salary" value="100000" min="0" step="1000" aria-label="Annual salary in USD">
+        </div>
+        <div class="demo-input">
+          <label for="state">State</label>
+          <select id="state" aria-label="Select state">
+            <option value="federal-only">Federal Only</option>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas (no state tax)</option>
+            <option value="fl">Florida (no state tax)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Estimated Take-Home Pay</div>
+        <div class="value display">$74,320</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Width slider interaction
+    const widthRange = document.getElementById('widthRange');
+    const widthValue = document.getElementById('widthValue');
+    const brandName = document.getElementById('brandName');
+    widthRange?.addEventListener('input', (e) => {
+      const val = e.target.value;
+      widthValue.textContent = val + '%';
+      brandName.style.fontVariationSettings = `'wdth' ${val}`;
+    });
+  </script>
+</body>
+</html>

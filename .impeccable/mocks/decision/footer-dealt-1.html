@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, height=900">
+  <title>Footer Concept: Doujin Catalog Grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4f6;
+      --fg: #16181a;
+      --muted: #4b5563;
+      --muted-light: #6b7280;
+      --accent-salary: #166534;
+      --accent-tax: #1e40af;
+      --accent-freelance: #c2410c;
+      --accent-compare: #7c3aed;
+      --border: #e5e5e5;
+      --hairline: #d4d4d4;
+      --card: #ffffff;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 900px;
+      line-height: 1.5;
+    }
+    .mono { font-family: 'Geist', monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Page content above footer */
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 120px;
+    }
+    .demo-calc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 48px;
+    }
+    .demo-calc h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .demo-calc p { color: var(--muted); margin-bottom: 24px; }
+    .demo-input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .demo-input label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .demo-input input,
+    .demo-input select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: 'Geist', monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .demo-input input:focus,
+    .demo-input select:focus {
+      border-color: var(--accent-salary);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.15);
+    }
+    .demo-result {
+      background: linear-gradient(135deg, var(--accent-salary), #1a7a3a);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    .demo-result .label {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .demo-result .value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Footer - Doujin Catalog Grid */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--hairline);
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 48px 24px 32px;
+    }
+    @media (max-width: 1024px) {
+      .footer-inner { padding: 32px 16px 24px; }
+    }
+
+    /* Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 640px) {
+      .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    }
+    .catalog-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-decoration: none;
+      color: var(--fg);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .catalog-cell::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--cell-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s;
+    }
+    .catalog-cell:hover::before,
+    .catalog-cell:focus::before {
+      transform: scaleX(1);
+    }
+    .catalog-cell:hover,
+    .catalog-cell:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      border-color: var(--cell-accent);
+      outline: none;
+    }
+    .catalog-cell:focus-visible {
+      outline: 2px solid var(--cell-accent);
+      outline-offset: 2px;
+    }
+    .cell-glyph {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-radius: 8px;
+      color: var(--cell-accent);
+    }
+    .cell-glyph svg { width: 18px; height: 18px; }
+    .cell-label {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .cell-chevron {
+      margin-top: auto;
+      font-size: 18px;
+      color: var(--muted-light);
+      transition: transform 0.15s, color 0.15s;
+    }
+    .catalog-cell:hover .cell-chevron,
+    .catalog-cell:focus .cell-chevron {
+      transform: translateX(4px);
+      color: var(--cell-accent);
+    }
+
+    /* Color-coded rows via data-category */
+    .catalog-cell[data-category="salary"] { --cell-accent: var(--accent-salary); }
+    .catalog-cell[data-category="tax"] { --cell-accent: var(--accent-tax); }
+    .catalog-cell[data-category="freelance"] { --cell-accent: var(--accent-freelance); }
+    .catalog-cell[data-category="compare"] { --cell-accent: var(--accent-compare); }
+    .catalog-cell[data-category="guide"] { --cell-accent: #0d9488; }
+    .catalog-cell[data-category="country"] { --cell-accent: var(--accent-salary); }
+    .catalog-cell[data-category="vat-country"] { --cell-accent: var(--accent-tax); }
+    .catalog-cell[data-category="us-state"] { --cell-accent: var(--accent-freelance); }
+
+    /* Bottom strip */
+    .footer-bottom {
+      border-top: 1px solid var(--hairline);
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    @media (max-width: 640px) {
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+    .metadata-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-family: 'Geist', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-item { display: flex; align-items: center; gap: 6px; }
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-salary);
+    }
+    .legal-links {
+      display: flex;
+      gap: 24px;
+    }
+    .legal-link {
+      font-family: 'Geist', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .legal-link:hover,
+    .legal-link:focus { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <main class="page-content">
+    <section class="demo-calc">
+      <h2 class="display">Salary After Tax — United States</h2>
+      <p>Enter your annual salary to see your take-home pay after federal tax and FICA.</p>
+      <div class="demo-input-row">
+        <div class="demo-input">
+          <label for="salary">Annual Salary (USD)</label>
+          <input type="number" id="salary" value="100000" min="0" step="1000" aria-label="Annual salary in USD">
+        </div>
+        <div class="demo-input">
+          <label for="state">State</label>
+          <select id="state" aria-label="Select state">
+            <option value="federal-only">Federal Only</option>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas (no state tax)</option>
+            <option value="fl">Florida (no state tax)</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="label">Estimated Take-Home Pay</div>
+        <div class="value display">$74,320</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <!-- Catalog Grid -->
+      <div class="catalog-grid" role="list" aria-label="All calculators and popular links">
+
+        <!-- Salary Calculators (Green) -->
+        <a href="/salary/salary-after-tax" class="catalog-cell" data-category="salary" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span class="cell-label">Salary After Tax</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/take-home-pay" class="catalog-cell" data-category="salary" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <span class="cell-label">Monthly Take-Home Pay</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-to-hourly" class="catalog-cell" data-category="salary" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <span class="cell-label">Salary to Hourly</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Tax Calculators (Blue) -->
+        <a href="/tax/vat-calculator" class="catalog-cell" data-category="tax" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">VAT Calculator</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates" class="catalog-cell" data-category="tax" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+            </svg>
+          </div>
+          <span class="cell-label">VAT Rates by Country</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax" class="catalog-cell" data-category="tax" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">US Sales Tax Calculator</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Freelance Calculators (Orange) -->
+        <a href="/freelance/freelance-rate-calculator" class="catalog-cell" data-category="freelance" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <span class="cell-label">Freelance Rate Calculator</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/freelance/freelance-rate" class="catalog-cell" data-category="freelance" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+            </svg>
+          </div>
+          <span class="cell-label">Rates by Role</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/freelance/day-rate-to-salary" class="catalog-cell" data-category="freelance" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span class="cell-label">Day Rate to Salary</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/freelance/hourly-to-annual" class="catalog-cell" data-category="freelance" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <span class="cell-label">Hourly to Annual</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Compare (Purple) -->
+        <a href="/compare/vat-rates" class="catalog-cell" data-category="compare" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+            </svg>
+          </div>
+          <span class="cell-label">VAT Rates Comparison</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/compare/us-sales-tax" class="catalog-cell" data-category="compare" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">US Sales Tax Comparison</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Guides (Teal) -->
+        <a href="/salary/salary-after-tax/germany/guide" class="catalog-cell" data-category="guide" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Tax Guides Hub</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/us/guide" class="catalog-cell" data-category="guide" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <span class="cell-label">US Tax Guide</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/uk/guide" class="catalog-cell" data-category="guide" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <span class="cell-label">UK Tax Guide</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/canada/guide" class="catalog-cell" data-category="guide" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Canada Tax Guide</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/australia/guide" class="catalog-cell" data-category="guide" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Australia Tax Guide</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Popular Countries (Salary Green) -->
+        <a href="/salary/salary-after-tax/us" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">United States</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/uk" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">United Kingdom</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/canada" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">Canada</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/australia" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">Australia</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/germany" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">Germany</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/france" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">France</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/brazil" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">Brazil</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/salary/salary-after-tax/japan" class="catalog-cell" data-category="country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+          </div>
+          <span class="cell-label">Japan</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- VAT Countries (Tax Blue) -->
+        <a href="/tax/vat-rates/uk" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">UK VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/germany" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Germany VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/france" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">France VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/canada" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Canada VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/australia" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Australia VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/italy" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Italy VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/spain" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Spain VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/vat-rates/netherlands" class="catalog-cell" data-category="vat-country" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/><path d="M9 22V12h6v10"/>
+            </svg>
+          </div>
+          <span class="cell-label">Netherlands VAT Rates</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+        <!-- US States (Freelance Orange) -->
+        <a href="/tax/sales-tax/california" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">California</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/texas" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Texas</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/new-york" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">New York</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/florida" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Florida</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/illinois" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Illinois</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/pennsylvania" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Pennsylvania</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/ohio" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2-2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Ohio</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+        <a href="/tax/sales-tax/georgia" class="catalog-cell" data-category="us-state" role="listitem">
+          <div class="cell-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10"/><path d="M3 5l9 9 9-9"/>
+            </svg>
+          </div>
+          <span class="cell-label">Georgia</span>
+          <span class="cell-chevron" aria-hidden="true">→</span>
+        </a>
+
+      </div>
+
+      <!-- Bottom Strip -->
+      <div class="footer-bottom">
+        <div class="metadata-strip" role="contentinfo" aria-label="Data freshness">
+          <div class="meta-item">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>18 countries · 26 VAT rates · 51 states · 13 provinces · 16 roles</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>Updated January 2025</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>Sources: IRS, GOV.UK, CRA, ATO, BZSt, PwC, Tax Foundation...</span>
+          </div>
+        </div>
+        <nav class="legal-links" aria-label="Legal">
+          <a href="/privacy" class="legal-link mono">Privacy Policy</a>
+          <a href="/terms" class="legal-link mono">Terms</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

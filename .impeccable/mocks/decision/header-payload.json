@@ -1,0 +1,70 @@
+{
+  "title": "Choose the header navigation structure",
+  "question": "The roll dealt three navigation structures for the TaxCalcBase header. Which composition serves the visitor's task best?",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Variable-Font Specimen",
+      "kicker": "THE ROLL",
+      "lineage": "interactive type specimen with live axis sliders",
+      "thesis": "Navigation as a live typographic instrument: the header itself demonstrates precision by letting the visitor adjust weight/width of the brand mark.",
+      "palette": ["#fafafa", "#111111", "#166534"],
+      "materials": ["near-white paper", "ink black", "one foundry accent (brand green)"],
+      "viewport": "Sticky top bar with TaxCalcBase mark at display scale; a subtle weight axis slider on hover/focus reveals the brand's typographic precision. Mega menu drops as a clean sheet with same type system.",
+      "risk": "Reads as a type demo when the slider is decorative rather than meaningful. Must tie axis to real brand expression.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/assigned.webp",
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "dealt-1",
+      "kind": "dealt",
+      "label": "Pocket Timetable Rack",
+      "kicker": "",
+      "lineage": "1971 pocket timetable on a lit goldenrod bed",
+      "thesis": "Navigation as a transit system: every calculator is a line, every country a stop. The rack rakes at 11° — the visitor scans laterally, not vertically.",
+      "palette": ["#f5f0e1", "#1a1a2e", "#c0392b", "#2e7d32", "#e8e8e8"],
+      "materials": ["goldenrod stock", "slate tinted glass panes", "carbon text", "vermilion strikes", "bottle green confirms"],
+      "viewport": "Header as a continuous rack of parallelogram slides. Brand mark sits in the first slide (opaque ivory). Five category slides rake right; hover/tap expands a slide downward as a glass pane with country/station list. Single type size (Bell Gothic 58-66), rank by weight/case only.",
+      "risk": "Rake angle and single type size may reduce scannability on mobile. Glass panes need careful contrast. Must feel like a tool, not a poster.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/dealt-1.webp",
+      "html": ".impeccable/mocks/decision/dealt-1.html"
+    },
+    {
+      "id": "dealt-2",
+      "kind": "dealt",
+      "label": "Vertical Feed Surface",
+      "kicker": "",
+      "lineage": "pop-culture vertical video feed with right rail",
+      "thesis": "Navigation as a focused viewport: one primary calculator owns the top bar; everything else stacks in a right rail. The visitor sees their likely task first.",
+      "palette": ["#000000", "#ffffff", "#166534"],
+      "materials": ["media fills frame edge-to-edge", "soft bottom scrim", "pure white glyphs as only interface color"],
+      "viewport": "Minimal top bar: logo left, search/icon right. Primary CTA (Salary Calculator) as a full-width band below header with inline input. Right rail (desktop) or bottom sheet (mobile) holds Tax/Freelance/Compare/Guides as stacked glyphs. Next task pre-loaded one snap away.",
+      "risk": "Assumes one primary task; visitors may need Tax or Compare first. Right rail steals horizontal space from calculator. Must degrade gracefully to mobile.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/dealt-2.webp",
+      "html": ".impeccable/mocks/decision/dealt-2.html"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "Clean top bar with logo, 5-category mega menu, sticky, accessible. What every calculator site ships.",
+    "palette": ["#ffffff", "#111827", "#166534"],
+    "materials": ["clean grid", "system sans", "subtle shadows"],
+    "viewport": "Standard header: TaxCalcBase mark left, 5 nav items center, CTA right. Hover dropdowns with country lists. Mobile hamburger drawer.",
+    "risk": "Indistinguishable from competitors by design. No signature move.",
+    "comp": ".impeccable/mocks/decision/canon.webp"
+  },
+  "steer": true
+}

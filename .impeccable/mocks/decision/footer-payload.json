@@ -1,0 +1,70 @@
+{
+  "title": "Choose the footer navigation structure",
+  "question": "The roll dealt three footer structures for TaxCalcBase. Which composition complements the header's variable-font precision and serves the visitor's secondary navigation needs?",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Centre-Rail Reference Setting",
+      "kicker": "THE ROLL",
+      "lineage": "Wide-margin edition with ruling engine, two columns around a fixed center rail of keys",
+      "thesis": "Footer as a precision reference page: two dense columns of navigation twinned around a center rail of live data (last updated, source count), with wide margins for breathing room. Mirrors header's typographic precision.",
+      "palette": ["#fafafa", "#111111", "#166534"],
+      "materials": ["near-white paper", "ink black", "brand green accent", "hairline rules"],
+      "viewport": "Footer spans full width with generous side margins (max-width 1200px). Left column: Salary/Tax/Freelance calculator groups. Center rail (narrow): live metadata — '18 countries · 26 VAT rates · 51 states · Updated Jan 2025 · Sources: IRS, GOV.UK, CRA, ATO...' — each item a hairline rule with green dot. Right column: Popular countries, VAT countries, US states, Compare/Guides. Bottom: copyright + legal in mono, hairline above.",
+      "risk": "Center rail may feel cramped on mobile. Must collapse gracefully to single column with rail becoming a inline metadata strip.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/footer-assigned.webp",
+      "html": ".impeccable/mocks/decision/footer-assigned.html"
+    },
+    {
+      "id": "dealt-1",
+      "kind": "dealt",
+      "label": "Doujin Catalog Grid",
+      "kicker": "",
+      "lineage": "Convention circle catalog on newsprint — thousands of postage-stamp thumbnails in a numbered hall grid",
+      "thesis": "Footer as a dense, scannable catalog: every calculator and country is a uniform cell in a numbered grid. Visitor scans like a hall map — finds their target by position, not hierarchy. Single ink on warm paper.",
+      "palette": ["#f5f4f6", "#16181a", "#dcddf3"],
+      "materials": ["warm near-white ground", "near-black ink", "single periwinkle accent", "hairline grid lines"],
+      "viewport": "Full-width grid of uniform cells (min-width 160px). Each cell: calculator icon (mono glyph), label, chevron. Color-coded rows: green=Salary, blue=Tax, orange=Freelance, purple=Compare. Hover: cell fills accent, text inverts. Mobile: horizontal scroll with snap. Bottom strip: metadata + legal in mono.",
+      "risk": "Dense grid may overwhelm on mobile. Loses the header's 'precision instrument' feel. Category hierarchy flattened to visual rows only.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/footer-dealt-1.webp",
+      "html": ".impeccable/mocks/decision/footer-dealt-1.html"
+    },
+    {
+      "id": "dealt-2",
+      "kind": "dealt",
+      "label": "Design Annual Plate Section",
+      "kicker": "",
+      "lineage": "Design annual's plate section on uncoated stock — registration crosshairs, letterpressed stamp, hairline rules",
+      "thesis": "Footer as a documented artifact: registration marks at corners prove alignment. Each navigation group is a 'plate' with crosshair registration, hairline dividers, mono labels. One grotesque throughout. Sticky token bar for quick jump.",
+      "palette": ["#f5f4f6", "#16181a", "#dcddf3"],
+      "materials": ["uncoated near-white drifting warm/cool", "near-black ink", "periwinkle stamp", "1px hairlines"],
+      "viewport": "Max-width 1200px, generous margins. Top: registration crosshairs at 4 corners (SVG, 1px). 4-up plate grid: each plate has crosshair corners, hairline bottom rule, mono uppercase label, links in grotesque. Sticky bottom bar (72px): mono tokens for each silo — tap to scroll. Copyright in Pearl 11px small caps. Periwinkle stamp rotated 25s infinite.",
+      "risk": "Registration marks and stamp may read as decorative rather than functional. Sticky token bar adds chrome. Must feel like a reference document, not a poster.",
+      "raised": [],
+      "comp": ".impeccable/mocks/decision/footer-dealt-2.webp",
+      "html": ".impeccable/mocks/decision/footer-dealt-2.html"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "7-column grid matching header categories. Clean, expected, accessible.",
+    "palette": ["#ffffff", "#111827", "#166534"],
+    "materials": ["clean grid", "system sans", "subtle borders"],
+    "viewport": "7 columns: Salary, Tax, Freelance, Popular Countries, VAT Countries, US States, Compare/Guides. Responsive to 2-col mobile. Border-top, copyright row.",
+    "risk": "Indistinguishable from every calculator site. Duplicates header content.",
+    "comp": ".impeccable/mocks/decision/footer-canon.webp"
+  },
+  "steer": true
+}

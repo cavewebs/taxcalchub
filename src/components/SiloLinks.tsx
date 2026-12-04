@@ -3,24 +3,37 @@ import Link from "next/link";
 interface SiloPage {
   href: string;
   label: string;
+  note?: string;
 }
 
-const SILO_MAP: Record<string, SiloPage[]> = {
-  salary: [
-    { href: "/salary/salary-after-tax", label: "Salary After Tax" },
-    { href: "/salary/take-home-pay", label: "Take Home Pay Calculator" },
-    { href: "/salary/salary-to-hourly", label: "Salary to Hourly Converter" },
-  ],
-  tax: [
-    { href: "/tax/vat-calculator", label: "VAT Calculator" },
-    { href: "/tax/vat-rates", label: "VAT Rates by Country" },
-    { href: "/tax/sales-tax", label: "US Sales Tax Calculator" },
-  ],
-  freelance: [
-    { href: "/freelance/freelance-rate-calculator", label: "Freelance Rate Calculator" },
-    { href: "/freelance/day-rate-to-salary", label: "Day Rate to Salary" },
-    { href: "/freelance/hourly-to-annual", label: "Hourly to Annual Salary" },
-  ],
+const SILO_MAP: Record<string, { hub: string; guides: string; pages: SiloPage[] }> = {
+  salary: {
+    hub: "/salary",
+    guides: "/guides",
+    pages: [
+      { href: "/salary/salary-after-tax", label: "Salary after tax", note: "Net pay" },
+      { href: "/salary/take-home-pay", label: "Take-home pay", note: "Every pay period" },
+      { href: "/salary/salary-to-hourly", label: "Salary to hourly", note: "Rate converter" },
+    ],
+  },
+  tax: {
+    hub: "/tax",
+    guides: "/guides#vat",
+    pages: [
+      { href: "/tax/vat-calculator", label: "VAT calculator", note: "Add or remove" },
+      { href: "/tax/vat-rates", label: "VAT rates by country", note: "26 rates" },
+      { href: "/tax/sales-tax", label: "US sales tax", note: "50 states + DC" },
+    ],
+  },
+  freelance: {
+    hub: "/freelance",
+    guides: "/freelance/freelance-rate",
+    pages: [
+      { href: "/freelance/freelance-rate-calculator", label: "Freelance rate", note: "Set your rate" },
+      { href: "/freelance/day-rate-to-salary", label: "Day rate to salary", note: "Annualise" },
+      { href: "/freelance/hourly-to-annual", label: "Hourly to annual", note: "Annualise" },
+    ],
+  },
 };
 
 interface SiloLinksProps {
@@ -29,30 +42,44 @@ interface SiloLinksProps {
 }
 
 export default function SiloLinks({ silo, currentPath }: SiloLinksProps) {
-  const pages = SILO_MAP[silo];
-
-  if (!pages) return null;
+  const siloData = SILO_MAP[silo];
+  if (!siloData) return null;
 
   return (
-    <nav className="mt-8">
-      <h2 className="mb-3 text-lg font-semibold text-foreground">
-        Related Calculators
-      </h2>
-      <ul className="space-y-1">
-        {pages.map((page) => {
+    <nav className="mt-10 border-t border-hairline pt-4" aria-label="Related calculators">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+          Related calculators
+        </h2>
+        <Link
+          href={siloData.guides}
+          className="font-mono text-[10px] uppercase tracking-[0.06em] text-primary transition-colors hover:text-primary-hover"
+        >
+          Read the guides →
+        </Link>
+      </div>
+
+      <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+        {siloData.pages.map((page) => {
           const isCurrent = currentPath === page.href;
           return (
             <li key={page.href}>
               {isCurrent ? (
-                <span className="inline-block rounded px-3 py-1.5 text-sm font-medium bg-primary text-background">
+                <span className="flex items-baseline justify-between gap-3 border-b border-hairline py-2 text-sm font-medium text-primary">
                   {page.label}
+                  <span className="font-mono text-[10px] uppercase tracking-[0.06em]">
+                    You are here
+                  </span>
                 </span>
               ) : (
                 <Link
                   href={page.href}
-                  className="inline-block rounded px-3 py-1.5 text-sm text-primary hover:bg-muted transition-colors"
+                  className="group flex items-baseline justify-between gap-3 border-b border-hairline py-2 text-sm text-ink transition-[color,padding] duration-150 hover:pl-1.5 hover:text-primary"
                 >
-                  {page.label}
+                  <span>{page.label}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                    {page.note}
+                  </span>
                 </Link>
               )}
             </li>

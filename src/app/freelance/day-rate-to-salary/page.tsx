@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorCard from "@/components/CalculatorCard";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
   title: "Day Rate to Salary Calculator – Convert Your Day Rate",
   description:
     "Convert a freelance or contractor day rate into an equivalent annual salary. Compare contract earnings with permanent employment to make informed career decisions.",
+  alternates: { canonical: buildCanonical("/freelance/day-rate-to-salary") },
 };
 
 const faqs = [
@@ -41,13 +44,20 @@ export default function DayRateToSalaryPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Freelance", href: "/freelance" },
             { label: "Day Rate to Salary" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="Day Rate to Salary Calculator"
+          description="Convert a contractor day rate into annual, monthly and weekly equivalents."
+          path="/freelance/day-rate-to-salary"
+          category="BusinessApplication"
         />
 
         <h1 className="text-3xl font-bold text-foreground mb-6">

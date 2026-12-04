@@ -1,146 +1,151 @@
 "use client";
 
-import { useState } from "react";
-import { dayRateToAnnual, annualToDayRate } from "@/lib/calculators";
-import { formatCurrency } from "@/lib/formatting";
+import { useMemo, useState } from "react";
+import { dayRateToAnnual } from "@/lib/calculators";
+import { formatCurrency, formatNumber } from "@/lib/formatting";
+import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
+import CopyLink from "@/components/calc/CopyLink";
+import {
+  ResultHeadline,
+  ResultNote,
+  ResultRows,
+  ResultShell,
+} from "@/components/calc/Result";
 
 export default function DayRateToSalaryCalculator() {
-  const [dayRate, setDayRate] = useState<string>("500");
-  const [daysPerWeek, setDaysPerWeek] = useState<string>("5");
-  const [weeksPerYear, setWeeksPerYear] = useState<string>("48");
-  const [results, setResults] = useState<{
-    annualSalary: number;
-    monthlySalary: number;
-    weeklySalary: number;
-    reverseDayRate: number;
-  } | null>(null);
+  const [dayRate, setDayRate] = useState("500");
+  const [daysPerWeek, setDaysPerWeek] = useState("5");
+  const [weeksPerYear, setWeeksPerYear] = useState("48");
 
-  function handleCalculate(e: React.FormEvent) {
-    e.preventDefault();
-    const rate = parseFloat(dayRate);
-    const days = parseFloat(daysPerWeek);
-    const weeks = parseFloat(weeksPerYear);
+  useQueryDefaults((params) => {
+    const rate = finiteNumber(params.get("rate"));
+    const days = finiteNumber(params.get("days"));
+    const weeks = finiteNumber(params.get("weeks"));
 
-    if (isNaN(rate) || isNaN(days) || isNaN(weeks)) return;
-    if (rate <= 0 || days <= 0 || weeks <= 0) return;
+    if (rate !== null && rate > 0) setDayRate(String(rate));
+    if (days !== null && days > 0) setDaysPerWeek(String(days));
+    if (weeks !== null && weeks > 0) setWeeksPerYear(String(weeks));
+  });
 
+  const rate = Number.parseFloat(dayRate);
+  const days = Number.parseFloat(daysPerWeek);
+  const weeks = Number.parseFloat(weeksPerYear);
+
+  const valid =
+    Number.isFinite(rate) &&
+    rate > 0 &&
+    Number.isFinite(days) &&
+    days > 0 &&
+    Number.isFinite(weeks) &&
+    weeks > 0;
+
+  const result = useMemo(() => {
+    if (!valid) return null;
     const annual = dayRateToAnnual(rate, days, weeks);
-    const monthly = annual / 12;
-    const weekly = rate * days;
-    const reverseDay = annualToDayRate(annual, days, weeks);
+    return {
+      annual,
+      monthly: annual / 12,
+      weekly: rate * days,
+      workingDays: days * weeks,
+    };
+  }, [valid, rate, days, weeks]);
 
-    setResults({
-      annualSalary: annual,
-      monthlySalary: monthly,
-      weeklySalary: weekly,
-      reverseDayRate: reverseDay,
-    });
-  }
+  useShareQuery(
+    buildQuery({
+      rate: valid ? rate : "",
+      days: valid ? days : "",
+      weeks: valid ? weeks : "",
+    })
+  );
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-foreground mb-4">
-        Day Rate to Salary Calculator
-      </h2>
-      <form onSubmit={handleCalculate} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="dayRate" className="block text-sm font-medium text-gray-700 mb-1">
-            Day Rate ($)
+          <label htmlFor="dayRate" className="field-label">
+            Day rate (USD)
           </label>
           <input
             id="dayRate"
             type="number"
+            inputMode="decimal"
             min="0"
             step="10"
             value={dayRate}
-            onChange={(e) => setDayRate(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 500"
-            required
+            onChange={(event) => setDayRate(event.target.value)}
+            className="field-input"
+            placeholder="500"
           />
         </div>
-
         <div>
-          <label htmlFor="daysPerWeek" className="block text-sm font-medium text-gray-700 mb-1">
-            Working Days Per Week
+          <label htmlFor="daysPerWeek" className="field-label">
+            Working days per week
           </label>
           <input
             id="daysPerWeek"
             type="number"
+            inputMode="decimal"
             min="1"
             max="7"
             step="1"
             value={daysPerWeek}
-            onChange={(e) => setDaysPerWeek(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 5"
-            required
+            onChange={(event) => setDaysPerWeek(event.target.value)}
+            className="field-input"
+            placeholder="5"
           />
         </div>
-
         <div>
-          <label htmlFor="weeksPerYear" className="block text-sm font-medium text-gray-700 mb-1">
-            Working Weeks Per Year
+          <label htmlFor="weeksPerYear" className="field-label">
+            Working weeks per year
           </label>
           <input
             id="weeksPerYear"
             type="number"
+            inputMode="decimal"
             min="1"
             max="52"
             step="1"
             value={weeksPerYear}
-            onChange={(e) => setWeeksPerYear(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 48"
-            required
+            onChange={(event) => setWeeksPerYear(event.target.value)}
+            className="field-input"
+            placeholder="48"
           />
         </div>
+      </div>
 
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-        >
-          Convert Day Rate
-        </button>
-      </form>
+      {!result ? (
+        <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground" aria-live="polite">
+          Enter a day rate to see the salary equivalent.
+        </p>
+      ) : (
+        <ResultShell>
+          <ResultHeadline
+            label="Salary equivalent"
+            value={formatCurrency(result.annual, "$", 0)}
+            note={`${formatNumber(result.workingDays)} working days a year · ${formatCurrency(
+              result.monthly,
+              "$",
+              0
+            )} a month`}
+            action={<CopyLink label="Copy result link" />}
+          />
 
-      {results && (
-        <div className="mt-6 space-y-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            Salary Equivalent
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Annual Salary</p>
-              <p className="text-xl font-bold text-primary">
-                {formatCurrency(results.annualSalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Monthly Salary</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.monthlySalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Weekly Salary</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.weeklySalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Verified Day Rate</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.reverseDayRate)}
-              </p>
-            </div>
-          </div>
-          <div className="rounded-lg border border-card-border p-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              A {formatCurrency(parseFloat(dayRate))} day rate equals a {formatCurrency(results.annualSalary)} annual salary
-            </p>
-          </div>
-        </div>
+          <ResultRows
+            rows={[
+              { label: "Annual", value: formatCurrency(result.annual, "$", 0), emphasis: true },
+              { label: "Monthly", value: formatCurrency(result.monthly) },
+              { label: "Weekly", value: formatCurrency(result.weekly) },
+              { label: "Day rate", value: formatCurrency(rate) },
+              { label: "Working days", value: formatNumber(result.workingDays) },
+            ]}
+          />
+
+          <ResultNote>
+            Gross equivalent, before overhead, unpaid holiday, sick days and tax.
+            A contractor usually needs more than the matching salary to break
+            even.
+          </ResultNote>
+        </ResultShell>
       )}
     </div>
   );

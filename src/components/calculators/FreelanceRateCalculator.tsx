@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { calculateFreelanceRate } from "@/lib/calculators";
-import { formatCurrency } from "@/lib/formatting";
+import { formatCurrency, formatNumber } from "@/lib/formatting";
+import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
+import CopyLink from "@/components/calc/CopyLink";
+import {
+  ResultHeadline,
+  ResultNote,
+  ResultRows,
+  ResultShell,
+} from "@/components/calc/Result";
 
 interface FreelanceRateCalculatorProps {
   defaultAnnualIncome?: number;
@@ -11,155 +19,164 @@ interface FreelanceRateCalculatorProps {
 export default function FreelanceRateCalculator({
   defaultAnnualIncome,
 }: FreelanceRateCalculatorProps) {
-  const [annualIncome, setAnnualIncome] = useState<string>(
+  const [annualIncome, setAnnualIncome] = useState(
     defaultAnnualIncome ? String(defaultAnnualIncome) : "60000"
   );
-  const [billableHours, setBillableHours] = useState<string>("30");
-  const [weeksPerYear, setWeeksPerYear] = useState<string>("48");
-  const [overhead, setOverhead] = useState<string>("20");
-  const [results, setResults] = useState<{
-    hourlyRate: number;
-    dayRate: number;
-    monthlyRevenue: number;
-    annualRevenue: number;
-  } | null>(null);
+  const [billableHours, setBillableHours] = useState("30");
+  const [weeksPerYear, setWeeksPerYear] = useState("48");
+  const [overhead, setOverhead] = useState("20");
 
-  function handleCalculate(e: React.FormEvent) {
-    e.preventDefault();
-    const income = parseFloat(annualIncome);
-    const hours = parseFloat(billableHours);
-    const weeks = parseFloat(weeksPerYear);
-    const oh = parseFloat(overhead);
+  useQueryDefaults((params) => {
+    const income = finiteNumber(params.get("income"));
+    const hours = finiteNumber(params.get("hours"));
+    const weeks = finiteNumber(params.get("weeks"));
+    const oh = finiteNumber(params.get("overhead"));
 
-    if (isNaN(income) || isNaN(hours) || isNaN(weeks) || isNaN(oh)) return;
-    if (income <= 0 || hours <= 0 || weeks <= 0 || oh < 0) return;
+    if (income !== null && income > 0) setAnnualIncome(String(income));
+    if (hours !== null && hours > 0) setBillableHours(String(hours));
+    if (weeks !== null && weeks > 0) setWeeksPerYear(String(weeks));
+    if (oh !== null && oh >= 0) setOverhead(String(oh));
+  });
 
-    const result = calculateFreelanceRate(income, hours, weeks, oh);
-    setResults({
-      hourlyRate: result.hourlyRate,
-      dayRate: result.dayRate,
-      monthlyRevenue: result.monthlyRevenue,
-      annualRevenue: result.monthlyRevenue * 12,
-    });
-  }
+  const income = Number.parseFloat(annualIncome);
+  const hours = Number.parseFloat(billableHours);
+  const weeks = Number.parseFloat(weeksPerYear);
+  const oh = Number.parseFloat(overhead);
+
+  const valid =
+    Number.isFinite(income) &&
+    income > 0 &&
+    Number.isFinite(hours) &&
+    hours > 0 &&
+    Number.isFinite(weeks) &&
+    weeks > 0 &&
+    Number.isFinite(oh) &&
+    oh >= 0;
+
+  const result = useMemo(
+    () => (valid ? calculateFreelanceRate(income, hours, weeks, oh) : null),
+    [valid, income, hours, weeks, oh]
+  );
+
+  useShareQuery(
+    buildQuery({
+      income: valid ? income : "",
+      hours: valid ? hours : "",
+      weeks: valid ? weeks : "",
+      overhead: valid ? oh : "",
+    })
+  );
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-foreground mb-4">
-        Freelance Rate Calculator
-      </h2>
-      <form onSubmit={handleCalculate} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="annualIncome" className="block text-sm font-medium text-gray-700 mb-1">
-            Desired Annual Income ($)
+          <label htmlFor="annualIncome" className="field-label">
+            Target annual income (USD)
           </label>
           <input
             id="annualIncome"
             type="number"
+            inputMode="decimal"
             min="0"
             step="1000"
             value={annualIncome}
-            onChange={(e) => setAnnualIncome(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 60000"
-            required
+            onChange={(event) => setAnnualIncome(event.target.value)}
+            className="field-input"
+            placeholder="60000"
           />
         </div>
 
         <div>
-          <label htmlFor="billableHours" className="block text-sm font-medium text-gray-700 mb-1">
-            Billable Hours Per Week
-          </label>
-          <input
-            id="billableHours"
-            type="number"
-            min="1"
-            max="80"
-            step="1"
-            value={billableHours}
-            onChange={(e) => setBillableHours(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 30"
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="weeksPerYear" className="block text-sm font-medium text-gray-700 mb-1">
-            Working Weeks Per Year
-          </label>
-          <input
-            id="weeksPerYear"
-            type="number"
-            min="1"
-            max="52"
-            step="1"
-            value={weeksPerYear}
-            onChange={(e) => setWeeksPerYear(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 48"
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="overhead" className="block text-sm font-medium text-gray-700 mb-1">
-            Overhead Percentage (%)
+          <label htmlFor="overhead" className="field-label">
+            Overhead (%)
           </label>
           <input
             id="overhead"
             type="number"
+            inputMode="decimal"
             min="0"
             max="100"
             step="1"
             value={overhead}
-            onChange={(e) => setOverhead(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 20"
-            required
+            onChange={(event) => setOverhead(event.target.value)}
+            className="field-input"
+            placeholder="20"
+          />
+          <span className="field-hint">Software, insurance, equipment, admin time.</span>
+        </div>
+
+        <div>
+          <label htmlFor="billableHours" className="field-label">
+            Billable hours per week
+          </label>
+          <input
+            id="billableHours"
+            type="number"
+            inputMode="decimal"
+            min="1"
+            max="80"
+            step="1"
+            value={billableHours}
+            onChange={(event) => setBillableHours(event.target.value)}
+            className="field-input"
+            placeholder="30"
           />
         </div>
 
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-        >
-          Calculate Freelance Rate
-        </button>
-      </form>
-
-      {results && (
-        <div className="mt-6 space-y-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            Your Recommended Rates
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Hourly Rate</p>
-              <p className="text-xl font-bold text-primary">
-                {formatCurrency(results.hourlyRate)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Day Rate (8hr)</p>
-              <p className="text-xl font-bold text-primary">
-                {formatCurrency(results.dayRate)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Monthly Revenue Target</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.monthlyRevenue)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Effective Annual Revenue</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.annualRevenue)}
-              </p>
-            </div>
-          </div>
+        <div>
+          <label htmlFor="weeksPerYear" className="field-label">
+            Working weeks per year
+          </label>
+          <input
+            id="weeksPerYear"
+            type="number"
+            inputMode="decimal"
+            min="1"
+            max="52"
+            step="1"
+            value={weeksPerYear}
+            onChange={(event) => setWeeksPerYear(event.target.value)}
+            className="field-input"
+            placeholder="48"
+          />
         </div>
+      </div>
+
+      {!result ? (
+        <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground" aria-live="polite">
+          Enter a target income to see the rate you need to charge.
+        </p>
+      ) : (
+        <ResultShell>
+          <ResultHeadline
+            label="Hourly rate"
+            value={formatCurrency(result.hourlyRate)}
+            note={`${formatNumber(hours * weeks)} billable hours a year · ${formatCurrency(
+              result.dayRate
+            )} a day`}
+            action={<CopyLink label="Copy result link" />}
+          />
+
+          <ResultRows
+            rows={[
+              {
+                label: "Revenue needed",
+                value: formatCurrency(income * (1 + oh / 100)),
+                hint: `income + ${formatNumber(oh)}% overhead`,
+              },
+              { label: "Hourly rate", value: formatCurrency(result.hourlyRate), emphasis: true },
+              { label: "Day rate (8 hours)", value: formatCurrency(result.dayRate) },
+              { label: "Monthly revenue", value: formatCurrency(result.monthlyRevenue) },
+              { label: "Annual revenue", value: formatCurrency(result.monthlyRevenue * 12) },
+            ]}
+          />
+
+          <ResultNote>
+            The day rate assumes an 8-hour day. Overhead covers costs you carry
+            instead of an employer. Estimates only; your market rate may differ.
+          </ResultNote>
+        </ResultShell>
       )}
     </div>
   );

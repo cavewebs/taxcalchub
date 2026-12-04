@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-3xl mx-auto px-4 py-12">
+      <main id="main" className="max-w-3xl mx-auto px-4 py-12">
         <h1 className="text-3xl font-bold mb-6">Terms of Use</h1>
         <div className="prose prose-gray max-w-none space-y-4 text-gray-700">
           <p>Last updated: January 2025</p>

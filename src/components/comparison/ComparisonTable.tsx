@@ -114,7 +114,7 @@ export function ComparisonTable({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder={filterPlaceholder}
-            className="w-full max-w-md px-4 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-background"
+            className="field-input max-w-md"
           />
         </div>
       )}
@@ -125,7 +125,7 @@ export function ComparisonTable({
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`pb-2 font-medium text-muted-foreground ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : ""} ${col.className ?? ""}`}
+                className={`border-b border-[#d4d4d4] pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : ""} ${col.className ?? ""}`}
               >
                 {col.sortable ? (
                   <button

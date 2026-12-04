@@ -35,6 +35,12 @@
   --color-primary-hover: var(--accent-hover);
   --color-card: var(--card);
   --color-card-border: var(--border);
+  --color-hairline: var(--hairline);
+  --color-paper: var(--bg);
+  --color-ink: var(--fg);
+  --color-footer: var(--footer-bg);
+  --color-footer-ink: var(--footer-fg);
+  --color-footer-accent: var(--footer-accent-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-space-grotesk);
@@ -44,6 +50,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
 input[type="number"],
@@ -51,6 +58,145 @@ input[type="text"],
 select {
   appearance: none;
   -webkit-appearance: none;
+}
+
+/* Keep slashed-zero friendly numerals steady while typing */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anchors land below the sticky header */
+[id] {
+  scroll-margin-top: 96px;
+}
+
+::selection {
+  background: rgba(22, 101, 52, 0.16);
+  color: var(--fg);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+/* The one continuous animation in the system: the footer stamp */
+@keyframes stamp-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stamp-spin {
+  animation: stamp-rotate 30s linear infinite;
+}
+
+/* Native dialog backdrop: the utility variant is unreliable across engines. */
+dialog::backdrop {
+  background: rgba(17, 17, 17, 0.35);
+}
+
+/* The dialog carries layout utilities, and author `display` beats the UA
+   `dialog:not([open]) { display: none }` rule. Without this the search panel
+   renders on every page. */
+dialog:not([open]) {
+  display: none;
+}
+
+/* Form and result primitives shared by every calculator */
+@layer components {
+  .field-label {
+    @apply mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+
+  .field-hint {
+    @apply mt-1.5 block text-xs leading-relaxed text-muted-foreground;
+  }
+
+  .field-input {
+    @apply w-full border border-[#d4d4d4] bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-150;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .field-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
+  }
+
+  .field-input::placeholder {
+    color: #8b8f96;
+  }
+
+  .field-select {
+    @apply w-full appearance-none border border-[#d4d4d4] bg-white py-2.5 pl-3.5 pr-10 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-150;
+    border-radius: 4px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+  }
+
+  .field-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
+  }
+
+  .btn-primary {
+    @apply inline-flex w-full items-center justify-center gap-2 bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover;
+    border-radius: 4px;
+  }
+
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 border border-[#d4d4d4] bg-white px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-muted-foreground transition-colors duration-150 hover:border-primary hover:text-primary;
+    border-radius: 4px;
+  }
+
+  .result-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground;
+  }
+
+  .result-value {
+    @apply mt-1 text-[19px] font-semibold text-ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-value-lg {
+    @apply mt-1 text-[30px] font-semibold leading-none tracking-[-0.02em] text-primary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-row {
+    @apply flex items-baseline justify-between gap-4 border-b border-[#e5e5e5] py-2.5 last:border-0;
+  }
+
+  .result-table th {
+    @apply border-b border-[#d4d4d4] py-2 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground;
+  }
+
+  .result-table td {
+    @apply border-b border-[#e5e5e5] py-2 text-[13px] text-ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-table tr:last-child td {
+    @apply border-0;
+  }
 }
 
 /* Focus visible utility */

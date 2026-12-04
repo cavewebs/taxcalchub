@@ -44,6 +44,7 @@ export function getMarginalRate(
   personalAllowance: number = 0
 ): number {
   const taxableIncome = Math.max(0, income - personalAllowance);
+  if (taxableIncome <= 0) return 0;
   let marginalRate = 0;
 
   for (const bracket of brackets) {

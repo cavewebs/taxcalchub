@@ -23,7 +23,7 @@ Job: "Give me my take-home pay / VAT amount / freelance rate right now, with con
 ## Product Purpose
 
 TaxCalcBase provides free, client-side financial calculators for:
-- Salary after tax (18 countries with official brackets)
+- Salary after tax (17 countries with official brackets)
 - Monthly take-home pay
 - Salary to hourly conversion
 - VAT calculator + VAT rates by country (26 countries)
@@ -95,7 +95,7 @@ Personality: Utility-first. Not playful, not corporate. Precision over personali
 ## Evidence on Hand
 
 Real content:
-- 18 countries × tax brackets + social security + sources (src/data/countries.ts)
+- 17 countries × tax brackets + social security + sources (src/data/countries.ts)
 - 26 VAT entries × rates + sources (src/data/vat-rates.ts)
 - 51 US states × rates + sources (src/data/us-states.ts)
 - 13 Canada provinces × brackets + sources (src/data/canada-provinces.ts)

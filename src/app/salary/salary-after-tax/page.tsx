@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   title: "Salary After Tax Calculator \u2013 Calculate Your Net Pay",
   description:
     "Use our free salary after tax calculator to find out your net take-home pay after income tax and social security deductions. Supports multiple countries with accurate tax brackets.",
+  alternates: { canonical: buildCanonical("/salary/salary-after-tax") },
 };
 
 const faqs = [
@@ -40,13 +43,20 @@ export default function SalaryAfterTaxPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Salary", href: "/salary" },
             { label: "Salary After Tax" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="Salary After Tax Calculator"
+          description="Calculate net take-home pay after income tax and social security for 17 countries."
+          path="/salary/salary-after-tax"
+          category="FinanceApplication"
         />
 
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">

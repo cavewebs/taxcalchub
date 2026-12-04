@@ -83,7 +83,7 @@ export default async function RolePage({ params }: RolePageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -106,19 +106,19 @@ export default async function RolePage({ params }: RolePageProps) {
         <p className="text-lg text-muted-foreground mb-8">{role.description}</p>
 
         <div className="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3">
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center">
             <p className="text-sm text-muted-foreground mb-1">Avg Hourly Rate</p>
             <p className="text-2xl font-bold text-primary">
               {formatCurrency(role.avgHourlyRate)}
             </p>
           </div>
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center">
             <p className="text-sm text-muted-foreground mb-1">Avg Day Rate</p>
             <p className="text-2xl font-bold text-primary">
               {formatCurrency(role.avgDayRate)}
             </p>
           </div>
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center col-span-2 sm:col-span-1">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center col-span-2 sm:col-span-1">
             <p className="text-sm text-muted-foreground mb-1">Est. Annual Revenue</p>
             <p className="text-2xl font-bold text-foreground">
               {formatCurrency(estimatedAnnual, "$", 0)}
@@ -179,7 +179,7 @@ export default async function RolePage({ params }: RolePageProps) {
               <Link
                 key={r.slug}
                 href={`/freelance/freelance-rate/${r.slug}`}
-                className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3 hover:bg-muted transition-colors"
+                className="flex items-center justify-between rounded border border-[#e5e5e5] bg-card px-4 py-3 hover:bg-muted transition-colors"
               >
                 <span className="font-medium text-foreground">{r.name}</span>
                 <span className="text-sm text-muted-foreground">

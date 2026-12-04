@@ -28,6 +28,28 @@ export interface Country {
   taxYear: string;
   /** For Canada: available provinces/territories */
   provinces?: string[];
+  /**
+   * How the personal allowance changes with income. A flat `personalAllowance`
+   * is the default; these rules cover the UK taper and France's percentage
+   * abatement.
+   */
+  allowanceRule?:
+    | { type: "taper"; threshold: number; rate: number }
+    | { type: "percentage"; rate: number; cap: number; min: number };
+  /** Non-refundable credit subtracted from income tax, e.g. Poland's tax-free amount. */
+  taxCredit?: number;
+  /** Credit available only below an income limit, e.g. Mexico's employment subsidy. */
+  lowIncomeCredit?: { maxIncome: number; amount: number };
+  /** Rebate that can reduce tax to zero below a taxable-income limit, e.g. India 87A. */
+  rebate?: { taxableIncomeLimit: number; maxRebate: number };
+  /** Employee health contribution charged separately from social insurance. */
+  healthContribution?: { label: string; rate: number; cap?: number };
+  /** Deduct employee social security from the income-tax base (Japan, Canada). */
+  deductSocialSecurityFromTaxBase?: boolean;
+  /** Salary-income deduction before the personal allowance (Japan's 給与所得控除). */
+  salaryDeduction?: { rate: number; cap: number; min: number };
+  /** Assumptions a reader should know before relying on the result. */
+  modelNotes?: string[];
 }
 
 export const countries: Country[] = [
@@ -63,6 +85,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "Single filer. Federal tax only; choose a state to add state income tax.",
+      "FICA is Social Security 6.2% up to $176,100, Medicare 1.45%, and the 0.9% Additional Medicare tax above $200,000.",
+    ],
   },
   {
     // 2025-26 UK — personal allowance £12,570 (frozen until 2028)
@@ -96,6 +122,12 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025-26",
+    allowanceRule: { type: "taper", threshold: 100000, rate: 0.5 },
+    modelNotes: [
+      "The personal allowance falls by £1 for every £2 earned above £100,000, which creates the 60% marginal band between £100,000 and £125,140.",
+      "Employee National Insurance is 8% between £12,570 and £50,270 and 2% above.",
+      "Scotland has different income tax bands; this model uses England, Wales and Northern Ireland.",
+    ],
   },
   {
     // 2025 Canada federal — BPA $16,129 (indexed for 2025)
@@ -131,6 +163,11 @@ export const countries: Country[] = [
     lastUpdated: "2025-01-15",
     taxYear: "2025",
     provinces: ["ON", "BC", "QC", "AB", "MB", "SK", "NB", "NS", "PE", "NL", "NT", "NU", "YT"],
+    deductSocialSecurityFromTaxBase: true,
+    modelNotes: [
+      "Federal tax uses the 2025 blended lowest rate of 14.5%. Provincial tax is added when you pick a province or territory.",
+      "Provincial surtaxes, credits and Quebec's abatement are not modelled; Ontario's surtax in particular can add tax above roughly $86,000.",
+    ],
   },
   {
     // 2024-25 / 2025-26 Australia — Stage 3 tax cuts
@@ -159,6 +196,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2024-25",
+    modelNotes: [
+      "The low income tax offset, the Medicare levy low-income exemption and the seniors offset are not modelled.",
+      "The 2% Medicare levy is charged on all income in this model.",
+    ],
   },
   {
     // 2025 Germany — Grundfreibetrag €12,096
@@ -191,6 +232,12 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    deductSocialSecurityFromTaxBase: true,
+    modelNotes: [
+      "Germany's progressive formula is approximated by average marginal rates inside each zone, so mid-range incomes can differ by a few hundred euros.",
+      "Social insurance is deducted from taxable income. The employee allowance (Werbungskosten) is not separately modelled.",
+      "Social insurance uses 21.05% employee share below the contribution ceilings and 10.6% between them; the childless care surcharge is included.",
+    ],
   },
   {
     // 2025 France — barème for 2024 income (declared 2025)
@@ -222,6 +269,12 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    allowanceRule: { type: "percentage", rate: 0.1, cap: 14426, min: 504 },
+    modelNotes: [
+      "The 10% professional-expense deduction is applied, capped at €14,426 for 2024 income.",
+      "The quotient familial is one part (single filer with no dependants).",
+      "Employee social contributions are simplified to about 22% up to the ceiling and 10.5% above it.",
+    ],
   },
   {
     // 2025 Ireland — standard rate band €44,000 (single)
@@ -253,6 +306,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The €4,000 combined personal and PAYE credits are modelled as a €20,000 allowance, which gives the same tax at the 20% band.",
+      "PRSI and USC are combined into one deduction; the €352 weekly PRSI exemption is approximated at €18,304 a year.",
+    ],
   },
   {
     // 2025 Netherlands Box 1 — combined income tax + social insurance in brackets
@@ -277,9 +334,13 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The general tax credit and labour tax credit are not modelled, so tax on low and middle incomes is overstated.",
+      "The first bracket includes the 27.65% national insurance contribution, which is why no separate social security line appears.",
+    ],
   },
   {
-    // 2025 Spain — IRPF national brackets
+    // 2025 Spain — IRPF combined national + regional general scale
     // Source: taxsummaries.pwc.com/spain
     // Personal minimum allowance €5,550
     // Brackets are on TAXABLE income (after personal minimum)
@@ -306,6 +367,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The scale is the combined national and regional general scale. Regions can vary it: Madrid is lower, Catalonia and Valencia higher.",
+      "The personal and family minimums beyond the €5,550 personal minimum are not modelled.",
+    ],
   },
   {
     // 2025 Italy — IRPEF 3 brackets (structural from 2024 Budget Law)
@@ -334,6 +399,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The no-tax area and employee tax credits (detrazioni) are not modelled, so tax on incomes below about €20,000 is overstated.",
+      "INPS is 9.19% up to €55,448, 10.19% to the €120,607 ceiling, and stops above it.",
+    ],
   },
   {
     // FY 2025-26 India new tax regime
@@ -365,6 +434,11 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025-26",
+    modelNotes: [
+      "The standard deduction of ₹75,000 for salaried employees is modelled as a personal allowance.",
+      "EPF (Employee Provident Fund) is 12% of basic salary, capped at ₹1,80,000 per year.",
+      "Resident tax (10%) is not included.",
+    ],
   },
   {
     // 2025/2026 Singapore — YA 2025/2026 rates (from YA 2024 onwards)
@@ -404,6 +478,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025-26",
+    modelNotes: [
+      "Chargeable income uses only the CPF deduction; personal reliefs such as the earned income relief are not modelled.",
+      "CPF is 20% of wages up to the $102,000 annual ceiling.",
+    ],
   },
   {
     // 2025 Brazil — IRPF brackets
@@ -418,17 +496,17 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "INSS (Social Security)",
     socialSecurityBrackets: [
-      { min: 0, max: 1518, rate: 0.075 },
-      { min: 1518, max: 2546.67, rate: 0.09 },
-      { min: 2546.67, max: 3819.84, rate: 0.12 },
-      { min: 3819.84, max: 7507.49, rate: 0.14 },
+      { min: 0, max: 18216, rate: 0.075 },
+      { min: 18216, max: 30559.8, rate: 0.09 },
+      { min: 30559.8, max: 45838.08, rate: 0.12 },
+      { min: 45838.08, max: 90089.88, rate: 0.14 },
     ],
     taxBrackets: [
-      { min: 0, max: 24511.92, rate: 0.0 },
-      { min: 24511.92, max: 36843.12, rate: 0.075 },
-      { min: 36843.12, max: 49174.32, rate: 0.15 },
-      { min: 49174.32, max: 61505.52, rate: 0.225 },
-      { min: 61505.52, max: null, rate: 0.275 },
+      { min: 0, max: 27110.4, rate: 0.0 },
+      { min: 27110.4, max: 33919.8, rate: 0.075 },
+      { min: 33919.8, max: 45012.6, rate: 0.15 },
+      { min: 45012.6, max: 55976.16, rate: 0.225 },
+      { min: 55976.16, max: null, rate: 0.275 },
     ],
     sources: [
       { label: "Receita Federal IRPF 2025", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabela-do-irpf", retrieved: "2025-01-15" },
@@ -436,20 +514,24 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The annual INSS table is the monthly 2025 table multiplied by 12; contributions stop at the R$90,089.88 annual ceiling.",
+      "The simplified 20% deduction and itemised deductions are not modelled, so taxable income can be overstated.",
+    ],
   },
   {
     // 2025 Mexico — ISR brackets (Resident individuals)
     // Source: sat.gob.mx
-    // Personal allowance via subsidio para el empleo (employment subsidy)
-    // IMSS employee: ~2.875% on base salary up to 25 UMA (~MXN 263,000/year)
+    // Personal allowance: none. The employment subsidy is a credit, modelled below.
+    // IMSS employee: ~2.875% on base salary up to 25 UMA (~MXN 1,031,838/year)
     slug: "mexico",
     name: "Mexico",
     currency: "MXN",
     currencySymbol: "$",
-    personalAllowance: 96144, // Approximate subsidio para el empleo
+    personalAllowance: 0,
     socialSecurityLabel: "IMSS (Social Security)",
     socialSecurityBrackets: [
-      { min: 0, max: 263000, rate: 0.02875 },
+      { min: 0, max: 1031838, rate: 0.02875 },
     ],
     taxBrackets: [
       { min: 0, max: 8952.49, rate: 0.0192 },
@@ -470,6 +552,11 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    lowIncomeCredit: { maxIncome: 122052, amount: 5700 },
+    modelNotes: [
+      "The employment subsidy is modelled as a credit of up to MXN 5,700 a year for income at or below MXN 122,052 (MXN 10,171 a month).",
+      "IMSS is approximated at 2.875% of salary up to 25 UMA; the full employee schedule is more granular.",
+    ],
   },
   {
     // 2025 Japan — Income Tax + Resident Tax
@@ -484,8 +571,9 @@ export const countries: Country[] = [
     personalAllowance: 480000,
     socialSecurityLabel: "Social Insurance (Health + Pension + Employment)",
     socialSecurityBrackets: [
-      { min: 0, max: 1620000, rate: 0.1445 },
-      { min: 1620000, max: null, rate: 0.0 },
+      { min: 0, max: 7800000, rate: 0.1445 },
+      { min: 7800000, max: 16680000, rate: 0.053 },
+      { min: 16680000, max: null, rate: 0.003 },
     ],
     taxBrackets: [
       { min: 0, max: 1950000, rate: 0.05 },
@@ -502,22 +590,31 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    deductSocialSecurityFromTaxBase: true,
+    salaryDeduction: { rate: 0.3, cap: 1950000, min: 550000 },
+    modelNotes: [
+      "The employment income deduction is approximated at 30% of salary, with a ¥550,000 floor and a ¥1,950,000 cap.",
+      "Social insurance is deducted from taxable income and stops in stages: pension at ¥7.8m, health at ¥16.68m.",
+      "Resident tax (10%) is not included.",
+    ],
   },
   {
     // 2025 Poland — PIT brackets (12%/32% with tax-free amount)
     // Source: podatki.gov.pl
-    // Kwota wolna od podatku: 30,000 PLN (tax-free amount)
+    // Kwota wolna od podatku: 30,000 PLN, delivered as a 3,600 PLN credit
     // Solidarity surcharge 4% on income > 1,000,000 PLN
-    // ZUS employee: ~13.71% capped at 30x avg salary (~PLN 208,050/month)
+    // ZUS employee: 13.71% up to the annual cap of 30x average salary (260,190 PLN for 2025)
+    // Health contribution (NFZ): 9% of gross minus ZUS, not deductible from PIT
     slug: "poland",
     name: "Poland",
     currency: "PLN",
     currencySymbol: "zł",
-    personalAllowance: 30000,
+    personalAllowance: 0,
     socialSecurityLabel: "ZUS (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 2496600, rate: 0.1371 },
+      { min: 0, max: 260190, rate: 0.1371 },
     ],
+    healthContribution: { label: "Health contribution (NFZ)", rate: 0.09 },
     taxBrackets: [
       { min: 0, max: 120000, rate: 0.12 },
       { min: 120000, max: 1000000, rate: 0.32 },
@@ -529,6 +626,12 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    taxCredit: 3600,
+    modelNotes: [
+      "The 30,000 PLN tax-free amount is applied as a 3,600 PLN credit, which is how it works above the first bracket.",
+      "The 9% health contribution is charged on gross minus ZUS and is not deductible from income tax.",
+      "ZUS stops at the 260,190 PLN annual cap; the health contribution has no cap.",
+    ],
   },
   {
     // 2025 Switzerland — Federal + Canton/Commune (Zurich as example)
@@ -536,16 +639,16 @@ export const countries: Country[] = [
     // Switzerland: federal direct tax + cantonal/communal tax
     // Varies significantly by canton; using Zurich as representative
     // Federal: progressive up to 11.5%; Zurich total ~22% top
-    // AHV/IV/EO: 10.6% (split 50/50 employer/employee), FAK 0.5%, FA 2.2% = employee ~6.65%
-    // Capped at CHF 148,200 for AHV/IV/EO
+    // AHV/IV/EO: 10.6% (split 50/50 employer/employee). FAK and FA are employer-only.
+    // Employee share is 5.3%, capped at CHF 148,200 for AHV/IV/EO.
     slug: "switzerland",
     name: "Switzerland (Zurich)",
     currency: "CHF",
     currencySymbol: "CHF",
     personalAllowance: 0, // Varies by canton; simplified
-    socialSecurityLabel: "AHV/IV/EO/FAK/FA (Social Insurance)",
+    socialSecurityLabel: "AHV/IV/EO (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 148200, rate: 0.0665 },
+      { min: 0, max: 148200, rate: 0.053 },
       { min: 148200, max: null, rate: 0.0 },
     ],
     taxBrackets: [
@@ -565,5 +668,10 @@ export const countries: Country[] = [
     ],
     lastUpdated: "2025-01-15",
     taxYear: "2025",
+    modelNotes: [
+      "The rate scale is a simplified federal-plus-Zurich schedule. Other cantons differ, sometimes by several percentage points.",
+      "Only the 5.3% employee AHV/IV/EO contribution is deducted; pension fund (BVG) and accident insurance (UVG) are not modelled.",
+      "Church tax and wealth tax are not included.",
+    ],
   },
 ];

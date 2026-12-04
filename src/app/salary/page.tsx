@@ -2,85 +2,155 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { countries } from "@/data/countries";
+import { buildCanonical } from "@/lib/seo";
+import { siteStats } from "@/lib/site-index";
 
 export const metadata: Metadata = {
-  title: "Salary Calculators - Calculate Your Take Home Pay",
+  title: "Salary Calculators – Take-Home Pay and Hourly Rates",
   description:
-    "Free salary calculators to help you understand your take-home pay, convert annual salary to hourly rates, and calculate salary after tax for multiple countries.",
+    "Free salary calculators for take-home pay, monthly pay and hourly rates. Income tax and social security models for 17 countries, with the source and tax year on every result.",
+  alternates: { canonical: buildCanonical("/salary") },
 };
 
 const calculators = [
   {
     href: "/salary/salary-after-tax",
-    title: "Salary After Tax Calculator",
+    title: "Salary after tax",
     description:
-      "Calculate your net salary after income tax and social security deductions. See exactly how much of your gross salary you take home each year across multiple countries.",
+      "Net pay after income tax and social security, with the full deduction breakdown and a by-period table.",
+    note: `${siteStats.countries} countries`,
   },
   {
     href: "/salary/take-home-pay",
-    title: "Take Home Pay Calculator",
+    title: "Take-home pay",
     description:
-      "Break down your annual salary into weekly, bi-weekly, or monthly take-home pay. Understand your paycheck after all deductions are applied for your chosen pay frequency.",
+      "The same tax model split into annual, monthly, bi-weekly, weekly and hourly amounts.",
+    note: "Every pay period",
   },
   {
     href: "/salary/salary-to-hourly",
-    title: "Salary to Hourly Converter",
+    title: "Salary to hourly",
     description:
-      "Convert your annual salary into an hourly rate, daily rate, weekly pay, and monthly pay. Useful for comparing job offers or understanding the true value of your time.",
+      "Convert an annual salary to an hourly, daily, weekly and monthly rate using your real hours.",
+    note: "Rate converter",
   },
 ];
 
 export default function SalaryIndexPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Salary calculators",
+    url: buildCanonical("/salary"),
+    hasPart: calculators.map((calc) => ({
+      "@type": "WebApplication",
+      name: calc.title,
+      url: buildCanonical(calc.href),
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web Browser",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    })),
+  };
+
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-          Salary Calculators
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Free tools to calculate your take-home pay, convert salary figures, and
-          understand your income after tax deductions.
-        </p>
+      <main id="main" className="mx-auto max-w-[1200px] px-6 py-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Salary" }]} />
 
-        <section className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {calculators.map((calc) => (
-            <Link
-              key={calc.href}
-              href={calc.href}
-              className="group rounded-xl border border-card-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-                {calc.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {calc.description}
-              </p>
-            </Link>
-          ))}
+        <div className="max-w-[68ch]">
+          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[40px]">
+            Salary calculators
+          </h1>
+          <p className="mt-3 text-lg leading-relaxed text-[#374151]">
+            Work out what a salary actually pays. Each calculator runs in your
+            browser against a published rate file, and shows the tax year and
+            source beside the result.
+          </p>
+        </div>
+
+        <section className="mt-10">
+          <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-[#d4d4d4] pb-2">
+            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              Three tools
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground tnum">
+              {siteStats.countries} countries
+            </span>
+          </div>
+          <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+            {calculators.map((calc) => (
+              <li key={calc.href} className="border-b border-[#e5e5e5]">
+                <Link
+                  href={calc.href}
+                  className="group block py-4 transition-[padding] duration-150 hover:pl-1.5"
+                >
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="text-[17px] font-medium text-ink transition-colors group-hover:text-primary">
+                      {calc.title}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                      {calc.note}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-[#374151]">
+                    {calc.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold text-foreground">
-            Salary After Tax by Country
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Calculate your salary after tax for a specific country with localized
-            tax brackets and social security rates.
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-            {countries.map((country) => (
-              <Link
-                key={country.slug}
-                href={`/salary/salary-after-tax/${country.slug}`}
-                className="rounded-lg border border-card-border px-4 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-              >
-                {country.name} Salary After Tax
-              </Link>
-            ))}
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-[#d4d4d4] pb-2">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink">
+              Salary after tax by country
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground tnum">
+              {siteStats.countries} tax models
+            </span>
           </div>
+          <p className="mb-4 max-w-[68ch] text-sm leading-relaxed text-[#374151]">
+            Each page uses that country&apos;s brackets, personal allowance and
+            social security rules, and links to the official source.
+          </p>
+          <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            {countries.map((country) => (
+              <li key={country.slug} className="border-b border-[#e5e5e5]">
+                <Link
+                  href={`/salary/salary-after-tax/${country.slug}`}
+                  className="group flex items-baseline justify-between gap-3 py-2.5 transition-[padding,color] duration-150 hover:pl-1.5 hover:text-primary"
+                >
+                  <span className="text-[15px] text-ink transition-colors group-hover:text-primary">
+                    {country.name}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground tnum">
+                    {country.currency} · {country.taxYear}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        <div className="mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-hairline pt-4 text-sm">
+          <Link href="/salary/salary-after-tax" className="text-primary hover:underline">
+            Open the salary calculator →
+          </Link>
+          <Link href="/guides" className="text-primary hover:underline">
+            Read the income tax guides →
+          </Link>
+          <Link href="/freelance" className="text-primary hover:underline">
+            Freelance calculators →
+          </Link>
+        </div>
       </main>
       <SiteFooter />
     </>

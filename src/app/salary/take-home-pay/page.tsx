@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -8,9 +10,10 @@ import SiloLinks from "@/components/SiloLinks";
 import TakeHomePayCalculator from "@/components/calculators/TakeHomePayCalculator";
 
 export const metadata: Metadata = {
-  title: "Take Home Pay Calculator \u2013 Calculate Your Net Paycheck",
+  title: "Take-Home Pay Calculator \u2013 Calculate Your Net Paycheck",
   description:
     "Calculate your take-home pay after taxes and deductions. Break down your annual salary into weekly, bi-weekly, or monthly net pay for multiple countries.",
+  alternates: { canonical: buildCanonical("/salary/take-home-pay") },
 };
 
 const faqs = [
@@ -40,17 +43,24 @@ export default function TakeHomePayPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Salary", href: "/salary" },
-            { label: "Take Home Pay" },
+            { label: "Take-Home Pay" },
           ]}
         />
 
+        <CalculatorSchema
+          name="Take-Home Pay Calculator"
+          description="Break annual take-home pay into monthly, bi-weekly, weekly and hourly amounts."
+          path="/salary/take-home-pay"
+          category="FinanceApplication"
+        />
+
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-          Take Home Pay Calculator
+          Take-Home Pay Calculator
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Calculate your net paycheck based on your annual salary, preferred pay

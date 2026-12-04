@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
 
   return {
     title: `${country.name} Income Tax Guide – Rates, Deductions & Filing | TaxCalcBase`,
-    description: `Complete guide to income tax in ${country.name}. Learn about tax brackets, deductions, filing deadlines, and special rules for expats.`,
+    description: `Income tax in ${country.name}: brackets, deductions, filing deadlines and special rules for expats.`,
     alternates: {
       canonical: `/salary/salary-after-tax/${slug}/guide/`,
     },
@@ -553,8 +553,9 @@ const guideContent: Record<string, {
         content: (
           <>
             <p>
-              The US federal tax year is the <strong>calendar year</strong>. Returns due <strong>April 15</strong>
-              (extended to October 15 with Form 4868). Most states follow the same calendar.
+              The US federal tax year is the <strong>calendar year</strong>. Returns due{" "}
+              <strong>April 15</strong> (extended to October 15 with Form 4868). Most states
+              follow the same calendar.
             </p>
             <p>
               The <strong>Standard Deduction</strong> for 2025 (OBBB Act) is $15,750 (single),
@@ -691,10 +692,10 @@ export default async function CountrySalaryGuidePage({ params }: GuidePageProps)
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <GuideContent
           title={`${country.name} Income Tax Guide`}
-          description={`Complete guide to income tax in ${country.name}. Tax brackets, deductions, filing deadlines, and expat rules.`}
+          description={`Income tax in ${country.name}: brackets, deductions, filing deadlines and expat rules.`}
           breadcrumbItems={breadcrumbItems}
           canonicalPath={canonicalPath}
           sections={content.sections}

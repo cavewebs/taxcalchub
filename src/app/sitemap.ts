@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { countries } from "@/data/countries";
 import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
+import { usStateTaxes } from "@/data/us-state-tax";
 import { freelanceRoles } from "@/data/freelance-roles";
 
 export const dynamic = "force-static";
@@ -20,9 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/tax/vat-rates`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/tax/sales-tax`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/freelance`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE_URL}/freelance/freelance-rate`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/freelance/freelance-rate-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/freelance/day-rate-to-salary`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/freelance/hourly-to-annual`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/guides`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${BASE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
@@ -41,6 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const statePages: MetadataRoute.Sitemap = usStates.map((s) => ({
     url: `${BASE_URL}/tax/sales-tax/${s.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  const stateSalaryPages: MetadataRoute.Sitemap = usStateTaxes.map((s) => ({
+    url: `${BASE_URL}/salary/salary-after-tax/us/${s.slug}`,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
@@ -76,6 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...vatCountryPages,
     ...vatGuidePages,
     ...statePages,
+    ...stateSalaryPages,
     ...rolePages,
   ];
 }

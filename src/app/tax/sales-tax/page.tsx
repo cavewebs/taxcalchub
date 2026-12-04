@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
   title: "US Sales Tax Calculator \u2013 Calculate Sales Tax by State",
   description:
     "Free US sales tax calculator. Select any state to compute state and local sales tax on your purchases. Compare combined sales tax rates across all 50 states.",
+  alternates: { canonical: buildCanonical("/tax/sales-tax") },
 };
 
 const faqs = [
@@ -44,13 +47,20 @@ export default function SalesTaxPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Tax", href: "/tax" },
             { label: "Sales Tax Calculator" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="US Sales Tax Calculator"
+          description="Calculate state and average local sales tax for 50 US states and DC."
+          path="/tax/sales-tax"
+          category="FinanceApplication"
         />
 
         <h1 className="mb-6 text-3xl font-bold text-foreground">
@@ -103,10 +113,10 @@ export default function SalesTaxPage() {
           <h2 className="mb-4 text-2xl font-semibold text-foreground">
             Sales Tax Rates by State
           </h2>
-          <div className="overflow-x-auto rounded-lg border border-card-border">
+          <div className="overflow-x-auto rounded border border-[#e5e5e5]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-card-border bg-muted">
+                <tr className="border-b border-[#e5e5e5] bg-muted">
                   <th className="px-4 py-3 text-left font-semibold text-foreground">
                     State
                   </th>
@@ -125,7 +135,7 @@ export default function SalesTaxPage() {
                 {usStates.map((state, index) => (
                   <tr
                     key={state.slug}
-                    className={`border-b border-card-border ${
+                    className={`border-b border-[#e5e5e5] ${
                       index % 2 === 0 ? "bg-card" : "bg-muted/50"
                     }`}
                   >

@@ -1,402 +1,626 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { countries } from "@/data/countries";
+import { vatRates } from "@/data/vat-rates";
+import { usStates } from "@/data/us-states";
+import { searchSite, siteStats, type SiteEntry } from "@/lib/site-index";
 
-const salaryCountries = [
-  { name: "United States", href: "/salary/salary-after-tax/us" },
-  { name: "United Kingdom", href: "/salary/salary-after-tax/uk" },
-  { name: "Canada", href: "/salary/salary-after-tax/canada" },
-  { name: "Australia", href: "/salary/salary-after-tax/australia" },
-  { name: "Germany", href: "/salary/salary-after-tax/germany" },
-  { name: "France", href: "/salary/salary-after-tax/france" },
-  { name: "Brazil", href: "/salary/salary-after-tax/brazil" },
-  { name: "Mexico", href: "/salary/salary-after-tax/mexico" },
-  { name: "Japan", href: "/salary/salary-after-tax/japan" },
-  { name: "Poland", href: "/salary/salary-after-tax/poland" },
-  { name: "Switzerland", href: "/salary/salary-after-tax/switzerland" },
+interface NavLink {
+  name: string;
+  href: string;
+  note?: string;
+}
+
+interface NavSection {
+  label: string;
+  links: NavLink[];
+}
+
+interface NavItem {
+  key: string;
+  label: string;
+  sections: NavSection[];
+  all?: { label: string; href: string };
+}
+
+const viralStates = ["california", "texas", "new-york", "florida", "illinois", "washington"];
+
+const navItems: NavItem[] = [
+  {
+    key: "salary",
+    label: "Salary",
+    sections: [
+      {
+        label: "Calculators",
+        links: [
+          { name: "Salary After Tax", href: "/salary/salary-after-tax" },
+          { name: "Take-Home Pay", href: "/salary/take-home-pay" },
+          { name: "Salary to Hourly", href: "/salary/salary-to-hourly" },
+        ],
+      },
+      {
+        label: "Popular countries",
+        links: countries.slice(0, 8).map((country) => ({
+          name: country.name,
+          href: `/salary/salary-after-tax/${country.slug}`,
+        })),
+      },
+    ],
+    all: {
+      label: `All ${siteStats.countries} countries`,
+      href: "/salary/salary-after-tax",
+    },
+  },
+  {
+    key: "tax",
+    label: "Tax",
+    sections: [
+      {
+        label: "Calculators",
+        links: [
+          { name: "VAT Calculator", href: "/tax/vat-calculator" },
+          { name: "VAT Rates by Country", href: "/tax/vat-rates" },
+          { name: "US Sales Tax", href: "/tax/sales-tax" },
+        ],
+      },
+      {
+        label: "Popular VAT countries",
+        links: vatRates.slice(0, 6).map((country) => ({
+          name: country.name,
+          href: `/tax/vat-rates/${country.slug}`,
+          note: `${country.standardRate}%`,
+        })),
+      },
+      {
+        label: "Popular states",
+        links: usStates
+          .filter((state) => viralStates.includes(state.slug))
+          .map((state) => ({
+            name: state.name,
+            href: `/tax/sales-tax/${state.slug}`,
+            note: `${state.combinedRate}%`,
+          })),
+      },
+    ],
+    all: { label: `All ${siteStats.vatRates} VAT rates`, href: "/tax/vat-rates" },
+  },
+  {
+    key: "freelance",
+    label: "Freelance",
+    sections: [
+      {
+        label: "Calculators",
+        links: [
+          { name: "Freelance Rate", href: "/freelance/freelance-rate-calculator" },
+          { name: "Rates by Role", href: "/freelance/freelance-rate" },
+          { name: "Day Rate to Salary", href: "/freelance/day-rate-to-salary" },
+          { name: "Hourly to Annual", href: "/freelance/hourly-to-annual" },
+        ],
+      },
+    ],
+    all: { label: "All freelance tools", href: "/freelance" },
+  },
+  {
+    key: "compare",
+    label: "Compare",
+    sections: [
+      {
+        label: "Comparison tables",
+        links: [
+          { name: "VAT Rates Comparison", href: "/compare/vat-rates" },
+          { name: "US Sales Tax Comparison", href: "/compare/us-sales-tax" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "guides",
+    label: "Guides",
+    sections: [
+      {
+        label: "Tax guides",
+        links: [
+          { name: "All guides", href: "/guides" },
+          { name: "United States income tax", href: "/salary/salary-after-tax/us/guide" },
+          { name: "United Kingdom income tax", href: "/salary/salary-after-tax/uk/guide" },
+          { name: "Germany VAT", href: "/tax/vat-rates/germany/guide" },
+        ],
+      },
+    ],
+    all: { label: `All ${siteStats.guides} guides`, href: "/guides" },
+  },
 ];
-
-const vatCountries = [
-  { name: "United Kingdom", href: "/tax/vat-rates/uk" },
-  { name: "Germany", href: "/tax/vat-rates/germany" },
-  { name: "France", href: "/tax/vat-rates/france" },
-  { name: "Canada", href: "/tax/vat-rates/canada" },
-  { name: "Australia", href: "/tax/vat-rates/australia" },
-];
-
-const usStates = [
-  { name: "California", href: "/tax/sales-tax/california" },
-  { name: "Texas", href: "/tax/sales-tax/texas" },
-  { name: "New York", href: "/tax/sales-tax/new-york" },
-  { name: "Florida", href: "/tax/sales-tax/florida" },
-  { name: "Illinois", href: "/tax/sales-tax/illinois" },
-];
-
-const megaMenus = {
-  salary: (
-    <>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Core Calculators</div>
-        <div className="mega-menu-grid">
-          <Link href="/salary/salary-after-tax" className="mega-menu-link">Salary After Tax</Link>
-          <Link href="/salary/take-home-pay" className="mega-menu-link">Monthly Take-Home Pay</Link>
-          <Link href="/salary/salary-to-hourly" className="mega-menu-link">Salary to Hourly</Link>
-          <Link href="/salary/salary-after-tax" className="mega-menu-link mega-menu-link-all">View all 18 countries →</Link>
-        </div>
-      </div>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Popular Countries</div>
-        <div className="mega-menu-grid">
-          {salaryCountries.slice(0, 8).map((c) => (
-            <Link key={c.href} href={c.href} className="mega-menu-link">{c.name}</Link>
-          ))}
-        </div>
-      </div>
-    </>
-  ),
-  tax: (
-    <>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Core Calculators</div>
-        <div className="mega-menu-grid">
-          <Link href="/tax/vat-calculator" className="mega-menu-link">VAT Calculator</Link>
-          <Link href="/tax/vat-rates" className="mega-menu-link">VAT Rates by Country</Link>
-          <Link href="/tax/sales-tax" className="mega-menu-link">US Sales Tax Calculator</Link>
-        </div>
-      </div>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Popular VAT Countries</div>
-        <div className="mega-menu-grid">
-          {vatCountries.map((c) => (
-            <Link key={c.href} href={c.href} className="mega-menu-link">{c.name}</Link>
-          ))}
-        </div>
-      </div>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Popular US States</div>
-        <div className="mega-menu-grid">
-          {usStates.map((s) => (
-            <Link key={s.href} href={s.href} className="mega-menu-link">{s.name}</Link>
-          ))}
-          <Link href="/tax/sales-tax" className="mega-menu-link mega-menu-link-all">View all 50 states + DC →</Link>
-        </div>
-      </div>
-    </>
-  ),
-  freelance: (
-    <>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Calculators</div>
-        <div className="mega-menu-grid">
-          <Link href="/freelance/freelance-rate-calculator" className="mega-menu-link">Freelance Rate Calculator</Link>
-          <Link href="/freelance/freelance-rate" className="mega-menu-link">Rates by Role</Link>
-          <Link href="/freelance/day-rate-to-salary" className="mega-menu-link">Day Rate to Salary</Link>
-          <Link href="/freelance/hourly-to-annual" className="mega-menu-link">Hourly to Annual</Link>
-          <Link href="/freelance/freelance-rate-calculator" className="mega-menu-link mega-menu-link-all">Open calculator →</Link>
-        </div>
-      </div>
-    </>
-  ),
-  compare: (
-    <>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Comparison Tools</div>
-        <div className="mega-menu-grid">
-          <Link href="/compare/vat-rates" className="mega-menu-link">VAT Rates Comparison</Link>
-          <Link href="/compare/us-sales-tax" className="mega-menu-link">US Sales Tax Comparison</Link>
-          <Link href="/compare/vat-rates" className="mega-menu-link mega-menu-link-all">Open VAT compare →</Link>
-        </div>
-      </div>
-    </>
-  ),
-  guides: (
-    <>
-      <div className="mega-menu-section">
-        <div className="mega-menu-title">Tax Guides</div>
-        <div className="mega-menu-grid">
-          <Link href="/salary/salary-after-tax/germany/guide" className="mega-menu-link">Tax Guides Hub</Link>
-          <Link href="/salary/salary-after-tax/us/guide" className="mega-menu-link">US Tax Guide</Link>
-          <Link href="/salary/salary-after-tax/uk/guide" className="mega-menu-link">UK Tax Guide</Link>
-          <Link href="/salary/salary-after-tax/canada/guide" className="mega-menu-link">Canada Tax Guide</Link>
-          <Link href="/salary/salary-after-tax/australia/guide" className="mega-menu-link">Australia Tax Guide</Link>
-          <Link href="/salary/salary-after-tax/germany/guide" className="mega-menu-link mega-menu-link-all">Browse all 43 guides →</Link>
-        </div>
-      </div>
-    </>
-  ),
-};
 
 export default function SiteHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const [brandWeight, setBrandWeight] = useState(600);
-  const brandRef = useRef<HTMLAnchorElement>(null);
-  const weightSliderRef = useRef<HTMLInputElement>(null);
-  const [showSlider, setShowSlider] = useState(false);
 
-  // Handle weight slider
-  const handleWeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10);
-    setBrandWeight(value);
-  };
+  const navRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Keyboard navigation for mega menus
+  const results = useMemo(() => searchSite(query), [query]);
+
+  // Close overlays when a link is followed. A click listener on the header
+  // covers desktop menus, the mobile drawer and the brand in one place.
+  function onHeaderClick(event: React.MouseEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest("a")) {
+      setOpenMenu(null);
+      setMobileOpen(false);
+      setSearchOpen(false);
+    }
+  }
+
+  // Escape, "", and Cmd/Ctrl+K
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      } else if (event.key === "/" && !typing) {
+        event.preventDefault();
+        setSearchOpen(true);
+      } else if (event.key === "Escape") {
         setOpenMenu(null);
-        setShowSlider(false);
+        setMobileOpen(false);
+        setSearchOpen(false);
       }
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const navItems = [
-    { key: "salary", label: "Salary" },
-    { key: "tax", label: "Tax" },
-    { key: "freelance", label: "Freelance" },
-    { key: "compare", label: "Compare" },
-    { key: "guides", label: "Guides" },
-  ] as const;
+  // Click outside closes the desktop mega menu
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  // Keep page scroll still while an overlay is open
+  useEffect(() => {
+    const locked = mobileOpen || searchOpen;
+    document.body.style.overflow = locked ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen, searchOpen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (searchOpen && !dialog.open) {
+      dialog.showModal();
+      searchInputRef.current?.focus();
+    } else if (!searchOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [searchOpen]);
+
+  function openSearch() {
+    setMobileOpen(false);
+    setSearchOpen(true);
+  }
+
+  function goToResult(entry: SiteEntry) {
+    setSearchOpen(false);
+    setQuery("");
+    router.push(entry.href);
+  }
+
+  function onSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.min(index + 1, results.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === "Enter" && results[activeIndex]) {
+      event.preventDefault();
+      goToResult(results[activeIndex]);
+    }
+  }
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-[#d4d4d4]">
-      <div className="mx-auto max-w-[1200px] px-6 py-4">
-        <div className="flex items-center justify-between gap-6">
-          {/* Brand with Weight Slider */}
+    <header
+      onClick={onHeaderClick}
+      className="sticky top-0 z-50 border-b border-hairline bg-paper"
+    >
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-6">
+        {/* Brand + variable-weight instrument */}
+        <div className="group relative flex items-center gap-3">
           <Link
-            ref={brandRef}
             href="/"
-            className="brand group relative flex items-center gap-4 text-[#111] no-underline focus-visible:outline-none"
             aria-label="TaxCalcBase home"
-            onMouseEnter={() => setShowSlider(true)}
-            onMouseLeave={() => setShowSlider(false)}
-            onFocus={() => setShowSlider(true)}
-            onBlur={() => setShowSlider(false)}
+            className="flex items-baseline gap-3 rounded-[4px]"
           >
             <span
-              className="brand-mark text-[28px] font-semibold tracking-[-0.02em] transition-[font-variation-settings] duration-100"
-              style={{ fontFamily: "'Space Grotesk', sans-serif", fontVariationSettings: `'wght' ${brandWeight}` }}
+              className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink transition-[font-variation-settings] duration-100 sm:text-[28px]"
+              style={{
+                fontFamily: "var(--font-space-grotesk), sans-serif",
+                fontVariationSettings: `'wght' ${brandWeight}`,
+              }}
             >
               TaxCalcBase
             </span>
-            <span className="brand-tagline text-[11px] font-normal text-[#6b7280] uppercase tracking-[0.08em] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200">
-              Free Financial Calculators
+            <span className="hidden text-[11px] uppercase tracking-[0.08em] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 xl:inline">
+              Free financial calculators
             </span>
+          </Link>
 
-            {/* Weight Axis Slider */}
-            <div
-              className="weight-slider absolute bottom-[-36px] left-0 right-0 flex items-center gap-3 px-0 py-2 opacity-0 pointer-events-none transition-[opacity,transform] duration-200 translate-y-1 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0"
-              aria-label="Adjust brand weight"
-            >
-              <label htmlFor="weightRange" className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6b7280] whitespace-nowrap">
+          <div className="pointer-events-none absolute left-0 top-full w-[220px] translate-y-1 pt-3 opacity-0 transition-[opacity,transform] duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-hover:opacity-100">
+            <div className="flex items-center gap-3 border border-hairline bg-card px-3 py-2">
+              <label
+                htmlFor="brand-weight"
+                className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground"
+              >
                 Weight
               </label>
               <input
-                ref={weightSliderRef}
+                id="brand-weight"
                 type="range"
-                id="weightRange"
                 min="300"
                 max="700"
                 step="100"
                 value={brandWeight}
-                onChange={handleWeightChange}
-                className="weight-slider-input flex-1 max-w-[160px] h-[4px] appearance-none bg-[#e5e5e5] rounded-[2px] outline-none"
-                aria-label="Font weight axis"
+                onChange={(event) => setBrandWeight(parseInt(event.target.value, 10))}
+                className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#e5e5e5] accent-[#166534]"
+                aria-label="Wordmark weight axis"
               />
-              <span className="weight-value font-mono text-[11px] font-semibold text-[#166534] min-w-[36px] text-right">
+              <span className="w-9 text-right font-mono text-[11px] font-semibold text-primary tnum">
                 {brandWeight}
               </span>
             </div>
-          </Link>
+          </div>
+        </div>
 
-          {/* Navigation Triggers */}
-          <nav className="nav-triggers flex items-center gap-1" role="navigation" aria-label="Main navigation">
-            {navItems.map(({ key, label }) => (
-              <div
-                key={key}
-                className="relative"
-                onMouseEnter={() => setOpenMenu(key)}
-                onMouseLeave={() => setOpenMenu(null)}
-              >
-                <button
-                  className="nav-trigger relative flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#111] bg-transparent border-none rounded-[8px] cursor-pointer transition-[color,background] duration-150 focus-visible:outline-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2"
-                  aria-haspopup="true"
-                  aria-expanded={openMenu === key}
-                  aria-controls={`mega-${key}`}
-                  id={`trigger-${key}`}
-                  onFocus={() => setOpenMenu(key)}
-                  onBlur={() => setTimeout(() => setOpenMenu(null), 100)}
-                >
-                  {label}
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="w-4 h-4 stroke-current flex-shrink-0 transition-transform duration-200"
-                    aria-hidden="true"
-                    style={{ transform: openMenu === key ? "rotate(180deg)" : "rotate(0deg)" }}
-                  >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </button>
-
-                {/* Mega Menu Dropdown */}
-                {openMenu === key && (
-                  <div
-                    id={`mega-${key}`}
-                    className="mega-menu absolute top-full left-0 mt-2 min-w-[280px] max-w-[480px] bg-white border border-[#e5e5e5] rounded-[12px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] p-4 z-[100]"
-                    role="menu"
-                    aria-label={`${label} calculators`}
-                    onMouseEnter={() => setOpenMenu(key)}
-                    onMouseLeave={() => setOpenMenu(null)}
-                  >
-                    {megaMenus[key as keyof typeof megaMenus]}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {/* Mobile Menu Button */}
-            <button
-              className="mobile-menu-btn hidden lg:flex items-center justify-center w-11 h-11 bg-transparent border border-[#e5e5e5] rounded-[8px] cursor-pointer hover:bg-white focus-visible:outline-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2"
-              aria-label="Open menu"
-              aria-expanded="false"
-              aria-controls="mobile-menu"
+        {/* Desktop navigation */}
+        <nav
+          ref={navRef}
+          aria-label="Main navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
+          {navItems.map((item) => (
+            <div
+              key={item.key}
+              className="relative"
+              onMouseEnter={() => setOpenMenu(item.key)}
+              onMouseLeave={() => setOpenMenu(null)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                  setOpenMenu(null);
+                }
+              }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6 text-[#111]" aria-hidden="true">
-                <path d="M3 12h18M3 6h18M3 18h18" />
-              </svg>
-            </button>
-          </nav>
+              <button
+                type="button"
+                id={`trigger-${item.key}`}
+                aria-haspopup="true"
+                aria-expanded={openMenu === item.key}
+                aria-controls={`mega-${item.key}`}
+                onClick={() => setOpenMenu(openMenu === item.key ? null : item.key)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setOpenMenu(item.key);
+                    requestAnimationFrame(() => {
+                      document
+                        .querySelector<HTMLAnchorElement>(`#mega-${item.key} a`)
+                        ?.focus();
+                    });
+                  }
+                }}
+                className={`flex items-center gap-1.5 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors duration-150 hover:bg-[rgba(22,101,52,0.06)] ${
+                  isActive(`/${item.key}`) ? "text-primary" : "text-ink"
+                }`}
+              >
+                {item.label}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-3.5 w-3.5 transition-transform duration-200"
+                  style={{ transform: openMenu === item.key ? "rotate(180deg)" : "none" }}
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              {openMenu === item.key && (
+                <div
+                  id={`mega-${item.key}`}
+                  className="absolute left-0 top-full z-[60] mt-2 w-[min(560px,calc(100vw-3rem))] border border-[#e5e5e5] bg-card p-4 shadow-[0_4px_24px_rgba(0,0,0,0.08)]"
+                  style={{ borderRadius: 8 }}
+                >
+                  <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                    {item.sections.map((section) => (
+                      <div key={section.label}>
+                        <p className="mb-2 border-b border-hairline pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                          {section.label}
+                        </p>
+                        <ul className="space-y-0.5">
+                          {section.links.map((link) => (
+                            <li key={link.href + link.name}>
+                              <Link
+                                href={link.href}
+                                className="group/link flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 text-[13px] text-ink transition-[color,background,padding] duration-150 hover:bg-[rgba(22,101,52,0.08)] hover:pl-3 hover:text-primary"
+                              >
+                                <span>{link.name}</span>
+                                {link.note && (
+                                  <span className="font-mono text-[10px] text-muted-foreground tnum">
+                                    {link.note}
+                                  </span>
+                                )}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  {item.all && (
+                    <Link
+                      href={item.all.href}
+                      className="mt-4 flex items-center justify-center gap-2 border border-primary bg-[rgba(22,101,52,0.08)] px-3 py-2 text-[13px] font-semibold text-primary transition-colors duration-150 hover:bg-primary hover:text-white"
+                      style={{ borderRadius: 4 }}
+                    >
+                      {item.all.label}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <button
+            type="button"
+            onClick={openSearch}
+            className="ml-2 flex items-center gap-2 rounded-[8px] border border-[#e5e5e5] px-2.5 py-2 text-[13px] text-muted-foreground transition-colors duration-150 hover:border-[#d4d4d4] hover:text-ink"
+            aria-label="Search calculators and pages"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <span className="hidden xl:inline">Search</span>
+            <kbd className="hidden border border-hairline px-1 font-mono text-[10px] xl:inline">⌘K</kbd>
+          </button>
+        </nav>
+
+        {/* Mobile controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={openSearch}
+            className="flex h-11 w-11 items-center justify-center border border-[#e5e5e5] text-ink"
+            style={{ borderRadius: 4 }}
+            aria-label="Search calculators and pages"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex h-11 w-11 items-center justify-center border border-[#e5e5e5] text-ink"
+            style={{ borderRadius: 4 }}
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <style jsx>{`
-        .mega-menu-section {
-          margin-bottom: 16px;
-        }
-        .mega-menu-section:last-child {
-          margin-bottom: 0;
-        }
-        .mega-menu-title {
-          font-size: 10px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          color: #6b7280;
-          margin-bottom: 8px;
-          padding-bottom: 8px;
-          border-bottom: 1px solid #d4d4d4;
-        }
-        .mega-menu-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-          gap: 4px;
-        }
-        .mega-menu-link {
-          display: block;
-          padding: 8px 12px;
-          font-size: 13px;
-          font-weight: 400;
-          color: #111;
-          text-decoration: none;
-          border-radius: 6px;
-          transition: color 0.15s, background 0.15s, padding-left 0.15s;
-        }
-        .mega-menu-link:hover,
-        .mega-menu-link:focus {
-          color: #166534;
-          background: rgba(22, 101, 52, 0.08);
-          padding-left: 16px;
-          outline: none;
-        }
-        .mega-menu-link:focus-visible {
-          outline: 2px solid #166534;
-          outline-offset: 2px;
-        }
-        .mega-menu-link-all {
-          grid-column: 1 / -1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 12px;
-          font-weight: 600;
-          color: #166534;
-          background: rgba(22, 101, 52, 0.08);
-          border-radius: 8px;
-          margin-top: 4px;
-          border: 1px solid #166534;
-          transition: background 0.15s, color 0.15s;
-        }
-        .mega-menu-link-all:hover,
-        .mega-menu-link-all:focus {
-          color: white;
-          background: #166534;
-          padding-left: 12px;
-        }
-        /* Custom weight slider thumb */
-        .weight-slider-input {
-          -webkit-appearance: none;
-          appearance: none;
-        }
-        .weight-slider-input::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: #166534;
-          cursor: pointer;
-          border: none;
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-          box-shadow: 0 2px 4px rgba(22, 101, 52, 0.3);
-        }
-        .weight-slider-input::-webkit-slider-thumb:hover {
-          transform: scale(1.2);
-          box-shadow: 0 4px 8px rgba(22, 101, 52, 0.4);
-        }
-        .weight-slider-input::-webkit-slider-thumb:active {
-          transform: scale(1.1);
-        }
-        .weight-slider-input::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: #166534;
-          cursor: pointer;
-          border: none;
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-          box-shadow: 0 2px 4px rgba(22, 101, 52, 0.3);
-        }
-        .weight-slider-input::-moz-range-thumb:hover {
-          transform: scale(1.2);
-          box-shadow: 0 4px 8px rgba(22, 101, 52, 0.4);
-        }
-        .weight-slider-input::-moz-range-thumb:active {
-          transform: scale(1.1);
-        }
-        .weight-slider-input:focus-visible {
-          outline: 2px solid #166534;
-          outline-offset: 4px;
-          border-radius: 4px;
-        }
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-0 z-[70] flex flex-col bg-paper lg:hidden"
+        >
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-hairline px-6">
+            <span
+              className="text-[26px] font-semibold tracking-[-0.02em] text-ink"
+              style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+            >
+              TaxCalcBase
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="flex h-11 w-11 items-center justify-center border border-[#e5e5e5] text-ink"
+              style={{ borderRadius: 4 }}
+              aria-label="Close menu"
+              autoFocus
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
 
-        @media (max-width: 1024px) {
-          .mobile-menu-btn {
-            display: flex !important;
-          }
-          .nav-triggers .nav-trigger {
-            display: none;
-          }
-          .weight-slider {
-            display: none !important;
-          }
-        }
-      `}</style>
+          <div className="flex-1 overflow-y-auto px-6 pb-16">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="mt-4 flex w-full items-center gap-3 border border-[#e5e5e5] bg-card px-4 py-3 text-left text-sm text-muted-foreground"
+              style={{ borderRadius: 4 }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              Search calculators, countries, guides
+            </button>
+
+            {navItems.map((item) => (
+              <details
+                key={item.key}
+                open={pathname.startsWith(`/${item.key}`)}
+                className="group border-b border-hairline"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                  {item.label}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <div className="pb-4">
+                  {item.sections.map((section) => (
+                    <div key={section.label} className="mb-4 last:mb-0">
+                      <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                        {section.label}
+                      </p>
+                      <ul>
+                        {section.links.map((link) => (
+                          <li key={link.href + link.name}>
+                            <Link
+                              href={link.href}
+                              className="flex items-baseline justify-between gap-2 py-2 text-[15px] text-ink"
+                            >
+                              <span>{link.name}</span>
+                              {link.note && (
+                                <span className="font-mono text-[11px] text-muted-foreground tnum">
+                                  {link.note}
+                                </span>
+                              )}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  {item.all && (
+                    <Link
+                      href={item.all.href}
+                      className="inline-flex items-center gap-2 border border-primary px-3 py-2 text-[13px] font-semibold text-primary"
+                      style={{ borderRadius: 4 }}
+                    >
+                      {item.all.label} <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </div>
+              </details>
+            ))}
+
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <Link href="/salary/salary-after-tax" className="border border-[#e5e5e5] bg-card px-3 py-3 text-sm">
+                Salary after tax
+              </Link>
+              <Link href="/tax/vat-rates" className="border border-[#e5e5e5] bg-card px-3 py-3 text-sm">
+                VAT rates
+              </Link>
+              <Link href="/tax/sales-tax" className="border border-[#e5e5e5] bg-card px-3 py-3 text-sm">
+                US sales tax
+              </Link>
+              <Link href="/freelance/freelance-rate" className="border border-[#e5e5e5] bg-card px-3 py-3 text-sm">
+                Freelance rates
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Search */}
+      <dialog
+        ref={dialogRef}
+        onClose={() => setSearchOpen(false)}
+        onClick={(event) => {
+          if (event.target === dialogRef.current) setSearchOpen(false);
+        }}
+        className="m-auto flex max-h-[min(640px,calc(100vh-4rem))] w-[min(640px,calc(100vw-2rem))] max-w-none flex-col border border-[#d4d4d4] bg-card p-0 text-ink backdrop:bg-[rgba(17,17,17,0.35)]"
+        style={{ borderRadius: 6 }}
+        aria-label="Search TaxCalcBase"
+      >
+        <div className="flex shrink-0 items-center gap-3 border-b border-hairline px-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            ref={searchInputRef}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onSearchKeyDown}
+            type="search"
+            placeholder="Search a calculator, country, state or role"
+            className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+            aria-label="Search query"
+            autoComplete="off"
+          />
+          <kbd className="hidden shrink-0 border border-hairline px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
+            ESC
+          </kbd>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="Search results">
+          {results.length === 0 ? (
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              Nothing matched “{query}”. Try a country, a tax, or a role.
+            </p>
+          ) : (
+            results.map((entry, index) => (
+              <Link
+                key={entry.href + entry.title}
+                href={entry.href}
+                onClick={() => setSearchOpen(false)}
+                onMouseEnter={() => setActiveIndex(index)}
+                role="option"
+                aria-selected={index === activeIndex}
+                className={`flex flex-col gap-0.5 px-3 py-2.5 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 ${
+                  index === activeIndex ? "bg-[rgba(22,101,52,0.08)] text-primary" : "text-ink"
+                }`}
+                style={{ borderRadius: 4 }}
+              >
+                <span className="min-w-0">{entry.title}</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground sm:shrink-0">
+                  {entry.group}
+                  {entry.note ? ` · ${entry.note}` : ""}
+                </span>
+              </Link>
+            ))
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between border-t border-hairline px-4 py-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+          <span>↑ ↓ to move · Enter to open</span>
+          <span className="hidden sm:inline">{siteStats.calculators} tools · {siteStats.countries} countries · {siteStats.guides} guides</span>
+        </div>
+      </dialog>
     </header>
   );
 }

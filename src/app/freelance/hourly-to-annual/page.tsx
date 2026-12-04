@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorCard from "@/components/CalculatorCard";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
   title: "Hourly to Annual Salary Calculator – Convert Your Hourly Rate",
   description:
     "Convert an hourly wage to an annual salary with monthly, weekly, and daily breakdowns. Understand exactly what your hourly pay is worth over a full year.",
+  alternates: { canonical: buildCanonical("/freelance/hourly-to-annual") },
 };
 
 const faqs = [
@@ -41,13 +44,20 @@ export default function HourlyToAnnualPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Freelance", href: "/freelance" },
             { label: "Hourly to Annual" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="Hourly to Annual Salary Calculator"
+          description="Convert an hourly wage into an annual salary with monthly and weekly breakdowns."
+          path="/freelance/hourly-to-annual"
+          category="BusinessApplication"
         />
 
         <h1 className="text-3xl font-bold text-foreground mb-6">

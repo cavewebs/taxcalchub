@@ -1,141 +1,147 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { hourlyToAnnual } from "@/lib/calculators";
-import { formatCurrency } from "@/lib/formatting";
+import { formatCurrency, formatNumber } from "@/lib/formatting";
+import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
+import CopyLink from "@/components/calc/CopyLink";
+import {
+  ResultHeadline,
+  ResultNote,
+  ResultRows,
+  ResultShell,
+} from "@/components/calc/Result";
 
 export default function HourlyToAnnualCalculator() {
-  const [hourlyRate, setHourlyRate] = useState<string>("35");
-  const [hoursPerWeek, setHoursPerWeek] = useState<string>("40");
-  const [weeksPerYear, setWeeksPerYear] = useState<string>("52");
-  const [results, setResults] = useState<{
-    annualSalary: number;
-    monthlySalary: number;
-    weeklySalary: number;
-    dailyRate: number;
-  } | null>(null);
+  const [hourlyRate, setHourlyRate] = useState("35");
+  const [hoursPerWeek, setHoursPerWeek] = useState("40");
+  const [weeksPerYear, setWeeksPerYear] = useState("52");
 
-  function handleCalculate(e: React.FormEvent) {
-    e.preventDefault();
-    const rate = parseFloat(hourlyRate);
-    const hours = parseFloat(hoursPerWeek);
-    const weeks = parseFloat(weeksPerYear);
+  useQueryDefaults((params) => {
+    const rate = finiteNumber(params.get("rate"));
+    const hours = finiteNumber(params.get("hours"));
+    const weeks = finiteNumber(params.get("weeks"));
 
-    if (isNaN(rate) || isNaN(hours) || isNaN(weeks)) return;
-    if (rate <= 0 || hours <= 0 || weeks <= 0) return;
+    if (rate !== null && rate > 0) setHourlyRate(String(rate));
+    if (hours !== null && hours > 0) setHoursPerWeek(String(hours));
+    if (weeks !== null && weeks > 0) setWeeksPerYear(String(weeks));
+  });
 
+  const rate = Number.parseFloat(hourlyRate);
+  const hours = Number.parseFloat(hoursPerWeek);
+  const weeks = Number.parseFloat(weeksPerYear);
+
+  const valid =
+    Number.isFinite(rate) &&
+    rate > 0 &&
+    Number.isFinite(hours) &&
+    hours > 0 &&
+    Number.isFinite(weeks) &&
+    weeks > 0;
+
+  const result = useMemo(() => {
+    if (!valid) return null;
     const annual = hourlyToAnnual(rate, hours, weeks);
-    const monthly = annual / 12;
-    const weekly = rate * hours;
-    const daily = rate * 8;
+    return {
+      annual,
+      monthly: annual / 12,
+      weekly: rate * hours,
+      daily: rate * 8,
+    };
+  }, [valid, rate, hours, weeks]);
 
-    setResults({
-      annualSalary: annual,
-      monthlySalary: monthly,
-      weeklySalary: weekly,
-      dailyRate: daily,
-    });
-  }
+  useShareQuery(
+    buildQuery({
+      rate: valid ? rate : "",
+      hours: valid ? hours : "",
+      weeks: valid ? weeks : "",
+    })
+  );
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-foreground mb-4">
-        Hourly to Annual Salary Calculator
-      </h2>
-      <form onSubmit={handleCalculate} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="hourlyRate" className="block text-sm font-medium text-gray-700 mb-1">
-            Hourly Rate ($)
+          <label htmlFor="hourlyRate" className="field-label">
+            Hourly rate (USD)
           </label>
           <input
             id="hourlyRate"
             type="number"
+            inputMode="decimal"
             min="0"
-            step="1"
+            step="0.5"
             value={hourlyRate}
-            onChange={(e) => setHourlyRate(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 35"
-            required
+            onChange={(event) => setHourlyRate(event.target.value)}
+            className="field-input"
+            placeholder="35"
           />
         </div>
-
         <div>
-          <label htmlFor="hoursPerWeek" className="block text-sm font-medium text-gray-700 mb-1">
-            Hours Per Week
+          <label htmlFor="hoursPerWeek" className="field-label">
+            Hours per week
           </label>
           <input
             id="hoursPerWeek"
             type="number"
+            inputMode="decimal"
             min="1"
             max="168"
             step="1"
             value={hoursPerWeek}
-            onChange={(e) => setHoursPerWeek(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 40"
-            required
+            onChange={(event) => setHoursPerWeek(event.target.value)}
+            className="field-input"
+            placeholder="40"
           />
         </div>
-
         <div>
-          <label htmlFor="weeksPerYear" className="block text-sm font-medium text-gray-700 mb-1">
-            Working Weeks Per Year
+          <label htmlFor="weeksPerYear" className="field-label">
+            Working weeks per year
           </label>
           <input
             id="weeksPerYear"
             type="number"
+            inputMode="decimal"
             min="1"
             max="52"
             step="1"
             value={weeksPerYear}
-            onChange={(e) => setWeeksPerYear(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 52"
-            required
+            onChange={(event) => setWeeksPerYear(event.target.value)}
+            className="field-input"
+            placeholder="52"
           />
         </div>
+      </div>
 
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-        >
-          Convert to Annual Salary
-        </button>
-      </form>
+      {!result ? (
+        <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground" aria-live="polite">
+          Enter an hourly rate to see the annual equivalent.
+        </p>
+      ) : (
+        <ResultShell>
+          <ResultHeadline
+            label="Annual salary"
+            value={formatCurrency(result.annual, "$", 0)}
+            note={`${formatNumber(hours * weeks)} paid hours a year · ${formatCurrency(result.monthly, "$", 0)} a month`}
+            action={<CopyLink label="Copy result link" />}
+          />
 
-      {results && (
-        <div className="mt-6 space-y-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            Your Salary Breakdown
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Annual Salary</p>
-              <p className="text-xl font-bold text-primary">
-                {formatCurrency(results.annualSalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Monthly Salary</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.monthlySalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Weekly Salary</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.weeklySalary)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Daily Rate (8hr)</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.dailyRate)}
-              </p>
-            </div>
-          </div>
-        </div>
+          <ResultRows
+            rows={[
+              { label: "Annual", value: formatCurrency(result.annual, "$", 0), emphasis: true },
+              { label: "Monthly", value: formatCurrency(result.monthly) },
+              { label: "Weekly", value: formatCurrency(result.weekly) },
+              { label: "Daily", value: formatCurrency(result.daily), hint: "8h day" },
+              { label: "Hourly", value: formatCurrency(rate) },
+            ]}
+          />
+
+          <ResultNote>
+            Before tax and deductions. Assumes {formatNumber(hours)} hours a week
+            for {formatNumber(weeks)} weeks, and does not include overtime, tips
+            or unpaid leave.
+          </ResultNote>
+        </ResultShell>
       )}
     </div>
   );

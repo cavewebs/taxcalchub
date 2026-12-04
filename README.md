@@ -18,7 +18,7 @@ Countries in `src/data/countries.ts`:
 | --- | --- |
 | United States | 2025 federal brackets, single filer. No state income tax. |
 | United Kingdom | 2025-26 income tax and National Insurance. |
-| Canada | 2025 federal tax, CPP, and EI. No provincial tax. |
+| Canada | 2025 federal tax, CPP, and EI. Provincial tax is added when you pick a province or territory. |
 | Australia | 2024-25 / 2025-26 Stage 3 brackets. Medicare levy at a flat 2%; low-income exemption omitted. |
 | Germany | 2025. The real progressive formula is replaced with average marginal rates per zone. |
 | France | 2025 barème. Social contributions are simplified. |

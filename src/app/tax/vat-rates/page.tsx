@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
   title: "VAT Rates by Country \u2013 Complete Global VAT Rate List",
   description:
     "Browse up-to-date VAT and GST rates for countries worldwide. View standard and reduced rates, and link to country-specific VAT calculators.",
+  alternates: { canonical: buildCanonical("/tax/vat-rates") },
 };
 
 const faqs = [
@@ -42,13 +45,20 @@ export default function VATRatesPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Tax", href: "/tax" },
             { label: "VAT Rates by Country" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="VAT Rates by Country"
+          description="Standard and reduced VAT and GST rates for 26 countries."
+          path="/tax/vat-rates"
+          category="FinanceApplication"
         />
 
         <h1 className="mb-2 text-3xl font-bold text-foreground">
@@ -59,10 +69,10 @@ export default function VATRatesPage() {
           Click any country to use its pre-configured VAT calculator.
         </p>
 
-        <div className="overflow-x-auto rounded-lg border border-card-border">
+        <div className="overflow-x-auto rounded border border-[#e5e5e5]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-card-border bg-muted">
+              <tr className="border-b border-[#e5e5e5] bg-muted">
                 <th className="px-4 py-3 text-left font-semibold text-foreground">
                   Country
                 </th>
@@ -78,7 +88,7 @@ export default function VATRatesPage() {
               {vatRates.map((country, index) => (
                 <tr
                   key={country.slug}
-                  className={`border-b border-card-border ${
+                  className={`border-b border-[#e5e5e5] ${
                     index % 2 === 0 ? "bg-card" : "bg-muted/50"
                   }`}
                 >

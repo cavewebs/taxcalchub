@@ -195,7 +195,7 @@ function StateTooltip({ stateSlug, onClose }: { stateSlug: string; onClose: () =
 
   return (
     <div
-      className="fixed z-50 bg-card border border-card-border rounded-lg shadow-lg p-3 min-w-[180px] pointer-events-none"
+      className="fixed z-50 bg-card border border-[#e5e5e5] rounded shadow-lg p-3 min-w-[180px] pointer-events-none"
       style={{
         left: coords ? coords.x + 20 : 100,
         top: coords ? coords.y - 60 : 100,

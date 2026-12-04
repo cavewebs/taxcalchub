@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
 
   return {
     title: `${country.name} VAT Guide – Rates, Registration & Compliance | TaxCalcBase`,
-    description: `Complete guide to VAT in ${country.name}. Standard and reduced rates, registration thresholds, filing requirements, and cross-border rules.`,
+    description: `VAT in ${country.name}: standard and reduced rates, registration thresholds, filing requirements and cross-border rules.`,
     alternates: {
       canonical: `/tax/vat-rates/${slug}/guide/`,
     },
@@ -525,10 +525,10 @@ export default async function CountryVATGuidePage({ params }: GuidePageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <GuideContent
           title={`${country.name} VAT Guide`}
-          description={`Complete guide to VAT/GST in ${country.name}. Rates, registration, filing, invoicing, and cross-border rules.`}
+          description={`VAT and GST in ${country.name}: rates, registration, filing, invoicing and cross-border rules.`}
           breadcrumbItems={breadcrumbItems}
           canonicalPath={canonicalPath}
           sections={content.sections}

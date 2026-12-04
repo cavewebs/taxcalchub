@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorCard from "@/components/CalculatorCard";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
   title: "Freelance Rate Calculator – Find Your Ideal Hourly Rate",
   description:
     "Calculate the hourly and day rate you need to charge as a freelancer. Factor in overhead, billable hours, and time off to set a rate that meets your income goals.",
+  alternates: { canonical: buildCanonical("/freelance/freelance-rate-calculator") },
 };
 
 const faqs = [
@@ -41,13 +44,20 @@ export default function FreelanceRateCalculatorPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Freelance", href: "/freelance" },
             { label: "Freelance Rate Calculator" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="Freelance Rate Calculator"
+          description="Work out the hourly and day rate needed to hit a target annual income."
+          path="/freelance/freelance-rate-calculator"
+          category="BusinessApplication"
         />
 
         <h1 className="text-3xl font-bold text-foreground mb-6">

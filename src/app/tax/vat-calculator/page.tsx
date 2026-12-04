@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CalculatorCard from "@/components/CalculatorCard";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
   title: "VAT Calculator \u2013 Add or Remove VAT Instantly",
   description:
     "Free VAT calculator to quickly add or remove VAT from any amount. Supports all VAT rates for businesses, freelancers, and consumers worldwide.",
+  alternates: { canonical: buildCanonical("/tax/vat-calculator") },
 };
 
 const faqs = [
@@ -41,13 +44,20 @@ export default function VATCalculatorPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Tax", href: "/tax" },
             { label: "VAT Calculator" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="VAT Calculator"
+          description="Add VAT to a net amount or extract VAT from a gross amount at any rate."
+          path="/tax/vat-calculator"
+          category="BusinessApplication"
         />
 
         <h1 className="mb-6 text-3xl font-bold text-foreground">

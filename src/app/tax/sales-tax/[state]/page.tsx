@@ -86,7 +86,7 @@ export default async function StateSalesTaxPage({ params }: PageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -111,19 +111,19 @@ export default async function StateSalesTaxPage({ params }: PageProps) {
         </p>
 
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center">
             <p className="text-sm text-muted-foreground">State Tax Rate</p>
             <p className="mt-1 text-3xl font-bold text-foreground">
               {formatPercent(data.stateTaxRate)}
             </p>
           </div>
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center">
             <p className="text-sm text-muted-foreground">Avg. Local Rate</p>
             <p className="mt-1 text-3xl font-bold text-foreground">
               {formatPercent(data.avgLocalRate)}
             </p>
           </div>
-          <div className="rounded-xl border border-card-border bg-card p-5 text-center">
+          <div className="rounded border border-[#e5e5e5] bg-card p-5 text-center">
             <p className="text-sm text-muted-foreground">Combined Rate</p>
             <p className="mt-1 text-3xl font-bold text-primary">
               {formatPercent(data.combinedRate)}
@@ -137,8 +137,8 @@ export default async function StateSalesTaxPage({ params }: PageProps) {
 
         <AdPlaceholder slot="below-calculator" className="mt-8" />
 
-        <section className="mt-8 rounded-lg border border-card-border bg-card p-6">
-          <h3 className="text-sm font-semibold text-foreground">Data Sources & Freshness</h3>
+        <section className="mt-8 rounded border border-[#e5e5e5] bg-card p-6">
+          <h3 className="text-sm font-semibold text-foreground">Data sources and freshness</h3>
           <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
             <div>
               <dt className="text-muted-foreground">Tax Year</dt>
@@ -227,7 +227,7 @@ export default async function StateSalesTaxPage({ params }: PageProps) {
               <Link
                 key={s.slug}
                 href={`/tax/sales-tax/${s.slug}`}
-                className="rounded-lg border border-card-border px-4 py-3 text-sm hover:bg-muted transition-colors"
+                className="rounded border border-[#e5e5e5] px-4 py-3 text-sm hover:bg-muted transition-colors"
               >
                 <span className="font-medium text-foreground">{s.name}</span>
                 <span className="ml-2 text-muted-foreground">

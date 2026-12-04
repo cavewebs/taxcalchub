@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
+import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   title: "Salary to Hourly Converter \u2013 Calculate Your Hourly Rate",
   description:
     "Convert your annual salary to an hourly rate, daily rate, weekly pay, and monthly pay. Understand the true value of your time with our free salary to hourly converter.",
+  alternates: { canonical: buildCanonical("/salary/salary-to-hourly") },
 };
 
 const faqs = [
@@ -40,13 +43,20 @@ export default function SalaryToHourlyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-4xl px-6 py-8">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
             { label: "Salary", href: "/salary" },
             { label: "Salary to Hourly" },
           ]}
+        />
+
+        <CalculatorSchema
+          name="Salary to Hourly Converter"
+          description="Convert an annual salary into hourly, daily, weekly and monthly rates."
+          path="/salary/salary-to-hourly"
+          category="FinanceApplication"
         />
 
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">

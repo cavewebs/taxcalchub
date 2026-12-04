@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { calculateVAT } from "@/lib/calculators";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
+import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
+import CopyLink from "@/components/calc/CopyLink";
+import {
+  ResultHeadline,
+  ResultNote,
+  ResultRows,
+  ResultShell,
+} from "@/components/calc/Result";
 
 interface VATCalculatorProps {
   defaultRate?: number;
@@ -13,140 +21,144 @@ export default function VATCalculator({
   defaultRate = 20,
   currencySymbol = "$",
 }: VATCalculatorProps) {
-  const [amount, setAmount] = useState<string>("1000");
-  const [rate, setRate] = useState<string>(String(defaultRate));
-  const [calcType, setCalcType] = useState<"add" | "remove">("add");
-  const [results, setResults] = useState<{
-    net: number;
-    vat: number;
-    gross: number;
-  } | null>(null);
+  const [amount, setAmount] = useState("1000");
+  const [rate, setRate] = useState(String(defaultRate));
+  const [mode, setMode] = useState<"add" | "remove">("add");
 
-  function handleCalculate(e: React.FormEvent) {
-    e.preventDefault();
-    const parsedAmount = parseFloat(amount);
-    const parsedRate = parseFloat(rate);
-    if (isNaN(parsedAmount) || parsedAmount < 0) return;
-    if (isNaN(parsedRate) || parsedRate < 0) return;
+  useQueryDefaults((params) => {
+    const sharedAmount = finiteNumber(params.get("amount"));
+    if (sharedAmount !== null && sharedAmount >= 0) setAmount(String(sharedAmount));
 
-    const inclusive = calcType === "remove";
-    const result = calculateVAT(parsedAmount, parsedRate, inclusive);
-    setResults(result);
-  }
+    const sharedRate = finiteNumber(params.get("rate"));
+    if (sharedRate !== null && sharedRate >= 0) setRate(String(sharedRate));
+
+    const sharedMode = params.get("mode");
+    if (sharedMode === "add" || sharedMode === "remove") setMode(sharedMode);
+  });
+
+  const parsedAmount = Number.parseFloat(amount);
+  const parsedRate = Number.parseFloat(rate);
+  const valid =
+    Number.isFinite(parsedAmount) &&
+    parsedAmount >= 0 &&
+    Number.isFinite(parsedRate) &&
+    parsedRate >= 0;
+
+  const result = useMemo(
+    () => (valid ? calculateVAT(parsedAmount, parsedRate, mode === "remove") : null),
+    [valid, parsedAmount, parsedRate, mode]
+  );
+
+  useShareQuery(
+    buildQuery({
+      amount: valid ? parsedAmount : "",
+      rate: valid ? parsedRate : "",
+      mode,
+    })
+  );
 
   return (
     <div>
-      <h2 className="mb-4 text-xl font-semibold text-foreground">
-        VAT Calculator
-      </h2>
-      <form onSubmit={handleCalculate} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="vat-amount"
-            className="mb-1 block text-sm font-medium text-foreground"
-          >
-            Amount
+          <label htmlFor="vat-amount" className="field-label">
+            {mode === "add" ? "Amount before VAT" : "Amount including VAT"}
           </label>
           <input
             id="vat-amount"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 1000"
-            required
+            onChange={(event) => setAmount(event.target.value)}
+            className="field-input"
+            placeholder="1000"
           />
         </div>
 
         <div>
-          <label
-            htmlFor="vat-rate"
-            className="mb-1 block text-sm font-medium text-foreground"
-          >
-            VAT Rate (%)
+          <label htmlFor="vat-rate" className="field-label">
+            VAT rate (%)
           </label>
           <input
             id="vat-rate"
             type="number"
+            inputMode="decimal"
             min="0"
             max="100"
             step="0.1"
             value={rate}
-            onChange={(e) => setRate(e.target.value)}
-            className="w-full px-4 py-3 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="e.g. 20"
-            required
+            onChange={(event) => setRate(event.target.value)}
+            className="field-input"
+            placeholder="20"
           />
         </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-foreground">
-            Calculation Type
-          </legend>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="calc-type"
-                value="add"
-                checked={calcType === "add"}
-                onChange={() => setCalcType("add")}
-                className="accent-primary"
-              />
-              <span className="text-sm text-foreground">Add VAT</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="calc-type"
-                value="remove"
-                checked={calcType === "remove"}
-                onChange={() => setCalcType("remove")}
-                className="accent-primary"
-              />
-              <span className="text-sm text-foreground">Remove VAT</span>
-            </label>
+        <fieldset className="sm:col-span-2">
+          <legend className="field-label">Calculation</legend>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { value: "add", label: "Add VAT to a net amount" },
+                { value: "remove", label: "Remove VAT from a gross amount" },
+              ] as const
+            ).map((option) => (
+              <label
+                key={option.value}
+                className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm transition-colors duration-150 ${
+                  mode === option.value
+                    ? "border-primary bg-[rgba(22,101,52,0.08)] text-primary"
+                    : "border-[#d4d4d4] bg-white text-ink hover:border-[#9ca3af]"
+                }`}
+                style={{ borderRadius: 4 }}
+              >
+                <input
+                  type="radio"
+                  name="vat-mode"
+                  value={option.value}
+                  checked={mode === option.value}
+                  onChange={() => setMode(option.value)}
+                  className="accent-[#166534]"
+                />
+                {option.label}
+              </label>
+            ))}
           </div>
         </fieldset>
+      </div>
 
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-        >
-          Calculate VAT
-        </button>
-      </form>
+      {!result ? (
+        <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground" aria-live="polite">
+          Enter an amount and a rate to see the VAT breakdown.
+        </p>
+      ) : (
+        <ResultShell>
+          <ResultHeadline
+            label={mode === "add" ? "Gross total" : "Net amount"}
+            value={formatCurrency(mode === "add" ? result.gross : result.net, currencySymbol)}
+            note={`VAT at ${formatPercent(parsedRate)} is ${formatCurrency(result.vat, currencySymbol)}`}
+            action={<CopyLink label="Copy result link" />}
+          />
 
-      {results && (
-        <div className="mt-6 space-y-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            VAT Breakdown
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Net Amount</p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.net, currencySymbol)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">
-                VAT ({formatPercent(parseFloat(rate) || 0)})
-              </p>
-              <p className="text-xl font-bold text-foreground">
-                {formatCurrency(results.vat, currencySymbol)}
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-4">
-              <p className="text-sm text-muted-foreground">Gross Amount</p>
-              <p className="text-xl font-bold text-primary">
-                {formatCurrency(results.gross, currencySymbol)}
-              </p>
-            </div>
-          </div>
-        </div>
+          <ResultRows
+            rows={[
+              { label: "Net amount", value: formatCurrency(result.net, currencySymbol) },
+              {
+                label: `VAT at ${formatPercent(parsedRate)}`,
+                value: formatCurrency(result.vat, currencySymbol),
+                emphasis: true,
+              },
+              { label: "Gross amount", value: formatCurrency(result.gross, currencySymbol) },
+            ]}
+          />
+
+          <ResultNote>
+            {mode === "add"
+              ? "Gross = net × (1 + rate)."
+              : "Net = gross ÷ (1 + rate), which is not the same as taking the rate off the gross."}
+          </ResultNote>
+        </ResultShell>
       )}
     </div>
   );

@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import { countries } from "@/data/countries";
 import { canadaProvinces } from "@/data/canada-provinces";
-import { getStateTaxBySlug, usStateTaxes } from "@/data/us-state-tax";
+import { getStateTaxBySlug, usStateTaxes, type UsLocalOption } from "@/data/us-state-tax";
+import type { GermanySteuerklasse } from "@/lib/germany-est";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
 import { calculateSalaryBreakdown } from "@/lib/salary";
+import { SPAIN_REGIONS, type SpainRegion } from "@/lib/spain-regions";
 import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
 import CalculatorCard from "@/components/CalculatorCard";
 import CopyLink from "@/components/calc/CopyLink";
@@ -33,11 +35,19 @@ export default function SalaryAfterTaxCalculator({
   const [selectedSlug, setSelectedSlug] = useState(initialCountry.slug);
   const [selectedProvince, setSelectedProvince] = useState("ON");
   const [selectedState, setSelectedState] = useState(defaultStateSlug ?? "");
+  const [steuerklasse, setSteuerklasse] = useState<GermanySteuerklasse>("I");
+  const [spainRegion, setSpainRegion] = useState<SpainRegion>("general");
+  const [japanInhabitant, setJapanInhabitant] = useState(true);
+  const [usLocal, setUsLocal] = useState<UsLocalOption>("none");
 
   const country = countries.find((item) => item.slug === selectedSlug) ?? countries[0];
   const isCanada = country.slug === "canada";
   const isUs = country.slug === "us";
+  const isGermany = country.slug === "germany";
+  const isSpain = country.slug === "spain";
+  const isJapan = country.slug === "japan";
   const state = isUs && selectedState ? getStateTaxBySlug(selectedState) : undefined;
+  const isNewYork = state?.slug === "new-york";
 
   // A shared link restores the inputs instead of dumping the visitor on the default.
   useQueryDefaults((params) => {
@@ -62,6 +72,17 @@ export default function SalaryAfterTaxCalculator({
         setSelectedState(sharedState);
       }
     }
+    const sk = params.get("sk");
+    if (sk && ["I", "II", "III", "IV", "V", "VI"].includes(sk)) {
+      setSteuerklasse(sk as GermanySteuerklasse);
+    }
+    const region = params.get("ccaa");
+    if (region && SPAIN_REGIONS.some((item) => item.id === region)) {
+      setSpainRegion(region as SpainRegion);
+    }
+    if (params.get("jumin") === "0") setJapanInhabitant(false);
+    const local = params.get("local");
+    if (local === "nyc" || local === "yonkers" || local === "none") setUsLocal(local);
   });
 
   const amount = Number.parseFloat(salary);
@@ -72,9 +93,24 @@ export default function SalaryAfterTaxCalculator({
         ? calculateSalaryBreakdown(country, amount, {
             provinceCode: selectedProvince,
             stateCode: selectedState,
+            germanySteuerklasse: steuerklasse,
+            spainRegion,
+            japanInhabitantTax: japanInhabitant,
+            usLocal: isNewYork ? usLocal : undefined,
           })
         : null,
-    [valid, amount, country, selectedProvince, selectedState]
+    [
+      valid,
+      amount,
+      country,
+      selectedProvince,
+      selectedState,
+      steuerklasse,
+      spainRegion,
+      japanInhabitant,
+      usLocal,
+      isNewYork,
+    ]
   );
 
   useShareQuery(
@@ -83,11 +119,16 @@ export default function SalaryAfterTaxCalculator({
       country: country.slug,
       ...(isCanada ? { province: selectedProvince } : {}),
       ...(isUs && selectedState ? { state: selectedState } : {}),
+      ...(isGermany ? { sk: steuerklasse } : {}),
+      ...(isSpain ? { ccaa: spainRegion } : {}),
+      ...(isJapan ? { jumin: japanInhabitant ? "1" : "0" } : {}),
+      ...(isNewYork && usLocal !== "none" ? { local: usLocal } : {}),
     })
   );
 
   const symbol = country.currencySymbol;
-  const socialLabel = country.socialSecurityLabel;
+  const socialLabel =
+    result?.socialSecurityLabel ?? country.socialSecurityLabel;
 
   return (
     <CalculatorCard>
@@ -172,9 +213,89 @@ export default function SalaryAfterTaxCalculator({
               ))}
             </select>
             <span className="field-hint">
-              Adds state income tax. City and county taxes are not included.
+              Adds state income tax. For New York you can add NYC or Yonkers below.
             </span>
           </div>
+        )}
+
+        {isNewYork && (
+          <div className="sm:col-span-2">
+            <label htmlFor="us-local" className="field-label">
+              New York local tax
+            </label>
+            <select
+              id="us-local"
+              value={usLocal}
+              onChange={(event) => setUsLocal(event.target.value as UsLocalOption)}
+              className="field-select"
+            >
+              <option value="none">State tax only</option>
+              <option value="nyc">New York City resident</option>
+              <option value="yonkers">Yonkers resident (16.75% of state tax)</option>
+            </select>
+          </div>
+        )}
+
+        {isGermany && (
+          <div className="sm:col-span-2">
+            <label htmlFor="steuerklasse" className="field-label">
+              Steuerklasse
+            </label>
+            <select
+              id="steuerklasse"
+              value={steuerklasse}
+              onChange={(event) =>
+                setSteuerklasse(event.target.value as GermanySteuerklasse)
+              }
+              className="field-select"
+            >
+              {(["I", "II", "III", "IV", "V", "VI"] as GermanySteuerklasse[]).map(
+                (klasse) => (
+                  <option key={klasse} value={klasse}>
+                    Steuerklasse {klasse}
+                    {klasse === "V" || klasse === "VI" ? " (approximation)" : ""}
+                  </option>
+                )
+              )}
+            </select>
+            <span className="field-hint">
+              I is the default single-earner class. V and VI omit the Grundfreibetrag
+              without a spouse&apos;s income.
+            </span>
+          </div>
+        )}
+
+        {isSpain && (
+          <div className="sm:col-span-2">
+            <label htmlFor="ccaa" className="field-label">
+              Autonomous community
+            </label>
+            <select
+              id="ccaa"
+              value={spainRegion}
+              onChange={(event) => setSpainRegion(event.target.value as SpainRegion)}
+              className="field-select"
+            >
+              {SPAIN_REGIONS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {isJapan && (
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={japanInhabitant}
+              onChange={(event) => setJapanInhabitant(event.target.checked)}
+              className="accent-[#166534]"
+            />
+            Include inhabitant tax (住民税). Based on prior-year income; this run uses
+            the current salary as a proxy.
+          </label>
         )}
       </div>
 
@@ -229,6 +350,31 @@ export default function SalaryAfterTaxCalculator({
                         )} of gross`,
                       },
                     ]),
+              ...(result.soli
+                ? [
+                    {
+                      label: "Solidarity surcharge",
+                      value: formatCurrency(result.soli, symbol, 0),
+                    },
+                  ]
+                : []),
+              ...(result.inhabitantTax
+                ? [
+                    {
+                      label: "Inhabitant tax",
+                      value: formatCurrency(result.inhabitantTax, symbol, 0),
+                      hint: "prior-year income; current salary used as a proxy",
+                    },
+                  ]
+                : []),
+              ...(result.localTax
+                ? [
+                    {
+                      label: result.localTaxLabel ?? "Local tax",
+                      value: formatCurrency(result.localTax, symbol, 0),
+                    },
+                  ]
+                : []),
               { label: socialLabel, value: formatCurrency(result.socialSecurity, symbol, 0) },
               ...(result.healthContribution > 0
                 ? [

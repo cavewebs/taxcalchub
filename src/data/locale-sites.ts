@@ -136,7 +136,7 @@ export const LOCALE_SITES: Record<
           href: "/fr/salaire-brut-net",
           title: "Salaire brut / net",
           note: "2026",
-          body: "Saisissez le brut mensuel. L'impôt, les cotisations simplifiées et le net s'affichent aussi en annuel.",
+          body: "Saisissez le brut mensuel. L'impôt, les cotisations URSSAF 2026 (CSG/CRDS, vieillesse, Agirc-Arrco) et le net s'affichent aussi en annuel.",
         },
         {
           href: "/fr/salaire-brut-net/guide",
@@ -162,7 +162,7 @@ export const LOCALE_SITES: Record<
       title: "Calcul salaire brut net 2026",
       description:
         "Simulateur salaire net 2026 : brut mensuel, impôt sur le revenu, cotisations sociales simplifiées, net en euros.",
-      lead: "Indiquez le salaire brut mensuel. Le simulateur applique le barème 2026 (revenus 2025), l'abattement de 10 % et une stack de cotisations simplifiée.",
+      lead: "Indiquez le salaire brut mensuel. Le simulateur applique le barème 2026 (revenus 2025), l'abattement de 10 % et les cotisations salariales URSSAF 2026 (CSG/CRDS, vieillesse, Agirc-Arrco).",
       breadcrumbs: [
         { label: "Accueil", href: "/fr" },
         { label: "Salaire net" },
@@ -184,20 +184,21 @@ export const LOCALE_SITES: Record<
         "Service-Public : calcul de l'impôt (barème 2026)",
         "Service-Public : tranches et taux 2026",
         "URSSAF : plafonds de la Sécurité sociale 2026",
+        "Service-Public F2302 : cotisations salariales",
       ],
       guideLink: "Lire le guide du salaire net",
       faqHeading: "Questions fréquentes",
       faqCount: (n) => `${n} réponses`,
       caveats: [
-        "Le barème 2026 s'applique aux revenus 2025 déclarés en 2026. L'abattement forfaitaire de 10 % est plafonné à 14 555 € (plancher 509 €).",
+        "Le barème 2026 s'applique aux revenus 2025 déclarés en 2026. L'abattement forfaitaire de 10 % (plancher 509 €, plafond 14 555 €) porte sur le salaire net imposable après cotisations déductibles.",
         "Le quotient familial est une part (célibataire sans enfant).",
-        "Les cotisations salariales sont simplifiées à environ 22 % jusqu'au PASS de 48 060 € et 10,5 % au-delà. Ce n'est pas le détail URSSAF (CSG, CRDS, vieillesse, Agirc-Arrco).",
+        "Cotisations 2026 non-cadre : CSG 9,2 % + CRDS 0,50 % sur 98,25 % du brut (CSG déductible 6,80 %), vieillesse 6,90 % au PASS de 48 060 € plus 0,40 % déplafonné, Agirc-Arrco T1/T2 et CEG, CET au-dessus du PASS. Pas de chômage salarial. Cadre, Alsace-Moselle et mutuelle absents.",
       ],
       faqs: [
         {
           question: "Comment passer du brut au net ?",
           answer:
-            "Du brut partent les cotisations salariales puis l'impôt. Ici l'impôt suit le barème progressif après abattement de 10 %. Les cotisations sont une approximation, pas une fiche de paie URSSAF.",
+            "Du brut partent les cotisations salariales URSSAF 2026 (CSG/CRDS, vieillesse, Agirc-Arrco) puis l'impôt sur le salaire net imposable après abattement de 10 %.",
         },
         {
           question: "Le simulateur gère-t-il le quotient familial ?",
@@ -207,7 +208,7 @@ export const LOCALE_SITES: Record<
         {
           question: "Pourquoi les cotisations sont-elles arrondies ?",
           answer:
-            "Le vrai bulletin mélange CSG/CRDS, vieillesse, Agirc-Arrco et d'autres lignes. Le modèle retient 22 % jusqu'au PASS puis 10,5 %. Le net peut donc s'écarter de quelques dizaines d'euros.",
+            "Le modèle suit CSG/CRDS, vieillesse et Agirc-Arrco non-cadre. Mutuelle, Alsace-Moselle et taux cadre restent hors périmètre, donc un bulletin réel peut encore s'écarter.",
         },
       ],
       guideTitle: "Guide du salaire net 2026",
@@ -225,8 +226,8 @@ export const LOCALE_SITES: Record<
           body: "0 % jusqu'à 11 600 €, 11 % jusqu'à 29 579 €, 30 % jusqu'à 84 577 €, 41 % jusqu'à 181 917 €, 45 % au-delà. Ce barème taxe les revenus 2025 déclarés en 2026.",
         },
         {
-          title: "Cotisations : approximation",
-          body: "Pas de CSG déductible à part, pas d'Agirc-Arrco, pas de réduction Fillon côté employeur. 22 % jusqu'au PASS 2026 (48 060 €), 10,5 % au-dessus. Le net affiché n'est pas une fiche de paie.",
+          title: "Cotisations salariales 2026",
+          body: "CSG 9,2 % + CRDS 0,50 % sur 98,25 % du brut, vieillesse 6,90 % au PASS (48 060 €) plus 0,40 % déplafonné, Agirc-Arrco T1/T2 et CEG, CET au-dessus du PASS. Pas de chômage salarial. Cadre, Alsace-Moselle et mutuelle restent hors périmètre.",
         },
       ],
       calculatorLink: "Ouvrir le simulateur salaire net",
@@ -348,7 +349,7 @@ export const LOCALE_SITES: Record<
       title: "Calculadora sueldo neto 2026",
       description:
         "Calculadora de nómina 2026 en España: bruto mensual, IRPF, Seguridad Social y sueldo neto en euros.",
-      lead: "Escriba el sueldo bruto mensual. El modelo usa la escala general de retención 2026 y el 6,5 % de cotización hasta 61.214,40 € al año.",
+      lead: "Escriba el sueldo bruto mensual. El modelo usa la escala general de retención 2026 o la tarifa autonómica que elija, y el 6,5 % de cotización hasta 61.214,40 € al año.",
       breadcrumbs: [
         { label: "Inicio", href: "/es" },
         { label: "Sueldo neto" },
@@ -371,24 +372,25 @@ export const LOCALE_SITES: Record<
         "AEAT: escala de retención IRPF 2026",
         "Seguridad Social: bases de cotización 2026 (Orden PJC/297/2026)",
         "Seguridad Social: tipos de cotización 2026",
+        "Hacienda: tributación autonómica 2026 (Madrid, Cataluña, Andalucía, Valencia)",
       ],
       guideLink: "Guía del sueldo neto",
       faqHeading: "Preguntas frecuentes",
       faqCount: (n) => `${n} respuestas`,
       caveats: [
-        "La escala es la general estatal más autonómica de retención. Madrid suele quedar por debajo; Cataluña y Valencia, por encima.",
-        "Solo entra el mínimo personal de 5.550 €. No están el mínimo familiar ni el de descendientes.",
+        "Por defecto se usa la escala general de retención 19/24/30/37/45/47. El selector aplica las tarifas autonómicas 2026 de Madrid, Cataluña, Andalucía y la Comunitat Valenciana sobre la mitad estatal 9,5/12/15/18,5/22,5/24,5.",
+        "El mínimo personal estatal es 5.550 €. Madrid, Andalucía y Valencia usan un mínimo autonómico más alto en su cuota. No están el mínimo familiar ni el de descendientes.",
       ],
       faqs: [
         {
           question: "¿Cómo se calcula el sueldo neto en España?",
           answer:
-            "Del bruto salen la cotización a la Seguridad Social y la retención de IRPF. Esta calculadora usa la escala general 19/24/30/37/45/47 y el 6,5 % hasta el tope de bases.",
+            "Del bruto salen la cotización a la Seguridad Social y la retención de IRPF. Por defecto usa la escala general 19/24/30/37/45/47 y el 6,5 % hasta el tope de bases.",
         },
         {
           question: "¿Vale para todas las comunidades autónomas?",
           answer:
-            "No. Cada comunidad puede mover su tramo. El resultado se acerca a la escala general de retención, no a un modelo autonómico concreto.",
+            "El selector cubre Madrid, Cataluña, Andalucía y la Comunitat Valenciana con las tarifas autonómicas 2026 de Hacienda. El resto de comunidades sigue la escala general de retención.",
         },
       ],
       guideTitle: "Guía del sueldo neto 2026",
@@ -407,7 +409,7 @@ export const LOCALE_SITES: Record<
         },
         {
           title: "Lo que falta",
-          body: "Mínimo por descendientes, discapacidad, reducción por rendimientos del trabajo y el tramo autonómico propio. Por eso una nómina real de Madrid o Cataluña no coincidirá al céntimo.",
+          body: "El selector cubre Madrid, Cataluña, Andalucía y Valencia. Faltan mínimo por descendientes, discapacidad y la reducción por rendimientos del trabajo, así que una nómina real no coincidirá al céntimo.",
         },
       ],
       calculatorLink: "Abrir la calculadora de sueldo neto",
@@ -494,7 +496,7 @@ export const LOCALE_SITES: Record<
         "Calcule el sueldo neto 2026 con la tarifa anual de ISR (Anexo 8) y un IVA del 16 %. Cifras en pesos.",
       h1: "¿Cuánto queda de sueldo neto?",
       intro:
-        "Calculadora de sueldo neto e ISR para México. España está en /es: el IRPF no sirve para el ISR. El IMSS del motor es una aproximación.",
+        "Calculadora de sueldo neto e ISR para México. España está en /es: el IRPF no sirve para el ISR. El IMSS usa la cuota obrera 2026 frente a la UMA.",
       cta: "Calcular sueldo neto",
       sampleNote: "Ejemplo del motor · $25,000 brutos al mes",
       tools: [
@@ -502,13 +504,13 @@ export const LOCALE_SITES: Record<
           href: "/es-mx/sueldo-neto",
           title: "Sueldo neto / ISR",
           note: "2026",
-          body: "Bruto mensual. ISR con tarifa anual del Anexo 8, subsidio al empleo e IMSS aproximado.",
+          body: "Bruto mensual. ISR con tarifa anual del Anexo 8, subsidio al empleo e IMSS obrero 2026.",
         },
         {
           href: "/es-mx/sueldo-neto/guia",
           title: "Guía del ISR",
           note: "Anexo 8",
-          body: "Tarifa anual, no la tabla mensual por 12. Tope del subsidio e IMSS al 2.875 %.",
+          body: "Tarifa anual, no la tabla mensual por 12. Tope del subsidio e IMSS obrero frente a 25 UMA.",
         },
         {
           href: "/es-mx/iva",
@@ -527,7 +529,7 @@ export const LOCALE_SITES: Record<
     salary: {
       title: "Calculadora sueldo neto ISR 2026",
       description:
-        "Calcule el sueldo neto en México 2026: ISR con tarifa anual Anexo 8, subsidio al empleo e IMSS aproximado, en pesos.",
+        "Calcule el sueldo neto en México 2026: ISR con tarifa anual Anexo 8, subsidio al empleo e IMSS obrero 2026, en pesos.",
       lead: "Capture el sueldo bruto mensual. El ISR usa la tarifa anual oficial, no la tabla de retenciones mensuales multiplicada por 12.",
       breadcrumbs: [
         { label: "Inicio", href: "/es-mx" },
@@ -536,7 +538,7 @@ export const LOCALE_SITES: Record<
       grossLabel: "Sueldo bruto mensual",
       netLabel: "Sueldo neto mensual",
       taxLabel: "ISR (anual / 12)",
-      socialLabel: "IMSS (aproximado)",
+      socialLabel: "IMSS (cuota obrera)",
       monthGross: "Bruto del mes",
       monthNet: "Neto del mes",
       yearGross: "Bruto anual",
@@ -546,14 +548,18 @@ export const LOCALE_SITES: Record<
       yearPrefix: "En el año: ",
       exampleTitle: "Ejemplo",
       sourcesTitle: "Fuentes 2026",
-      sourceLabels: ["SAT Anexo 8 RMF 2026 (tarifas ISR, DOF 28 dic 2025)"],
+      sourceLabels: [
+        "SAT Anexo 8 RMF 2026 (tarifas ISR, DOF 28 dic 2025)",
+        "INEGI UMA 2026 (diaria $117.31 desde el 1 feb 2026)",
+        "DOF 9 ene 2026: UMA diaria $117.31, mensual $3,566.22, anual $42,794.64",
+      ],
       guideLink: "Guía del ISR y el sueldo neto",
       faqHeading: "Preguntas frecuentes",
       faqCount: (n) => `${n} respuestas`,
       caveats: [
         "Los tramos de ISR son la tarifa anual del Anexo 8 (arts. 97 y 152 LISR), no la tabla mensual × 12.",
         "El subsidio al empleo se modela como un crédito de unos $6,428 al año si el ingreso no pasa de $137,912 ($11,493 al mes).",
-        "El IMSS se aproxima al 2.875 % del sueldo hasta 25 UMA. La tarifa obrero-patronal real es más fina.",
+        "El IMSS obrero 2026 es 2.375 % del SBC hasta 25 UMA más 0.40 % del excedente sobre 3 UMA (UMA anual $42,794.64). Infonavit y riesgos de trabajo son patronales y no entran.",
       ],
       faqs: [
         {
@@ -564,14 +570,14 @@ export const LOCALE_SITES: Record<
         {
           question: "¿El IMSS está completo?",
           answer:
-            "No. Es un 2.875 % hasta 25 UMA. Prestaciones en dinero, infonavit y el desglose por rama no entran.",
+            "Usa la cuota obrera 2026: 2.375 % del SBC hasta 25 UMA más 0.40 % del excedente sobre 3 UMA. Infonavit y riesgos de trabajo no entran.",
         },
       ],
       guideTitle: "Guía del ISR 2026",
       guideDescription:
-        "Tarifa anual Anexo 8, subsidio al empleo e IMSS aproximado en la calculadora de sueldo neto de México.",
+        "Tarifa anual Anexo 8, subsidio al empleo e IMSS obrero 2026 en la calculadora de sueldo neto de México.",
       guideLead:
-        "El motor anualiza el mes × 12, aplica la tarifa del Anexo 8 y un IMSS simplificado.",
+        "El motor anualiza el mes × 12, aplica la tarifa del Anexo 8 y la cuota obrera IMSS 2026 frente a la UMA.",
       guideSections: [
         {
           title: "Tarifa anual, no mensual × 12",
@@ -583,7 +589,7 @@ export const LOCALE_SITES: Record<
         },
         {
           title: "IMSS",
-          body: "2.875 % hasta 25 UMA (UMA mensual 2026 $3,566.22). No sustituye el cálculo de la cédula de determinación.",
+          body: "Cuota obrera: 2.375 % del SBC hasta 25 UMA más 0.40 % sobre el excedente de 3 UMA (UMA anual 2026 $42,794.64). Infonavit queda fuera.",
         },
       ],
       calculatorLink: "Abrir la calculadora de sueldo neto",
@@ -669,7 +675,7 @@ export const LOCALE_SITES: Record<
         "Calcola lo stipendio netto 2026 dopo IRPEF e INPS, più l'IVA al 22 %. Importi in euro.",
       h1: "Quanto resta in busta paga?",
       intro:
-        "Calcolo dello stipendio netto per il 2026 e calcolatore IVA. Le detrazioni da lavoro dipendente non sono nel motore: sotto i 20.000 € l'imposta è sovrastimata.",
+        "Calcolo dello stipendio netto per il 2026 e calcolatore IVA. IRPEF 23/33/43, detrazione lavoro dipendente (TUIR art. 13) e contributi INPS.",
       cta: "Calcola lo stipendio netto",
       sampleNote: "Esempio dal motore · 2.500 € lordi al mese",
       tools: [
@@ -683,7 +689,7 @@ export const LOCALE_SITES: Record<
           href: "/it/stipendio-netto/guida",
           title: "Guida IRPEF e INPS",
           note: "AdE / INPS",
-          body: "Aliquota centrale al 33 % nel 2026, detrazioni assenti, massimale INPS.",
+          body: "Aliquota centrale al 33 % nel 2026, detrazione lavoro dipendente TUIR art. 13, massimale INPS.",
         },
         {
           href: "/it/iva",
@@ -703,7 +709,7 @@ export const LOCALE_SITES: Record<
       title: "Calcolo stipendio netto 2026",
       description:
         "Calcolo netto in busta paga 2026: lordo mensile, IRPEF, INPS e netto in euro.",
-      lead: "Inserisci il lordo mensile. IRPEF a scaglioni 23/33/43 e INPS 9,19 % fino a 56.224 €.",
+      lead: "Inserisci il lordo mensile. IRPEF 23/33/43 dopo INPS e detrazione lavoro dipendente, INPS 9,19 % fino a 56.224 €.",
       breadcrumbs: [
         { label: "Home", href: "/it" },
         { label: "Stipendio netto" },
@@ -724,31 +730,32 @@ export const LOCALE_SITES: Record<
       sourceLabels: [
         "Agenzia delle Entrate: aliquote IRPEF",
         "INPS Circolare n. 6/2026",
+        "TUIR art. 13 / Circolare 4/E 2025 (detrazione lavoro dipendente)",
       ],
       guideLink: "Guida allo stipendio netto",
       faqHeading: "Domande frequenti",
       faqCount: (n) => `${n} risposte`,
       caveats: [
-        "No tax area e detrazioni da lavoro dipendente non sono modellate: sotto circa 20.000 € l'imposta è troppo alta.",
-        "La legge di bilancio 2026 ha portato l'aliquota centrale dal 35 % al 33 %. Il recupero sopra 200.000 € non c'è.",
-        "INPS: 9,19 % fino a 56.224 €, 10,19 % fino al massimale di 122.295 €, poi si ferma.",
+        "La detrazione lavoro dipendente (TUIR art. 13) è applicata: 1.955 € fino a 15.000 €, poi cala fino a 50.000 €. È la no-tax area sul lavoro dipendente.",
+        "La legge di bilancio 2026 ha portato l'aliquota centrale dal 35 % al 33 %. Il taglio da 440 € sugli oneri detraibili sopra 200.000 € non entra in un reddito solo da lavoro.",
+        "INPS: 9,19 % fino a 56.224 €, 10,19 % fino al massimale di 122.295 €, poi si ferma. Addizionali regionali non ci sono.",
       ],
       faqs: [
         {
           question: "Come si calcola il netto in busta paga?",
           answer:
-            "Dal lordo si tolgono INPS e IRPEF. Qui l'IRPEF usa 23 % / 33 % / 43 % senza detrazioni, quindi i redditi bassi pagano più del vero.",
+            "Dal lordo si tolgono INPS (deducibile) e IRPEF 23/33/43 dopo la detrazione lavoro dipendente dell'art. 13 TUIR.",
         },
         {
-          question: "Perché manca la detrazione da lavoro?",
+          question: "Come funziona la detrazione da lavoro?",
           answer:
-            "La curva delle detrazioni e il clawback sopra 200.000 € non sono in questo motore. Meglio omettere che inventare la formula.",
+            "1.955 € fino a 15.000 € di reddito complessivo, poi cala fino a 50.000 €, con un minimo di 690 € sull'anno intero e 65 € extra tra 25.000 e 35.000 €. Sopra 50.000 € è zero.",
         },
       ],
       guideTitle: "Guida allo stipendio netto 2026",
       guideDescription:
         "IRPEF 23/33/43, INPS e i limiti del calcolo dello stipendio netto.",
-      guideLead: "Il motore annualizza il mese × 12 e applica scaglioni e INPS senza detrazioni.",
+      guideLead: "Il motore annualizza il mese × 12, deduce l'INPS e applica scaglioni IRPEF e detrazione lavoro dipendente.",
       guideSections: [
         {
           title: "Scaglioni IRPEF 2026",
@@ -759,8 +766,8 @@ export const LOCALE_SITES: Record<
           body: "9,19 % fino a 56.224 €, poi 10,19 % fino a 122.295 €. Sopra il massimale i contributi previdenziali del lavoratore si fermano.",
         },
         {
-          title: "Detrazioni assenti",
-          body: "Senza detrazione da lavoro il netto è pessimistico sotto i 20.000 € lordi. Non usarlo come sostituto del CUD.",
+          title: "Detrazione lavoro dipendente",
+          body: "TUIR art. 13: 1.955 € fino a 15.000 €, poi cala fino a 50.000 €. È la no-tax area sul lavoro. Addizionali regionali assenti.",
         },
       ],
       calculatorLink: "Apri il calcolo stipendio netto",
@@ -842,10 +849,10 @@ export const LOCALE_SITES: Record<
       kicker: "Nederland · 2026 · Gratis",
       title: "Bruto netto berekenen en btw-calculator",
       description:
-        "Bereken netto loon 2026 uit Box 1, plus btw 21 %. Heffingskortingen zitten niet in het model.",
+        "Bereken netto loon 2026 uit Box 1 met algemene heffingskorting en arbeidskorting, plus btw 21 %.",
       h1: "Wat blijft er van je bruto over?",
       intro:
-        "Bruto-netto rekenen voor 2026 en een btw-calculator. De algemene heffingskorting en arbeidskorting ontbreken, dus lage en middeninkomens betalen hier te veel belasting.",
+        "Bruto-netto rekenen voor 2026 en een btw-calculator. Box 1 plus de algemene heffingskorting en arbeidskorting 2026 (onder AOW-leeftijd).",
       cta: "Bruto netto berekenen",
       sampleNote: "Voorbeeld uit de rekenkern · € 3.500 bruto per maand",
       tools: [
@@ -859,7 +866,7 @@ export const LOCALE_SITES: Record<
           href: "/nl/bruto-netto/gids",
           title: "Gids loonheffing",
           note: "Box 1",
-          body: "Tarieven, volksverzekeringen in schijf 1, en waarom de kortingen ontbreken.",
+          body: "Tarieven, volksverzekeringen in schijf 1, algemene heffingskorting en arbeidskorting 2026.",
         },
         {
           href: "/nl/btw",
@@ -879,7 +886,7 @@ export const LOCALE_SITES: Record<
       title: "Bruto netto berekenen 2026",
       description:
         "Bruto-netto rekenen 2026 in Nederland: maandbruto, Box 1-loonheffing, netto in euro.",
-      lead: "Vul het maandbruto in. Box 1 combineert inkomstenbelasting en premies volksverzekeringen. Heffingskortingen zitten er niet in.",
+      lead: "Vul het maandbruto in. Box 1 combineert inkomstenbelasting en premies volksverzekeringen. Algemene heffingskorting en arbeidskorting 2026 gaan eraf.",
       breadcrumbs: [
         { label: "Home", href: "/nl" },
         { label: "Bruto-netto" },
@@ -897,31 +904,35 @@ export const LOCALE_SITES: Record<
       yearPrefix: "Per jaar: ",
       exampleTitle: "Voorbeeld",
       sourcesTitle: "Bronnen 2026",
-      sourceLabels: ["Belastingdienst: Box 1-tarieven 2026"],
+      sourceLabels: [
+        "Belastingdienst: Box 1-tarieven 2026",
+        "Belastingdienst: heffingskortingen 2026",
+        "Belastingdienst: tabel arbeidskorting 2026",
+      ],
       guideLink: "Gids bruto-netto",
       faqHeading: "Veelgestelde vragen",
       faqCount: (n) => `${n} antwoorden`,
       caveats: [
-        "De algemene heffingskorting en de arbeidskorting ontbreken. Daardoor is de belasting op lage en middeninkomens te hoog.",
-        "De eerste schijf bevat de premie volksverzekeringen (27,65 %). Daarom is er geen aparte sociale-premielijn.",
+        "Algemene heffingskorting 2026: € 3.115, tot € 29.736 volledig, daarna afbouw 6,398 % tot € 78.426. Arbeidskorting volgens de tabel 2026, tot € 0 bij € 132.920. Onder AOW-leeftijd, niet uitbetaalbaar.",
+        "De eerste schijf bevat de premie volksverzekeringen (27,65 %). Daarom is er geen aparte sociale-premielijn. De inkomensafhankelijke combinatiekorting ontbreekt.",
       ],
       faqs: [
         {
           question: "Hoe reken ik bruto om naar netto?",
           answer:
-            "Box 1 heft 35,75 % tot € 38.883, 37,56 % tot € 78.426 en 49,50 % daarboven. Zonder heffingskortingen blijft er minder over dan op een echte strook.",
+            "Box 1 heft 35,75 % tot € 38.883, 37,56 % tot € 78.426 en 49,50 % daarboven. Daarna gaan de algemene heffingskorting en de arbeidskorting 2026 van de Box 1-heffing af.",
         },
         {
-          question: "Waar zijn de heffingskortingen?",
+          question: "Welke heffingskortingen zitten erin?",
           answer:
-            "Die hangen af van leeftijd, arbeid en inkomen. Ze staan niet in deze rekenkern. Het netto is dus een bovengrens van de heffing, geen loonstrook.",
+            "Algemene heffingskorting (max. € 3.115) en arbeidskorting volgens de tabel 2026, beide onder AOW-leeftijd en niet uitbetaalbaar. De inkomensafhankelijke combinatiekorting ontbreekt.",
         },
       ],
       guideTitle: "Gids bruto-netto 2026",
       guideDescription:
-        "Box 1-tarieven, volksverzekeringen in schijf 1, en de ontbrekende heffingskortingen.",
+        "Box 1-tarieven, volksverzekeringen in schijf 1, algemene heffingskorting en arbeidskorting 2026.",
       guideLead:
-        "De rekenkern annualiseert de maand × 12 en past alleen de Box 1-schijven toe.",
+        "De rekenkern annualiseert de maand × 12, past de Box 1-schijven toe en trekt de heffingskortingen 2026 af.",
       guideSections: [
         {
           title: "Schijven 2026",
@@ -933,7 +944,7 @@ export const LOCALE_SITES: Record<
         },
         {
           title: "Kortingen",
-          body: "Zonder algemene heffingskorting en arbeidskorting is het netto te laag voor de meeste werknemers. Dat staat bewust in beeld.",
+          body: "Algemene heffingskorting tot € 3.115, afbouw vanaf € 29.736. Arbeidskorting tot ongeveer € 5.685, daarna afbouw tot € 132.920. Alleen onder AOW-leeftijd.",
         },
       ],
       calculatorLink: "Open bruto-netto berekenen",
@@ -1192,10 +1203,10 @@ export const LOCALE_SITES: Record<
       kicker: "日本 · 2026 · 無料",
       title: "手取り計算と消費税シミュレーター",
       description:
-        "2026年の給与手取り（所得税・社会保険）と消費税10%。住民税は含みません。",
+        "2026年の給与手取り（所得税・社会保険・住民税）と消費税10%。住民税は初期オンです。",
       h1: "額面から手取りはいくら？",
       intro:
-        "月額の額面から所得税と社会保険料を引いた手取りと、消費税の加算・抜取。住民税（約10%）と給与所得控除の細かい階段は、このエンジンには入っていません。",
+        "月額の額面から所得税、社会保険料、住民税を引いた手取りと、消費税の加算・抜取。給与所得控除と基礎控除は令和8年分の階段です。",
       cta: "手取りを計算する",
       sampleNote: "エンジンの例 · 月額 400,000円",
       tools: [
@@ -1209,7 +1220,7 @@ export const LOCALE_SITES: Record<
           href: "/ja/tedori/annai",
           title: "所得税・社会保険の案内",
           note: "国税庁",
-          body: "基礎控除、給与所得控除の近似、住民税を入れない理由。",
+          body: "令和8年分の基礎控除と給与所得控除、復興税、住民税（前年所得の代理）。",
         },
         {
           href: "/ja/shohizei",
@@ -1228,8 +1239,8 @@ export const LOCALE_SITES: Record<
     salary: {
       title: "手取り計算 2026",
       description:
-        "給料の手取りシミュレーター2026。月額の額面から所得税・復興税・社会保険を引いた手取りを円で表示します。住民税は含みません。",
-      lead: "月額の額面を入れてください。年額は×12です。住民税と給与所得控除の実額階段は入っていません。",
+        "給料の手取りシミュレーター2026。月額の額面から所得税・復興税・社会保険・住民税を引いた手取りを円で表示します。住民税は初期オンです。",
+      lead: "月額の額面を入れてください。年額は×12です。給与所得控除と基礎控除は令和8年分の階段、住民税は初期オンです。",
       breadcrumbs: [
         { label: "ホーム", href: "/ja" },
         { label: "手取り計算" },
@@ -1250,32 +1261,33 @@ export const LOCALE_SITES: Record<
       sourceLabels: [
         "国税庁 No.2260 所得税の税率",
         "国税庁 No.1199 基礎控除（令和8年分）",
+        "国税庁 No.1410 給与所得控除",
         "国税庁 復興特別所得税 2.1%",
       ],
       guideLink: "所得税の案内を読む",
       faqHeading: "よくある質問",
       faqCount: (n) => `${n}件`,
       caveats: [
-        "基礎控除は総所得489万円以下で104万円。所得が上がると67万 / 62万 / 48万円に下がります。このエンジンは一律104万円です。",
-        "給与所得控除は給与の30%（下限74万円、上限195万円）の近似です。実際の階段とはずれます。",
+        "基礎控除は総所得489万円以下で104万円。所得が上がると67万 / 62万 / 48万 / 32万 / 16万円、それ以上は0円です。",
+        "給与所得控除は国税庁 No.1410 の階段です。220万円以下74万円、その後30%+8万 / 20%+44万 / 10%+110万、850万円超は195万円が上限です。",
         "社会保険は東京の被保険者負担の目安（約14.69%）で、厚生年金は年収780万円、健保は1668万円で頭打ちになります。",
-        "復興特別所得税2.1%は国税に上乗せしています。住民税（所得割・均等割でおおむね10%）は含みません。",
+        "復興特別所得税2.1%は国税に上乗せしています。住民税は初期オン：所得割10%（住民税基礎控除43万円のあと）と均等割・森林環境税5,000円。前年所得課税なので、ここでは今年の給与を代理に使います。",
       ],
       faqs: [
         {
           question: "手取りはどう出していますか？",
           answer:
-            "月額×12を年収とし、社会保険を引いたあと給与所得控除と基礎控除を近似し、税率5〜45%と復興税2.1%を掛けます。住民税は足していません。",
+            "月額×12を年収とし、社会保険を引いたあと給与所得控除（No.1410）と基礎控除（令和8年分）を階段で引き、税率5〜45%と復興税2.1%を掛けます。住民税は初期オンです。",
         },
         {
-          question: "なぜ住民税がないのですか。",
+          question: "住民税はどう計算していますか。",
           answer:
-            "住民税は市区町村で均等割が違い、所得割の計算も国税とずれます。確認できない近似は載せません。手取りは国税＋社会保険までです。",
+            "所得割10%（住民税基礎控除43万円のあと、千円未満切り捨て）と均等割・森林環境税5,000円です。人的控除差5万円の調整控除5%を引きます。本来は前年所得なので、今年の給与を代理にしています。",
         },
       ],
       guideTitle: "手取り計算の案内 2026",
       guideDescription:
-        "所得税の税率、基礎控除、給与所得控除の近似、復興税、住民税を入れない理由。",
+        "所得税の税率、令和8年分の基礎控除と給与所得控除、復興税、住民税。",
       guideLead: "シミュレーターが使う仮定と、使わない項目をそのまま書きます。",
       guideSections: [
         {
@@ -1283,12 +1295,12 @@ export const LOCALE_SITES: Record<
           body: "195万円まで5%、330万円まで10%、695万円まで20%、900万円まで23%、1800万円まで33%、4000万円まで40%、それ以上45%。その国税に復興特別所得税2.1%を乗せます。",
         },
         {
-          title: "控除の近似",
-          body: "給与所得控除は30%（74万〜195万円）。基礎控除は104万円固定で、高所得の段階減額は未実装です。",
+          title: "控除",
+          body: "給与所得控除は国税庁 No.1410 の階段。基礎控除は総所得489万円以下で104万円、その後段階的に下がります。",
         },
         {
           title: "住民税",
-          body: "所得割10%前後と均等割は手取りに入れていません。額面から「通帳に入る金額」までは届きません。",
+          body: "初期オン。所得割10%（住民税基礎控除43万円のあと）と均等割・森林環境税5,000円。前年所得課税なので、今年の給与を代理に使います。",
         },
       ],
       calculatorLink: "手取り計算を開く",

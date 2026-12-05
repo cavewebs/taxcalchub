@@ -141,18 +141,28 @@ function rowFor(
   const breakdown = calculateSalaryBreakdown(country, localGross, {
     stateCode: location.stateSlug,
     provinceCode: location.provinceCode,
+    usLocal: location.usLocal,
   });
 
-  const regionalTax = breakdown.stateTax ?? breakdown.provincialTax ?? 0;
-  const regionalLabel = breakdown.stateName
-    ? `${breakdown.stateName} tax`
-    : breakdown.provinceName
-      ? `${breakdown.provinceName} tax`
-      : "Regional tax";
+  const stateOrProvincial = breakdown.stateTax ?? breakdown.provincialTax ?? 0;
+  const localTax = breakdown.localTax ?? 0;
+  const regionalTax = stateOrProvincial + localTax;
+  const regionalLabel = breakdown.localTaxLabel
+    ? `${breakdown.stateName ?? "State"} + ${breakdown.localTaxLabel}`
+    : breakdown.stateName
+      ? `${breakdown.stateName} tax`
+      : breakdown.provinceName
+        ? `${breakdown.provinceName} tax`
+        : "Regional tax";
   const federalTax =
-    breakdown.federalTax ?? breakdown.incomeTax - regionalTax;
+    breakdown.federalTax ?? breakdown.incomeTax - stateOrProvincial;
+  const incomeTax = breakdown.incomeTax + localTax;
   const totalDeductions =
-    breakdown.incomeTax + breakdown.socialSecurity + breakdown.healthContribution;
+    incomeTax +
+    breakdown.socialSecurity +
+    breakdown.healthContribution +
+    (breakdown.churchTax ?? 0) +
+    (breakdown.inhabitantTax ?? 0);
   const toDisplay = (amount: number) =>
     convertAmount(amount, location.currency, query.currency);
 
@@ -162,7 +172,7 @@ function rowFor(
     regionalTax,
     socialSecurity: breakdown.socialSecurity,
     healthContribution: breakdown.healthContribution,
-    incomeTax: breakdown.incomeTax,
+    incomeTax,
     totalDeductions,
     net: breakdown.net,
     monthly: breakdown.net / 12,
@@ -171,7 +181,7 @@ function rowFor(
   return {
     location,
     isStart,
-    socialLabel: country.socialSecurityLabel,
+    socialLabel: breakdown.socialSecurityLabel ?? country.socialSecurityLabel,
     regionalLabel,
     healthLabel: breakdown.healthLabel,
     local,

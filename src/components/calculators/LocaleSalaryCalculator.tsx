@@ -13,6 +13,7 @@ import { getCountryBySlug } from "@/data/countries";
 import type { Locale } from "@/data/locale-routes";
 import { formatLocaleMoney } from "@/lib/i18n-format";
 import { calculateSalaryBreakdown } from "@/lib/salary";
+import { SPAIN_REGIONS, type SpainRegion } from "@/lib/spain-regions";
 import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
 
 export interface LocaleSalaryLabels {
@@ -45,11 +46,18 @@ export default function LocaleSalaryCalculator({
   labels: LocaleSalaryLabels;
 }) {
   const [monthly, setMonthly] = useState(defaultMonthly);
+  const [spainRegion, setSpainRegion] = useState<SpainRegion>("general");
+  const [japanInhabitant, setJapanInhabitant] = useState(true);
   const country = getCountryBySlug(countrySlug);
 
   useQueryDefaults((params) => {
     const shared = finiteNumber(params.get("brut") ?? params.get("bruto") ?? params.get("monthly"));
     if (shared !== null && shared >= 0) setMonthly(String(shared));
+    const region = params.get("ccaa");
+    if (region && SPAIN_REGIONS.some((item) => item.id === region)) {
+      setSpainRegion(region as SpainRegion);
+    }
+    if (params.get("jumin") === "0") setJapanInhabitant(false);
   });
 
   const monthlyGross = Number.parseFloat(monthly);
@@ -58,11 +66,20 @@ export default function LocaleSalaryCalculator({
 
   const result = useMemo(() => {
     if (!valid || !country) return null;
-    const annual = calculateSalaryBreakdown(country, monthlyGross * 12);
+    const annual = calculateSalaryBreakdown(country, monthlyGross * 12, {
+      spainRegion: countrySlug === "spain" ? spainRegion : undefined,
+      japanInhabitantTax: countrySlug === "japan" ? japanInhabitant : undefined,
+    });
     return { annual, monthlyGross };
-  }, [valid, country, monthlyGross]);
+  }, [valid, country, monthlyGross, countrySlug, spainRegion, japanInhabitant]);
 
-  useShareQuery(buildQuery({ monthly: valid ? monthlyGross : "" }));
+  useShareQuery(
+    buildQuery({
+      monthly: valid ? monthlyGross : "",
+      ...(countrySlug === "spain" ? { ccaa: spainRegion } : {}),
+      ...(countrySlug === "japan" ? { jumin: japanInhabitant ? "1" : "0" } : {}),
+    })
+  );
 
   return (
     <CalculatorCard>
@@ -81,6 +98,38 @@ export default function LocaleSalaryCalculator({
           className="field-input"
         />
       </div>
+
+      {countrySlug === "spain" && (
+        <div className="mt-4">
+          <label htmlFor="ccaa" className="field-label">
+            Comunidad autónoma
+          </label>
+          <select
+            id="ccaa"
+            value={spainRegion}
+            onChange={(event) => setSpainRegion(event.target.value as SpainRegion)}
+            className="field-select"
+          >
+            {SPAIN_REGIONS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {countrySlug === "japan" && (
+        <label className="mt-4 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={japanInhabitant}
+            onChange={(event) => setJapanInhabitant(event.target.checked)}
+            className="accent-[#166534]"
+          />
+          住民税を含める（前年所得ベース。この計算は今年の給与を代理に使います）
+        </label>
+      )}
 
       {!result ? (
         <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground">
@@ -115,6 +164,14 @@ export default function LocaleSalaryCalculator({
                     {
                       label: labels.healthLabel,
                       value: money(result.annual.healthContribution / 12),
+                    },
+                  ]
+                : []),
+              ...(result.annual.inhabitantTax
+                ? [
+                    {
+                      label: "住民税",
+                      value: money(result.annual.inhabitantTax / 12),
                     },
                   ]
                 : []),

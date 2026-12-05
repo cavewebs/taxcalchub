@@ -47,7 +47,7 @@ const faqs = [
   {
     question: "Does New York include New York City tax?",
     answer:
-      "No. New York State wage tax is included. New York City and Yonkers local income tax are not, so a city resident keeps less than the New York row.",
+      "The New York row is New York State only. Add New York City or Yonkers as a comparison location, or pick NYC / Yonkers on the New York salary page.",
   },
 ];
 

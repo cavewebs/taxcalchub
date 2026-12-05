@@ -152,7 +152,7 @@ const guideContent: Record<string, {
       },
       {
         question: "What is the solidarity surcharge (Solidaritätszuschlag)?",
-        answer: "A 5.5% surcharge on income tax for higher earners. Since 2021, it only applies if annual income tax exceeds €18,130 (singles) or €36,260 (couples).",
+        answer: "A 5.5% surcharge on income tax. For 2026 the Freigrenze is €20,350 of income tax for Steuerklasse I (€40,700 for splitting / Steuerklasse III), with an 11.9% milder zone until the full 5.5% applies.",
       },
     ],
     relatedLinks: [
@@ -355,7 +355,7 @@ const guideContent: Record<string, {
               <li>Employee rate: 1.63% on insurable earnings up to $68,900</li>
               <li>Employer pays 1.4x employee rate</li>
             </ul>
-            <p>Quebec has QPP (6.4% + 4% for additional plan) and QPIP instead of federal EI.</p>
+            <p>Quebec uses QPP 6.30% (plus 4% QPP2 on $74,600–$85,000), QPIP 0.430% to $103,000, the reduced 1.30% Quebec EI rate to $68,900, and a 16.5% abatement on basic federal tax.</p>
           </>
         ),
       },
@@ -418,7 +418,7 @@ const guideContent: Record<string, {
       },
       {
         question: "What's the difference between CPP and QPP?",
-        answer: "QPP is Quebec's version of CPP with slightly different rates and a second additional plan. Quebec residents contribute to QPP, not CPP.",
+        answer: "QPP is Quebec's pension plan: 6.30% to the YMPE plus 4% QPP2 to the YAMPE. Quebec also uses QPIP, a lower EI rate (1.30%), and a 16.5% federal abatement. Other provinces use CPP and EI.",
       },
     ],
     relatedLinks: [

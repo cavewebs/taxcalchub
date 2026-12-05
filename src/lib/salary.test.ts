@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getCountryBySlug } from "@/data/countries";
 import { getProvinceByCode } from "@/data/canada-provinces";
+import { franceEmployeeSocial, franceFraisProfessionnels } from "./france-social";
+import { germanyAnnualTax } from "./germany-est";
+import { italyIrpefAfterCredits } from "./italy-irpef";
+import { japanEmploymentTax } from "./japan-tax";
+import { mexicoImssWorker } from "./mexico-imss";
+import { netherlandsBox1Tax } from "./nl-credits";
 import { calculateSalaryBreakdown, describeIncomeTaxSample } from "./salary";
 
 function breakdown(slug: string, gross: number, provinceCode?: string) {
@@ -99,10 +105,9 @@ describe("2026 sample salary per country", () => {
 
     const result = breakdown("germany", 50000);
     expect(result.socialSecurity).toBeCloseTo(50000 * 0.2175, 6);
-    const taxBase = 50000 - 50000 * 0.2175;
-    const expectedTax =
-      (17799 - 12348) * 0.14 + (taxBase - 17799) * 0.2397;
-    expect(result.incomeTax).toBeCloseTo(expectedTax, 6);
+    const expected = germanyAnnualTax(50000, result.socialSecurity, "I");
+    expect(result.incomeTax).toBe(expected.est + expected.soli);
+    expect(result.taxable).toBe(expected.zve);
   });
 
   it("Germany church tax is 9% of Lohnsteuer when selected", () => {
@@ -111,8 +116,9 @@ describe("2026 sample salary per country", () => {
     const withChurch = calculateSalaryBreakdown(de, 50000, {
       germanyChurchTaxRate: 0.09,
     });
-    expect(withChurch.churchTax).toBeCloseTo(base.incomeTax * 0.09, 6);
-    expect(withChurch.net).toBeCloseTo(base.net - base.incomeTax * 0.09, 6);
+    const est = base.federalTax ?? base.incomeTax - (base.soli ?? 0);
+    expect(withChurch.churchTax).toBeCloseTo(est * 0.09, 6);
+    expect(withChurch.net).toBeCloseTo(base.net - est * 0.09, 6);
     expect(base.churchTax).toBeUndefined();
   });
 
@@ -128,14 +134,18 @@ describe("2026 sample salary per country", () => {
     expect(withChild.socialSecurity).toBeCloseTo(50000 * 0.2115, 6);
   });
 
-  it("France €50,000 uses the 2026 barème and 10% deduction", () => {
+  it("France €50,000 uses URSSAF 2026 cotisations and the barème on net imposable", () => {
     const result = breakdown("france", 50000);
-    expect(result.allowance).toBe(5000);
+    const social = franceEmployeeSocial(50000);
+    expect(result.socialSecurity).toBeCloseTo(social.total, 6);
+    const frais = franceFraisProfessionnels(50000 - social.deductible);
+    expect(result.allowance).toBeCloseTo(frais, 6);
+    const taxable = 50000 - social.deductible - frais;
+    expect(result.taxable).toBeCloseTo(taxable, 6);
     expect(result.incomeTax).toBeCloseTo(
-      (29579 - 11600) * 0.11 + (45000 - 29579) * 0.3,
+      (29579 - 11600) * 0.11 + (taxable - 29579) * 0.3,
       6
     );
-    expect(result.socialSecurity).toBeCloseTo(48060 * 0.22 + 1940 * 0.105, 6);
   });
 
   it("Ireland €50,000 uses credits and the 2026 PRSI blend", () => {
@@ -154,9 +164,10 @@ describe("2026 sample salary per country", () => {
     expect(result.socialSecurity).toBeCloseTo(ss, 6);
   });
 
-  it("Netherlands €50,000 uses Box 1 2026 combined rates", () => {
+  it("Netherlands €50,000 uses Box 1 2026 rates minus heffingskortingen", () => {
     const result = breakdown("netherlands", 50000);
-    expect(result.incomeTax).toBeCloseTo(38883 * 0.3575 + 11117 * 0.3756, 6);
+    const box1 = 38883 * 0.3575 + 11117 * 0.3756;
+    expect(result.incomeTax).toBeCloseTo(netherlandsBox1Tax(box1, 50000), 6);
     expect(result.socialSecurity).toBe(0);
   });
 
@@ -177,10 +188,13 @@ describe("2026 sample salary per country", () => {
     expect(result.socialSecurity).toBeCloseTo(3250, 6);
   });
 
-  it("Italy €50,000 uses 23/33 IRPEF and 9.19% INPS", () => {
+  it("Italy €50,000 uses 23/33 IRPEF after INPS and detrazione lavoro dipendente", () => {
     const result = breakdown("italy", 50000);
-    expect(result.incomeTax).toBeCloseTo(28000 * 0.23 + 22000 * 0.33, 6);
-    expect(result.socialSecurity).toBeCloseTo(50000 * 0.0919, 6);
+    const inps = 50000 * 0.0919;
+    expect(result.socialSecurity).toBeCloseTo(inps, 6);
+    const taxBase = 50000 - inps;
+    const raw = 28000 * 0.23 + (taxBase - 28000) * 0.33;
+    expect(result.incomeTax).toBeCloseTo(italyIrpefAfterCredits(raw, taxBase), 6);
   });
 
   it("India ₹20 lakh applies the 4% cess after the new-regime slabs", () => {
@@ -249,21 +263,20 @@ describe("2026 sample salary per country", () => {
       (210403.69 - 175735.66) * 0.1792 +
       (400000 - 210403.69) * 0.2136;
     expect(result.incomeTax).toBeCloseTo(tax, 6);
-    expect(result.socialSecurity).toBeCloseTo(400000 * 0.02875, 6);
+    expect(result.socialSecurity).toBeCloseTo(mexicoImssWorker(400000), 6);
   });
 
-  it("Japan ¥5,000,000 includes the 2.1% reconstruction surtax", () => {
+  it("Japan ¥5,000,000 uses the 令和8年分 deduction tables and reconstruction tax", () => {
     const jp = getCountryBySlug("japan")!;
     expect(jp.taxOnTaxRate).toBe(0.021);
-    expect(jp.personalAllowance).toBe(1040000);
 
     const result = breakdown("japan", 5000000);
     const ss = 5000000 * 0.1469;
     expect(result.socialSecurity).toBeCloseTo(ss, 6);
-    const taxBase = 5000000 - ss;
-    const allowance = 1040000 + 1500000;
-    const taxable = taxBase - allowance;
-    expect(result.incomeTax).toBeCloseTo(taxable * 0.05 * 1.021, 6);
+    const computed = japanEmploymentTax(5000000, ss, true);
+    expect(result.incomeTax).toBeCloseTo(computed.nationalTax, 6);
+    expect(result.inhabitantTax).toBeCloseTo(computed.inhabitantTax, 6);
+    expect(result.allowance).toBeCloseTo(computed.kyuyoKojo + computed.kisoKojo, 6);
   });
 
   it("Poland PLN 80,000 deducts ZUS and KUP from the PIT base", () => {

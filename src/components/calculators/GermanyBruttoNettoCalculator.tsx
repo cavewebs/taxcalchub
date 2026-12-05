@@ -11,6 +11,7 @@ import {
 } from "@/components/calc/Result";
 import { getCountryBySlug } from "@/data/countries";
 import { GERMAN_STATES } from "@/data/locale-routes";
+import type { GermanySteuerklasse } from "@/lib/germany-est";
 import { formatLocaleMoney } from "@/lib/i18n-format";
 import { calculateSalaryBreakdown } from "@/lib/salary";
 import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
@@ -23,6 +24,7 @@ export default function GermanyBruttoNettoCalculator() {
   const [state, setState] = useState("NW");
   const [church, setChurch] = useState(false);
   const [childless, setChildless] = useState(true);
+  const [klasse, setKlasse] = useState<GermanySteuerklasse>("I");
 
   useQueryDefaults((params) => {
     const shared = finiteNumber(params.get("brutto"));
@@ -31,6 +33,10 @@ export default function GermanyBruttoNettoCalculator() {
     if (land && GERMAN_STATES.some((item) => item.code === land)) setState(land);
     if (params.get("kirche") === "1") setChurch(true);
     if (params.get("kinderlos") === "0") setChildless(false);
+    const sk = params.get("sk");
+    if (sk && ["I", "II", "III", "IV", "V", "VI"].includes(sk)) {
+      setKlasse(sk as GermanySteuerklasse);
+    }
   });
 
   const monthlyGross = Number.parseFloat(monthly);
@@ -43,9 +49,10 @@ export default function GermanyBruttoNettoCalculator() {
     const annual = calculateSalaryBreakdown(germany, monthlyGross * 12, {
       germanyChurchTaxRate: churchRate,
       germanyChildless: childless,
+      germanySteuerklasse: klasse,
     });
     return { annual, monthlyGross };
-  }, [valid, monthlyGross, churchRate, childless]);
+  }, [valid, monthlyGross, churchRate, childless, klasse]);
 
   useShareQuery(
     buildQuery({
@@ -53,6 +60,7 @@ export default function GermanyBruttoNettoCalculator() {
       land: state,
       kirche: church ? "1" : "0",
       kinderlos: childless ? "1" : "0",
+      sk: klasse,
     })
   );
 
@@ -110,6 +118,24 @@ export default function GermanyBruttoNettoCalculator() {
           />
           Kinderlos (Zuschlag in der Pflegeversicherung)
         </label>
+        <div>
+          <label htmlFor="steuerklasse" className="field-label">
+            Steuerklasse
+          </label>
+          <select
+            id="steuerklasse"
+            value={klasse}
+            onChange={(event) => setKlasse(event.target.value as GermanySteuerklasse)}
+            className="field-input"
+          >
+            <option value="I">I (ledig / Standard)</option>
+            <option value="II">II (alleinerziehend)</option>
+            <option value="III">III (Splitting)</option>
+            <option value="IV">IV (beide ähnlich)</option>
+            <option value="V">V (Näherung ohne Partnerlohn)</option>
+            <option value="VI">VI (zweiter Job, Näherung)</option>
+          </select>
+        </div>
       </div>
 
       {!result ? (
@@ -129,9 +155,17 @@ export default function GermanyBruttoNettoCalculator() {
               { label: "Brutto im Monat", value: money(result.monthlyGross) },
               {
                 label: "Lohnsteuer (Jahresmodell / 12)",
-                value: money(result.annual.incomeTax / 12),
+                value: money((result.annual.federalTax ?? result.annual.incomeTax) / 12),
                 emphasis: true,
               },
+              ...(result.annual.soli
+                ? [
+                    {
+                      label: "Solidaritätszuschlag",
+                      value: money(result.annual.soli / 12),
+                    },
+                  ]
+                : []),
               {
                 label: "Sozialabgaben (KV/PV/RV/AV)",
                 value: money(result.annual.socialSecurity / 12),
@@ -150,9 +184,10 @@ export default function GermanyBruttoNettoCalculator() {
             ]}
           />
           <ResultNote>
-            Das Modell entspricht am ehesten Steuerklasse I. Die amtliche
-            Lohnsteuer nach Steuerklasse II bis VI steht in diesem Rechner
-            nicht. Solidaritätszuschlag ist nicht enthalten.
+            Jahresmodell nach § 32a EStG 2026, nicht die monatliche
+            PAP-Lohnsteuertabelle. Solidaritätszuschlag mit Freigrenze 20.350 €
+            (40.700 € in Klasse III). Steuerklasse V und VI sind Näherungen ohne
+            den Lohn des Partners.
           </ResultNote>
         </ResultShell>
       )}

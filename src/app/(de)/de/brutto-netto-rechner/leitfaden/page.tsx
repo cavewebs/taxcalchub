@@ -26,14 +26,14 @@ const sample = calculateSalaryBreakdown(germany, 48000, { germanyChildless: true
 
 const faqs = [
   {
-    question: "Warum fehlt der Solidaritätszuschlag?",
+    question: "Wie wird der Solidaritätszuschlag gerechnet?",
     answer:
-      "Die Freigrenze und der Gleitzone-Tarif 2026 sind in dieser Fassung nicht gegen den aktuellen BMF-Erlass geprüft. Lieber weglassen als raten.",
+      "5,5 % der Lohnsteuer, aber erst oberhalb der Freigrenze von 20.350 € (40.700 € in Steuerklasse III). In der Milderungszone sind es 11,9 % des Betrags oberhalb der Freigrenze, bis der volle Satz greift.",
   },
   {
     question: "Gilt das Modell für Verheiratete?",
     answer:
-      "Nein. Zusammenveranlagung, Faktorverfahren und Steuerklasse III/V brauchen den Programmablaufplan. Der Rechner bleibt bei einem ledigen Arbeitnehmer ohne Kinderfreibetrag in der Lohnsteuer.",
+      "Steuerklasse III splittet das zu versteuernde Einkommen. Das Faktorverfahren und der echte PAP für III/V mit zwei Löhnen fehlen weiter.",
   },
 ];
 
@@ -68,10 +68,10 @@ export default function DeSalaryGuidePage() {
         <section>
           <h2 className="text-xl font-semibold text-ink">Lohnsteuer, nicht der volle PAP</h2>
           <p className="mt-2">
-            Der Grundfreibetrag 2026 liegt bei 12.348 €. Der Tarif in den
-            Progressionszonen folgt einer Formel; dieser Rechner nähert die
-            Zonen mit Durchschnittsgrenzsätzen an. Steuerklasse, Zahl der
-            Kinderfreibeträge und der Solidaritätszuschlag fehlen bewusst.
+            Der Grundfreibetrag 2026 liegt bei 12.348 €. Der Tarif folgt der
+            Formel in § 32a EStG (Jahresmodell, nicht die monatliche
+            PAP-Tabelle). Steuerklasse I bis VI ist wählbar; V und VI bleiben
+            Näherungen. Der Solidaritätszuschlag sitzt auf der Lohnsteuer.
           </p>
         </section>
         <section>

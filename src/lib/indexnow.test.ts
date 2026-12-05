@@ -1,0 +1,99 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  INDEXNOW_BATCH_SIZE,
+  INDEXNOW_HOST,
+  INDEXNOW_KEY,
+  INDEXNOW_KEY_LOCATION,
+  chunkUrls,
+  describeIndexNowStatus,
+  diffSitemap,
+  indexNowPayload,
+  isIndexNowSuccess,
+  parseSitemapXml,
+  stateFromEntries,
+} from "./indexnow";
+
+describe("IndexNow key", () => {
+  it("is 32 hex characters and matches the public key file", () => {
+    expect(INDEXNOW_KEY).toMatch(/^[0-9a-f]{32}$/);
+    expect(INDEXNOW_HOST).toBe("www.taxcalcbase.com");
+    expect(INDEXNOW_KEY_LOCATION).toBe(
+      `https://www.taxcalcbase.com/${INDEXNOW_KEY}.txt`
+    );
+    const file = readFileSync(`public/${INDEXNOW_KEY}.txt`, "utf8").trim();
+    expect(file).toBe(INDEXNOW_KEY);
+  });
+});
+
+describe("parseSitemapXml", () => {
+  it("reads loc and lastmod from a urlset", () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <urlset>
+        <url>
+          <loc>https://www.taxcalcbase.com/</loc>
+          <lastmod>2026-12-05T00:00:00.000Z</lastmod>
+        </url>
+        <url>
+          <loc>https://www.taxcalcbase.com/about/</loc>
+        </url>
+      </urlset>`;
+    expect(parseSitemapXml(xml)).toEqual([
+      { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05T00:00:00.000Z" },
+      { loc: "https://www.taxcalcbase.com/about/", lastmod: null },
+    ]);
+  });
+});
+
+describe("diffSitemap", () => {
+  const current = [
+    { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05" },
+    { loc: "https://www.taxcalcbase.com/uk/", lastmod: "2026-12-05" },
+    { loc: "https://www.taxcalcbase.com/new/", lastmod: "2026-12-05" },
+  ];
+
+  it("returns every URL when there is no previous snapshot", () => {
+    expect(diffSitemap(current, null)).toEqual(current);
+  });
+
+  it("returns new URLs and URLs whose lastmod changed", () => {
+    const previous = stateFromEntries([
+      { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05" },
+      { loc: "https://www.taxcalcbase.com/uk/", lastmod: "2026-01-15" },
+    ]);
+    expect(diffSitemap(current, previous).map((entry) => entry.loc)).toEqual([
+      "https://www.taxcalcbase.com/uk/",
+      "https://www.taxcalcbase.com/new/",
+    ]);
+  });
+});
+
+describe("IndexNow payload and batches", () => {
+  it("caps batches at 10,000 URLs", () => {
+    expect(INDEXNOW_BATCH_SIZE).toBe(10_000);
+    const urls = Array.from({ length: 10_001 }, (_, i) => `https://example.com/${i}`);
+    const batches = chunkUrls(urls);
+    expect(batches).toHaveLength(2);
+    expect(batches[0]).toHaveLength(10_000);
+    expect(batches[1]).toHaveLength(1);
+  });
+
+  it("includes host, key, keyLocation and urlList", () => {
+    const payload = indexNowPayload(["https://www.taxcalcbase.com/about/"]);
+    expect(payload).toEqual({
+      host: "www.taxcalcbase.com",
+      key: INDEXNOW_KEY,
+      keyLocation: INDEXNOW_KEY_LOCATION,
+      urlList: ["https://www.taxcalcbase.com/about/"],
+    });
+  });
+
+  it("treats 200 and 202 as success and labels 403/422/429", () => {
+    expect(isIndexNowSuccess(200)).toBe(true);
+    expect(isIndexNowSuccess(202)).toBe(true);
+    expect(isIndexNowSuccess(403)).toBe(false);
+    expect(describeIndexNowStatus(403)).toBe("key invalid");
+    expect(describeIndexNowStatus(422)).toBe("host mismatch");
+    expect(describeIndexNowStatus(429)).toBe("rate limited");
+  });
+});

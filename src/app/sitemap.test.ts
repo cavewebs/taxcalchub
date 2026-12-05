@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "./sitemap";
+import { SITEMAP_DATE_SAMPLES, sitemapLastmod } from "@/lib/sitemap-dates";
+import { getCountryBySlug } from "@/data/countries";
+import { vatRates } from "@/data/vat-rates";
+import { getStateTaxBySlug } from "@/data/us-state-tax";
 
 describe("sitemap", () => {
   const urls = sitemap().map((entry) => entry.url);
@@ -54,6 +58,38 @@ describe("sitemap", () => {
     expect(urls).toContain("https://www.taxcalcbase.com/pl/vat/");
     expect(urls).toContain("https://www.taxcalcbase.com/ja/tedori/");
     expect(urls).toContain("https://www.taxcalcbase.com/ja/shohizei/");
+  });
+
+  it("sets lastmod from data dates, not a single build timestamp", () => {
+    const entries = sitemap();
+    for (const entry of entries) {
+      expect(entry.lastModified).toBeInstanceOf(Date);
+    }
+    const uk = getCountryBySlug("uk")!;
+    const vatUk = vatRates.find((country) => country.slug === "uk")!;
+    const california = getStateTaxBySlug("california")!;
+    expect(sitemapLastmod("/salary/salary-after-tax/uk").toISOString()).toContain(
+      uk.lastUpdated
+    );
+    expect(sitemapLastmod("/tax/vat-rates/uk").toISOString()).toContain(
+      vatUk.lastUpdated
+    );
+    expect(sitemapLastmod("/salary/salary-after-tax/us/california").toISOString()).toContain(
+      california.lastUpdated
+    );
+    expect(sitemapLastmod("/fr/salaire-brut-net").toISOString()).toBe(
+      sitemapLastmod("/salary/salary-after-tax/france").toISOString()
+    );
+    expect(uk.lastUpdated).not.toBe(vatUk.lastUpdated);
+    expect(SITEMAP_DATE_SAMPLES.latestCountry).not.toBe(
+      SITEMAP_DATE_SAMPLES.latestVat
+    );
+    const days = new Set(
+      entries.map((entry) =>
+        (entry.lastModified as Date).toISOString().slice(0, 10)
+      )
+    );
+    expect(days.size).toBeGreaterThan(1);
   });
 
   it("emits reciprocal hreflang on clustered URLs", () => {

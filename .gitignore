@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# IndexNow local snapshot (CI stores this as a cache)
+.indexnow-state.json
+
 # vercel
 .vercel
 

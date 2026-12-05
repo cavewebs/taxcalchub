@@ -6,6 +6,7 @@ import { usStateTaxes } from "@/data/us-state-tax";
 import { freelanceRoles } from "@/data/freelance-roles";
 import { COMPARE_PAIRS } from "@/data/compare-pairs";
 import { PAGE_CLUSTERS } from "@/data/locale-routes";
+import { sitemapLastmod } from "@/lib/sitemap-dates";
 import { buildCanonical, hreflangMapForPath } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -18,6 +19,7 @@ function entry(
   const languages = hreflangMapForPath(path);
   return {
     url: buildCanonical(path),
+    lastModified: sitemapLastmod(path),
     changeFrequency,
     priority,
     ...(languages ? { alternates: { languages } } : {}),

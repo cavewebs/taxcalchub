@@ -21,6 +21,7 @@ import {
   pageMetadata,
 } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { siteVerificationMetadata } from "@/lib/site-verification";
 
 export type NewLocale = keyof typeof LOCALE_SITES;
 
@@ -84,6 +85,7 @@ export function localeRootMetadata(locale: NewLocale): Metadata {
       siteName: SITE_NAME,
     },
     robots: { index: true, follow: true },
+    ...siteVerificationMetadata(),
   };
 }
 

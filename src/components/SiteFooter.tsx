@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { countries } from "@/data/countries";
-import { vatRates } from "@/data/vat-rates";
-import { usStates } from "@/data/us-states";
-import { formatUpdateDate, latestUpdate, siteStats } from "@/lib/site-index";
+import { earliestUpdate, formatUpdateDate, latestUpdate, siteStats } from "@/lib/site-index";
 
 const plates = [
   {
@@ -38,12 +35,12 @@ const plates = [
   },
   {
     label: "Reference",
-    count: `${siteStats.guides} guides · 2 tables`,
+    count: `${siteStats.guides} guides · 3 tables`,
     links: [
+      { name: "Salary comparison", href: "/compare/salary" },
       { name: "VAT rates comparison", href: "/compare/vat-rates" },
       { name: "US sales tax comparison", href: "/compare/us-sales-tax" },
       { name: "Salary tax guides", href: "/guides" },
-      { name: "VAT guides", href: "/guides#vat" },
     ],
     all: { name: "All guides", href: "/guides" },
   },
@@ -68,8 +65,6 @@ const tokens = [
 
 export default function SiteFooter() {
   const year = new Date().getFullYear();
-  const updates = [...countries, ...vatRates, ...usStates].map((item) => item.lastUpdated);
-  const earliest = updates.sort()[0];
 
   return (
     <footer className="relative overflow-hidden border-t border-hairline bg-footer">
@@ -94,7 +89,7 @@ export default function SiteFooter() {
             </p>
             <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#374151]">
               Rates reviewed {formatUpdateDate(latestUpdate)} · earliest source{" "}
-              {formatUpdateDate(earliest)}. Check your tax authority before you
+              {formatUpdateDate(earliestUpdate)}. Check your tax authority before you
               file.
             </p>
           </div>
@@ -203,6 +198,12 @@ export default function SiteFooter() {
               Estimates, not tax advice
             </span>
             <nav className="flex gap-6" aria-label="Legal">
+              <Link
+                href="/about"
+                className="font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#4b5563] transition-colors hover:text-footer-ink"
+              >
+                About
+              </Link>
               <Link
                 href="/privacy"
                 className="font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#4b5563] transition-colors hover:text-footer-ink"

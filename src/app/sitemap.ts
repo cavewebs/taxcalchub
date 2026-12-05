@@ -4,77 +4,66 @@ import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
 import { usStateTaxes } from "@/data/us-state-tax";
 import { freelanceRoles } from "@/data/freelance-roles";
+import { buildCanonical } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
-const BASE_URL = "https://taxcalcbase.com";
+function entry(
+  path: string,
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
+  priority: number
+): MetadataRoute.Sitemap[number] {
+  return { url: buildCanonical(path), changeFrequency, priority };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE_URL, changeFrequency: "monthly", priority: 1.0 },
-    { url: `${BASE_URL}/salary`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/salary/salary-after-tax`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/salary/take-home-pay`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/salary/salary-to-hourly`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/tax`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/tax/vat-calculator`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/tax/vat-rates`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/tax/sales-tax`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/freelance`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/freelance/freelance-rate`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/freelance/freelance-rate-calculator`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/freelance/day-rate-to-salary`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/freelance/hourly-to-annual`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/guides`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${BASE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
+    entry("/", "monthly", 1.0),
+    entry("/about", "yearly", 0.6),
+    entry("/salary", "monthly", 0.9),
+    entry("/salary/salary-after-tax", "monthly", 0.8),
+    entry("/salary/take-home-pay", "monthly", 0.8),
+    entry("/salary/salary-to-hourly", "monthly", 0.8),
+    entry("/tax", "monthly", 0.9),
+    entry("/tax/vat-calculator", "monthly", 0.8),
+    entry("/tax/vat-rates", "monthly", 0.8),
+    entry("/tax/sales-tax", "monthly", 0.8),
+    entry("/freelance", "monthly", 0.9),
+    entry("/freelance/freelance-rate", "monthly", 0.8),
+    entry("/freelance/freelance-rate-calculator", "monthly", 0.8),
+    entry("/freelance/day-rate-to-salary", "monthly", 0.8),
+    entry("/freelance/hourly-to-annual", "monthly", 0.8),
+    entry("/guides", "monthly", 0.8),
+    entry("/privacy", "yearly", 0.2),
+    entry("/terms", "yearly", 0.2),
   ];
 
-  const countryPages: MetadataRoute.Sitemap = countries.map((c) => ({
-    url: `${BASE_URL}/salary/salary-after-tax/${c.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  const vatCountryPages: MetadataRoute.Sitemap = vatRates.map((c) => ({
-    url: `${BASE_URL}/tax/vat-rates/${c.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  const statePages: MetadataRoute.Sitemap = usStates.map((s) => ({
-    url: `${BASE_URL}/tax/sales-tax/${s.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  const stateSalaryPages: MetadataRoute.Sitemap = usStateTaxes.map((s) => ({
-    url: `${BASE_URL}/salary/salary-after-tax/us/${s.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  const rolePages: MetadataRoute.Sitemap = freelanceRoles.map((r) => ({
-    url: `${BASE_URL}/freelance/freelance-rate/${r.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  const countryGuidePages: MetadataRoute.Sitemap = countries.map((c) => ({
-    url: `${BASE_URL}/salary/salary-after-tax/${c.slug}/guide`,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
-
-  const vatGuidePages: MetadataRoute.Sitemap = vatRates.map((c) => ({
-    url: `${BASE_URL}/tax/vat-rates/${c.slug}/guide`,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
-
+  const countryPages = countries.map((c) =>
+    entry(`/salary/salary-after-tax/${c.slug}`, "monthly", 0.7)
+  );
+  const vatCountryPages = vatRates.map((c) =>
+    entry(`/tax/vat-rates/${c.slug}`, "monthly", 0.7)
+  );
+  const statePages = usStates.map((s) =>
+    entry(`/tax/sales-tax/${s.slug}`, "monthly", 0.7)
+  );
+  const stateSalaryPages = usStateTaxes.map((s) =>
+    entry(`/salary/salary-after-tax/us/${s.slug}`, "monthly", 0.7)
+  );
+  const rolePages = freelanceRoles.map((r) =>
+    entry(`/freelance/freelance-rate/${r.slug}`, "monthly", 0.7)
+  );
+  const countryGuidePages = countries.map((c) =>
+    entry(`/salary/salary-after-tax/${c.slug}/guide`, "monthly", 0.6)
+  );
+  const vatGuidePages = vatRates.map((c) =>
+    entry(`/tax/vat-rates/${c.slug}/guide`, "monthly", 0.6)
+  );
   const comparePages: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/compare/vat-rates`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/compare/us-sales-tax`, changeFrequency: "monthly", priority: 0.8 },
+    entry("/compare", "monthly", 0.7),
+    entry("/compare/salary", "monthly", 0.8),
+    entry("/compare/vat-rates", "monthly", 0.8),
+    entry("/compare/us-sales-tax", "monthly", 0.8),
   ];
 
   return [

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "TaxCalcBase privacy policy. Learn how we handle your data.",
-};
+  description:
+    "TaxCalcBase privacy policy: calculations run in your browser, inputs are not stored, and third-party analytics or ads may set their own cookies.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

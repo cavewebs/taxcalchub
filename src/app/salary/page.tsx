@@ -4,15 +4,15 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { countries } from "@/data/countries";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata, buildCanonical } from "@/lib/seo";
 import { siteStats } from "@/lib/site-index";
 
-export const metadata: Metadata = {
-  title: "Salary Calculators – Take-Home Pay and Hourly Rates",
+export const metadata: Metadata = pageMetadata({
+  title: "Salary Calculators 2026",
   description:
     "Free salary calculators for take-home pay, monthly pay and hourly rates. Income tax and social security models for 17 countries, with the source and tax year on every result.",
-  alternates: { canonical: buildCanonical("/salary") },
-};
+  path: "/salary",
+});
 
 const calculators = [
   {

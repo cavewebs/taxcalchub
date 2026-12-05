@@ -5,15 +5,15 @@ import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata, buildCanonical } from "@/lib/seo";
 import { siteStats } from "@/lib/site-index";
 
-export const metadata: Metadata = {
-  title: "Tax Calculators – VAT and US Sales Tax",
+export const metadata: Metadata = pageMetadata({
+  title: "Tax Calculators – VAT and Sales Tax",
   description:
     "Free VAT and sales tax calculators. Add or remove VAT at any rate, look up standard and reduced VAT rates for 26 countries, and calculate sales tax for 51 US states.",
-  alternates: { canonical: buildCanonical("/tax") },
-};
+  path: "/tax",
+});
 
 const calculators = [
   {

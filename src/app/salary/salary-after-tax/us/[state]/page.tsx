@@ -7,35 +7,17 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
 import SalaryAfterTaxCalculator from "@/components/calculators/SalaryAfterTaxCalculator";
-import { countries } from "@/data/countries";
+import { getCountryBySlug } from "@/data/countries";
 import { getStateTaxBySlug, usStateTaxes } from "@/data/us-state-tax";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { isSafeUrl } from "@/lib/formatting";
 
 interface PageProps {
-  params: Promise<{ country: string; state: string }>;
+  params: Promise<{ state: string }>;
 }
 
 export function generateStaticParams() {
-  return usStateTaxes.map((state) => ({ country: "us", state: state.slug }));
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { country: countrySlug, state: stateSlug } = await params;
-  const state = getStateTaxBySlug(stateSlug);
-  if (countrySlug !== "us" || !state) return {};
-
-  const canonicalPath = `/salary/salary-after-tax/us/${state.slug}`;
-  const taxLine = state.taxesWages
-    ? `federal income tax, ${state.name} state income tax and FICA`
-    : `federal income tax and FICA (${state.name} has no wage income tax)`;
-  const title = `Salary After Tax Calculator – ${state.name}`;
-  const description = `Calculate take-home pay in ${state.name} after ${taxLine}. See the 2025 brackets, standard deduction and net pay by month, week and hour.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: buildCanonical(canonicalPath) },
-  };
+  return usStateTaxes.map((state) => ({ state: state.slug }));
 }
 
 function rateLabel(rate: number): string {
@@ -43,16 +25,32 @@ function rateLabel(rate: number): string {
   return `${Number.isInteger(percent) ? percent : percent.toFixed(2)}%`;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { state: stateSlug } = await params;
+  const state = getStateTaxBySlug(stateSlug);
+  if (!state) return {};
+
+  const taxLine = state.taxesWages
+    ? `federal income tax, ${state.name} state income tax and FICA`
+    : `federal income tax and FICA (${state.name} has no wage income tax)`;
+  return pageMetadata({
+    title: `${state.name} Salary After Tax 2026`,
+    description: `Calculate take-home pay in ${state.name} after ${taxLine}. Federal 2026 brackets, ${state.taxYear} state rates, monthly, weekly and hourly net pay.`,
+    path: `/salary/salary-after-tax/us/${state.slug}`,
+  });
+}
+
 export default async function StateSalaryPage({ params }: PageProps) {
-  const { country: countrySlug, state: stateSlug } = await params;
-  const country = countries.find((item) => item.slug === "us");
+  const { state: stateSlug } = await params;
+  const country = getCountryBySlug("us");
   const state = getStateTaxBySlug(stateSlug);
 
-  if (!country || countrySlug !== "us" || !state) {
+  if (!country || !state) {
     notFound();
   }
 
-  const canonicalPath = `/salary/salary-after-tax/us/${state.slug}`;
+  const federalDeduction = country.personalAllowance;
+  const socialSecurityCap = country.socialSecurityBrackets[0]?.max ?? 184500;
   const noTaxStates = usStateTaxes.filter((item) => !item.taxesWages);
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -61,18 +59,17 @@ export default async function StateSalaryPage({ params }: PageProps) {
     { label: "United States", href: "/salary/salary-after-tax/us" },
     { label: state.name },
   ];
-  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
 
   const faqs = [
     {
       question: `How is ${state.name} state income tax calculated?`,
       answer: state.taxesWages
-        ? `${state.name} applies ${state.brackets.length} bracket${state.brackets.length === 1 ? "" : "s"} to state taxable income. This calculator subtracts the ${state.deduction > 0 ? `$${state.deduction.toLocaleString("en-US")} standard deduction or exemption` : "applicable deductions"} and then applies the 2025 single-filer rates from ${rateLabel(state.brackets[0]?.rate ?? 0)} to ${rateLabel(state.brackets[state.brackets.length - 1]?.rate ?? 0)}.`
+        ? `${state.name} applies ${state.brackets.length} bracket${state.brackets.length === 1 ? "" : "s"} to state taxable income. This calculator subtracts the ${state.deduction > 0 ? `$${state.deduction.toLocaleString("en-US")} standard deduction or exemption` : "applicable deductions"} and then applies the ${state.taxYear} single-filer rates from ${rateLabel(state.brackets[0]?.rate ?? 0)} to ${rateLabel(state.brackets[state.brackets.length - 1]?.rate ?? 0)}.`
         : `${state.name} does not tax wage income, so only federal income tax and FICA are deducted.`,
     },
     {
       question: `What is the take-home pay on a $100,000 salary in ${state.name}?`,
-      answer: `Enter $100,000 in the calculator above. It applies the 2025 federal brackets, the $15,750 federal standard deduction, FICA, and ${state.taxesWages ? `${state.name}'s state brackets` : `no state wage tax`} to show annual, monthly, weekly and hourly net pay.`,
+      answer: `Enter $100,000 in the calculator above. It applies the ${country.taxYear} federal brackets, the $${federalDeduction.toLocaleString("en-US")} federal standard deduction, FICA, and ${state.taxesWages ? `${state.name}'s ${state.taxYear} state brackets` : "no state wage tax"} to show annual, monthly, weekly and hourly net pay.`,
     },
     {
       question: `Does ${state.name} have local income taxes?`,
@@ -95,15 +92,10 @@ export default async function StateSalaryPage({ params }: PageProps) {
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-4xl px-6 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-          Salary After Tax Calculator &ndash; {state.name}
+          {state.name} Salary After Tax Calculator 2026
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Take-home pay in {state.name} after federal income tax,{" "}
@@ -124,7 +116,11 @@ export default async function StateSalaryPage({ params }: PageProps) {
           </h2>
           <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-muted-foreground">Tax year</dt>
+              <dt className="text-muted-foreground">Federal tax year</dt>
+              <dd className="font-medium text-foreground">{country.taxYear}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">State tax year</dt>
               <dd className="font-medium text-foreground">{state.taxYear}</dd>
             </div>
             <div>
@@ -138,7 +134,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Deduction used</dt>
+              <dt className="text-muted-foreground">State deduction used</dt>
               <dd className="font-medium text-foreground">
                 ${state.deduction.toLocaleString("en-US")}
               </dd>
@@ -210,10 +206,14 @@ export default async function StateSalaryPage({ params }: PageProps) {
           </h2>
           <p>
             A US salary is taxed twice: once by the federal government and once by the
-            state, if the state taxes wages. Federal tax uses the 2025 single-filer
-            brackets and the $15,750 standard deduction. FICA adds 6.2% Social Security
-            up to $176,100, 1.45% Medicare, and 0.9% Additional Medicare above
-            $200,000. {state.taxesWages ? `${state.name} then applies its own brackets to state taxable income, after its own standard deduction or exemption.` : `${state.name} does not add a state wage tax, so the federal figures are the whole income-tax picture.`}
+            state, if the state taxes wages. Federal tax uses the {country.taxYear}{" "}
+            single-filer brackets and the ${federalDeduction.toLocaleString("en-US")}{" "}
+            standard deduction (IRS Rev. Proc. 2025-32). FICA adds 6.2% Social Security
+            up to ${socialSecurityCap.toLocaleString("en-US")}, 1.45% Medicare, and 0.9%
+            Additional Medicare above $200,000.{" "}
+            {state.taxesWages
+              ? `${state.name} then applies its own ${state.taxYear} brackets to state taxable income, after its own standard deduction or exemption. 2026 state brackets were not fully verified for this update, so the state line still uses the ${state.taxYear} Tax Foundation figures.`
+              : `${state.name} does not add a state wage tax, so the federal figures are the whole income-tax picture.`}
           </p>
           <p>
             State rules are not identical to federal rules. Deductions, exemptions and

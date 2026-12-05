@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -9,12 +9,12 @@ import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
 import TakeHomePayCalculator from "@/components/calculators/TakeHomePayCalculator";
 
-export const metadata: Metadata = {
-  title: "Take-Home Pay Calculator \u2013 Calculate Your Net Paycheck",
+export const metadata: Metadata = pageMetadata({
+  title: "Take-Home Pay Calculator 2026",
   description:
-    "Calculate your take-home pay after taxes and deductions. Break down your annual salary into weekly, bi-weekly, or monthly net pay for multiple countries.",
-  alternates: { canonical: buildCanonical("/salary/take-home-pay") },
-};
+    "Calculate take-home pay after tax for 2026. Break an annual salary into weekly, bi-weekly or monthly net pay across 17 countries.",
+  path: "/salary/take-home-pay",
+});
 
 const faqs = [
   {

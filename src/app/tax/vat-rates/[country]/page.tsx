@@ -11,7 +11,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import VATCalculator from "@/components/calculators/VATCalculator";
 import { vatRates } from "@/data/vat-rates";
 import { formatPercent, isSafeUrl } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ country: string }>;
@@ -26,15 +26,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = vatRates.find((c) => c.slug === country);
   if (!data) return {};
 
-  const canonicalPath = `/tax/vat-rates/${data.slug}`;
-
-  return {
-    title: `${data.name} VAT Calculator \u2013 ${formatPercent(data.standardRate)} VAT Rate`,
-    description: `Calculate VAT for ${data.name} with the standard rate of ${formatPercent(data.standardRate)}. Add or remove ${data.name} VAT instantly with our free calculator.`,
-    alternates: {
-      canonical: buildCanonical(canonicalPath),
-    },
-  };
+  return pageMetadata({
+    title: `${data.name} VAT Calculator ${formatPercent(data.standardRate)}`,
+    description: `Calculate VAT for ${data.name} at the ${formatPercent(data.standardRate)} standard rate. Add or remove ${data.name} VAT instantly.`,
+    path: `/tax/vat-rates/${data.slug}`,
+  });
 }
 
 export default async function CountryVATPage({ params }: PageProps) {
@@ -73,27 +69,11 @@ export default async function CountryVATPage({ params }: PageProps) {
     { label: "VAT Rates", href: "/tax/vat-rates" },
     { label: data.name },
   ];
-  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-  const canonicalPath = `/tax/vat-rates/${data.slug}`;
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-4xl px-6 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="mb-2 text-3xl font-bold text-foreground">

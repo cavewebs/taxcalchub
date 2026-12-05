@@ -8,21 +8,14 @@ import AdPlaceholder from "@/components/AdPlaceholder";
 import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
 import SalaryAfterTaxCalculator from "@/components/calculators/SalaryAfterTaxCalculator";
-import { countries } from "@/data/countries";
+import { countries, getCountryBySlug } from "@/data/countries";
 import { usStateTaxes } from "@/data/us-state-tax";
-import { isSafeUrl, formatCurrency } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
-
-// Country name mapping for comparison section
-const countryNames: Record<string, string> = {
-  uk: "United Kingdom",
-  us: "United States",
-  france: "France",
-};
-
-function getCountryName(slug: string): string {
-  return countryNames[slug] || slug;
-}
+import { isSafeUrl } from "@/lib/formatting";
+import { countrySalaryTitle, pageMetadata } from "@/lib/seo";
+import {
+  calculateSalaryBreakdown,
+  describeIncomeTaxSample,
+} from "@/lib/salary";
 
 interface PageProps {
   params: Promise<{ country: string }>;
@@ -34,18 +27,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { country: slug } = await params;
-  const country = countries.find((c) => c.slug === slug);
+  const country = getCountryBySlug(slug);
   if (!country) return {};
 
-  const canonicalPath = `/salary/salary-after-tax/${country.slug}`;
-
-  return {
-    title: `Salary After Tax Calculator \u2013 ${country.name}`,
-    description: `Calculate your salary after tax in ${country.name}. See your net take-home pay in ${country.currency} after income tax and ${country.socialSecurityLabel} deductions.`,
-    alternates: {
-      canonical: buildCanonical(canonicalPath),
-    },
-  };
+  return pageMetadata({
+    title: countrySalaryTitle(country),
+    description: `Calculate salary after tax in ${country.name} for ${country.taxYear}. Net take-home pay in ${country.currency} after income tax and ${country.socialSecurityLabel}.`,
+    path: `/salary/salary-after-tax/${country.slug}`,
+  });
 }
 
 export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
@@ -93,7 +82,7 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
     },
     {
       question: `How much will I take home on a ${country.currencySymbol}50,000 salary in ${country.name}?`,
-      answer: `Use the calculator above to see an exact breakdown. Enter ${country.currencySymbol}50,000 as your annual salary, and the calculator will apply ${country.name}'s income tax brackets and ${country.socialSecurityLabel} contributions to show your net take-home pay, total deductions, and tax rate.`,
+      answer: describeIncomeTaxSample(country, 50000),
     },
   ];
 
@@ -103,31 +92,19 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
     { label: "Salary After Tax", href: "/salary/salary-after-tax" },
     { label: country.name },
   ];
-  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-  const canonicalPath = `/salary/salary-after-tax/${country.slug}`;
+  const sampleCopy = describeIncomeTaxSample(country, 50000);
+  const peerCountries = ["uk", "us", "france"]
+    .map((slug) => getCountryBySlug(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-4xl px-6 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-          Salary After Tax Calculator &ndash; {country.name}
+          {countrySalaryTitle(country)}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Calculate your net take-home pay in {country.name} after income tax
@@ -140,34 +117,40 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
         </div>
 
         <section className="mt-8 rounded border border-[#e5e5e5] bg-card p-4">
-          <h3 className="text-sm font-semibold text-foreground">Tax band breakdown (sample: £50,000 gross)</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            <strong>Tax-free allowance:</strong> {allowanceDescription}{'. '}{country.slug === 'uk' && 'Basic rate (20%): £12,571–£50,270. Higher rate (40%): £50,271–£125,140.'}{'. '}{country.slug === 'us' && '10%: $0–$11,925. 12%: $11,925–$48,475. 22%: $48,475–$103,350.'}
-          </p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            <strong>Estimated tax at sample income:</strong> {formatCurrency(50000 * 0.2, country.currency, 0)} (approximate, based on basic rate only). <strong>Estimated net:</strong> {formatCurrency(50000 - 50000 * 0.2, country.currency, 0)} (very approximate).
+          <h3 className="text-sm font-semibold text-foreground">
+            Tax band breakdown (sample: {country.currencySymbol}50,000 gross, {country.taxYear})
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {sampleCopy} These figures come from the same calculator above, so the
+            example cannot drift from the model.
           </p>
         </section>
 
         <section className="mt-8 rounded border border-[#e5e5e5] bg-card p-4">
           <h3 className="text-sm font-semibold text-foreground">Compare with other countries</h3>
-          <p className="text-xs text-muted-foreground mb-3 uppercase tracking-[0.08em]">Marginal tax rates & allowances for £50,000 gross</p>
+          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            {country.currencySymbol}50,000 gross in each country&apos;s own currency
+          </p>
           <div className="grid grid-cols-3 gap-3">
-            <div>
-              <p className="font-medium text-foreground">{getCountryName('uk')}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: £12,570</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 40%</p>
-            </div>
-            <div>
-              <p className="font-medium text-foreground">{getCountryName('us')}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: $11,925</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 22%</p>
-            </div>
-            <div>
-              <p className="font-medium text-foreground">{getCountryName('france')}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Tax-free: €11,497</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Marginal: 30%</p>
-            </div>
+            {peerCountries.map((peer) => {
+              const sample = calculateSalaryBreakdown(peer, 50000);
+              return (
+                <div key={peer.slug}>
+                  <p className="font-medium text-foreground">{peer.name}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                    Allowance: {peer.currencySymbol}
+                    {Math.round(sample.allowance).toLocaleString("en-GB")}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                    Income tax: {peer.currencySymbol}
+                    {Math.round(sample.incomeTax).toLocaleString("en-GB")}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                    Marginal: {sample.taxBracketLabel ?? "—"}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </section>
 

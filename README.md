@@ -16,18 +16,18 @@ Countries in `src/data/countries.ts`:
 
 | Country | What the data models |
 | --- | --- |
-| United States | 2025 federal brackets, single filer. No state income tax. |
-| United Kingdom | 2025-26 income tax and National Insurance. |
-| Canada | 2025 federal tax, CPP, and EI. Provincial tax is added when you pick a province or territory. |
-| Australia | 2024-25 / 2025-26 Stage 3 brackets. Medicare levy at a flat 2%; low-income exemption omitted. |
-| Germany | 2025. The real progressive formula is replaced with average marginal rates per zone. |
-| France | 2025 barème. Social contributions are simplified. |
-| Ireland | 2025. Personal allowance is approximated from tax credits. |
-| Netherlands | 2025 Box 1. Social insurance is baked into the tax brackets. |
-| Spain | 2025 national IRPF. No regional IRPF. |
-| Italy | 2025 IRPEF and INPS bands. |
-| India | FY 2025-26 new regime. |
-| Singapore | YA 2025/2026. |
+| United States | 2026 federal brackets, single filer. State wage tax is added on `/salary/salary-after-tax/us/[state]` using 2025 Tax Foundation tables. |
+| United Kingdom | 2026-27 income tax and employee National Insurance (England, Wales, Northern Ireland). |
+| Canada | 2026 federal tax, CPP, and EI. Provincial tax is added when you pick a province or territory. |
+| Australia | 2026-27 resident rates (15% first taxable band). Medicare levy at a flat 2%; low-income exemption omitted. |
+| Germany | 2026. The real progressive formula is replaced with average marginal rates per zone. |
+| France | 2026 barème (2025 income). Social contributions are simplified. |
+| Ireland | 2026. Personal allowance is approximated from tax credits. |
+| Netherlands | 2026 Box 1. Social insurance is baked into the tax brackets. |
+| Spain | 2026 national IRPF withholding scale. No regional IRPF. |
+| Italy | 2026 IRPEF and INPS bands. |
+| India | FY 2026-27 new regime. |
+| Singapore | YA 2026. |
 
 ### Tax (`/tax`)
 

@@ -7,6 +7,7 @@ import SiloLinks from "@/components/SiloLinks";
 import { GuideContent } from "@/components/GuideContent";
 import { vatRates } from "@/data/vat-rates";
 import { formatPercent } from "@/lib/formatting";
+import { pageMetadata } from "@/lib/seo";
 
 interface GuidePageProps {
   params: Promise<{ country: string }>;
@@ -21,13 +22,11 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   const country = vatRates.find((c) => c.slug === slug);
   if (!country) return {};
 
-  return {
-    title: `${country.name} VAT Guide – Rates, Registration & Compliance | TaxCalcBase`,
+  return pageMetadata({
+    title: `${country.name} VAT Guide`,
     description: `VAT in ${country.name}: standard and reduced rates, registration thresholds, filing requirements and cross-border rules.`,
-    alternates: {
-      canonical: `/tax/vat-rates/${slug}/guide/`,
-    },
-  };
+    path: `/tax/vat-rates/${slug}/guide`,
+  });
 }
 
 const vatGuideContent: Record<string, {

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { buildOrganizationSchema } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,14 +9,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Geist Mono is a separate family in next/font; using Geist here silently
-// produced a second sans face, so labels were never actually mono.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-// No fixed weight list: the wordmark's weight slider rides the live wght axis.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -27,30 +26,20 @@ export const metadata: Metadata = {
   },
   description:
     "Free online financial calculators for salary, tax, VAT, sales tax, and freelance rates. Calculate your take-home pay, tax obligations, and freelance earnings instantly.",
-  metadataBase: new URL("https://taxcalcbase.com"),
-  applicationName: "TaxCalcBase",
-  authors: [{ name: "Timchosen Uzua" }],
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: "TaxCalcBase" }],
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "TaxCalcBase",
-    url: "https://taxcalcbase.com",
-    title: "TaxCalcBase – Free Financial Calculators",
-    description:
-      "Take-home pay, VAT, sales tax and freelance rates for 17 countries and 51 US states. Instant, private and sourced.",
+    siteName: SITE_NAME,
   },
   twitter: {
-    card: "summary",
-    title: "TaxCalcBase – Free Financial Calculators",
-    description:
-      "Free online financial calculators for salary, tax, VAT, sales tax, and freelance rates.",
+    card: "summary_large_image",
   },
   robots: {
     index: true,
     follow: true,
-  },
-  alternates: {
-    canonical: "https://taxcalcbase.com/",
   },
 };
 
@@ -65,9 +54,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const organization = buildOrganizationSchema();
+
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border focus:border-primary focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary"

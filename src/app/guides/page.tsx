@@ -5,15 +5,15 @@ import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { countries } from "@/data/countries";
 import { vatRates } from "@/data/vat-rates";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata, buildCanonical } from "@/lib/seo";
 import { siteStats } from "@/lib/site-index";
 
-export const metadata: Metadata = {
-  title: "Tax Guides by Country – Salary, VAT and Sales Tax",
+export const metadata: Metadata = pageMetadata({
+  title: "Tax Guides by Country",
   description:
     "Plain-language guides to income tax, social security and VAT by country. Each guide explains the brackets, allowances and sources behind the calculator.",
-  alternates: { canonical: buildCanonical("/guides") },
-};
+  path: "/guides",
+});
 
 function GuideList({
   items,

@@ -7,13 +7,21 @@ import Plate from "@/components/Plate";
 import { countries } from "@/data/countries";
 import { vatRates } from "@/data/vat-rates";
 import { freelanceRoles } from "@/data/freelance-roles";
+import { pageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import { calculators, comparisons, formatUpdateDate, latestUpdate, siteStats } from "@/lib/site-index";
 
+const homeTitle = "TaxCalcBase – Free Salary, Tax and Freelance Calculators";
+const homeDescription =
+  "Calculate take-home pay, VAT, US sales tax and freelance rates instantly. 17 countries, 26 VAT rates and 50 states, with the source and tax year on every result.";
+
 export const metadata: Metadata = {
-  title: "TaxCalcBase – Free Salary, Tax and Freelance Calculators",
-  description:
-    "Calculate take-home pay, VAT, US sales tax and freelance rates instantly. 17 countries, 26 VAT rates and 50 states, with the source and tax year on every result.",
-  alternates: { canonical: "https://taxcalcbase.com/" },
+  ...pageMetadata({
+    title: homeTitle,
+    description: homeDescription,
+    path: "/",
+  }),
+  title: { absolute: homeTitle },
 };
 
 const startHere = [
@@ -69,7 +77,7 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "TaxCalcBase",
-    url: "https://taxcalcbase.com/",
+    url: `${SITE_URL}/`,
     description:
       "Free client-side salary, VAT, sales tax and freelance rate calculators.",
   };

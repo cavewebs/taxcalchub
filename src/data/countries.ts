@@ -52,54 +52,57 @@ export interface Country {
   modelNotes?: string[];
 }
 
+const RETRIEVED = "2026-12-05";
+
 export const countries: Country[] = [
   {
-    // 2025 US federal tax brackets (single filer)
-    // Standard deduction $15,750 (OBBB Act, signed July 2025)
-    // FICA: Social Security 6.2% on first $176,100 + Medicare 1.45% uncapped
+    // 2026 US federal tax brackets (single filer)
+    // Standard deduction $16,100 (Rev. Proc. 2025-32 / IR-2025-102)
+    // FICA: Social Security 6.2% on first $184,500 + Medicare 1.45% uncapped
     // + Additional Medicare 0.9% above $200,000
     // Brackets are on TAXABLE income (after standard deduction)
     slug: "us",
     name: "United States",
     currency: "USD",
     currencySymbol: "$",
-    personalAllowance: 15750,
+    personalAllowance: 16100,
     socialSecurityLabel: "FICA (Social Security & Medicare)",
     socialSecurityBrackets: [
-      { min: 0, max: 176100, rate: 0.0765 },
-      { min: 176100, max: 200000, rate: 0.0145 },
+      { min: 0, max: 184500, rate: 0.0765 },
+      { min: 184500, max: 200000, rate: 0.0145 },
       { min: 200000, max: null, rate: 0.0235 },
     ],
     taxBrackets: [
-      { min: 0, max: 11925, rate: 0.10 },
-      { min: 11925, max: 48475, rate: 0.12 },
-      { min: 48475, max: 103350, rate: 0.22 },
-      { min: 103350, max: 197300, rate: 0.24 },
-      { min: 197300, max: 250525, rate: 0.32 },
-      { min: 250525, max: 626350, rate: 0.35 },
-      { min: 626350, max: null, rate: 0.37 },
+      { min: 0, max: 12400, rate: 0.10 },
+      { min: 12400, max: 50400, rate: 0.12 },
+      { min: 50400, max: 105700, rate: 0.22 },
+      { min: 105700, max: 201775, rate: 0.24 },
+      { min: 201775, max: 256225, rate: 0.32 },
+      { min: 256225, max: 640600, rate: 0.35 },
+      { min: 640600, max: null, rate: 0.37 },
     ],
     sources: [
-      { label: "IRS 2025 Tax Brackets", url: "https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2025", retrieved: "2025-01-15" },
-      { label: "Social Security Administration 2025", url: "https://www.ssa.gov/oact/cola/", retrieved: "2025-01-15" },
+      { label: "IRS tax inflation adjustments for tax year 2026 (IR-2025-102)", url: "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026", retrieved: RETRIEVED },
+      { label: "IRS Revenue Procedure 2025-32", url: "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", retrieved: RETRIEVED },
+      { label: "SSA contribution and benefit base 2026", url: "https://www.ssa.gov/oact/COLA/cbb.html", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
       "Single filer. Federal tax only; choose a state to add state income tax.",
-      "FICA is Social Security 6.2% up to $176,100, Medicare 1.45%, and the 0.9% Additional Medicare tax above $200,000.",
+      "FICA is Social Security 6.2% up to $184,500, Medicare 1.45%, and the 0.9% Additional Medicare tax above $200,000.",
     ],
   },
   {
-    // 2025-26 UK — personal allowance £12,570 (frozen until 2028)
-    // Source: gov.uk/income-tax-rates
+    // 2026-27 UK — personal allowance £12,570 (frozen until 2028)
+    // Source: gov.uk/income-tax-rates (current year 6 Apr 2026 – 5 Apr 2027)
     // Bands on total income: PA up to £12,570, Basic £12,571-£50,270,
     //   Higher £50,271-£125,140, Additional over £125,140
     // Brackets here are on TAXABLE income (after PA):
     //   Basic: 0-37,700 (= 50,270 - 12,570)
     //   Higher: 37,700-112,570 (= 125,140 - 12,570)
     //   Additional: over 112,570
-    // NI: 8% between PT (£12,570) and UEL (£50,270), 2% above UEL
+    // NI Class 1: 8% between PT (£12,570 / £242 a week) and UEL (£50,270 / £967 a week), 2% above UEL
     slug: "uk",
     name: "United Kingdom",
     currency: "GBP",
@@ -117,61 +120,63 @@ export const countries: Country[] = [
       { min: 112570, max: null, rate: 0.45 },
     ],
     sources: [
-      { label: "GOV.UK Income Tax Rates 2025-26", url: "https://www.gov.uk/income-tax-rates", retrieved: "2025-01-15" },
-      { label: "GOV.UK National Insurance Rates", url: "https://www.gov.uk/government/publications/rates-and-thresholds-for-employers-2025-to-2026", retrieved: "2025-01-15" },
+      { label: "GOV.UK Income Tax rates 2026 to 2027", url: "https://www.gov.uk/income-tax-rates", retrieved: RETRIEVED },
+      { label: "GOV.UK Income Tax rates and allowances (current and past)", url: "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past", retrieved: RETRIEVED },
+      { label: "GOV.UK National Insurance rates 2026 to 2027", url: "https://www.gov.uk/national-insurance/how-much-you-pay", retrieved: RETRIEVED },
+      { label: "GOV.UK rates and thresholds for employers 2026 to 2027", url: "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025-26",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026-27",
     allowanceRule: { type: "taper", threshold: 100000, rate: 0.5 },
     modelNotes: [
       "The personal allowance falls by £1 for every £2 earned above £100,000, which creates the 60% marginal band between £100,000 and £125,140.",
       "Employee National Insurance is 8% between £12,570 and £50,270 and 2% above.",
       "Scotland has different income tax bands; this model uses England, Wales and Northern Ireland.",
-      "Tax band breakdown (sample: £50,000 gross): Tax-free allowance £12,570. Taxable income £37,430. Tax at 20% on £37,700 basic band = £7,540. Tax at 40% on £−270 higher band = £−108. Total tax approx £7,432. Net approx £42,568.",
     ],
   },
   {
-    // 2025 Canada federal — BPA $16,129 (indexed for 2025)
-    // Source: canada.ca/en/revenue-agency
-    // Effective 2025 lowest rate: 14.5% (14% from July 1, blended)
-    // Brackets are on TAXABLE income (after BPA)
-    // CPP1: 5.95% on earnings $3,500–$71,300 (2025)
-    // CPP2: 4.00% on earnings $71,300–$81,200
-    // EI: 1.64% on earnings $0–$65,700
+    // 2026 Canada federal — BPA $16,452
+    // Source: canada.ca tax rates and T4127 122nd edition
+    // Lowest rate 14% (full year; the 2025 blended 14.5% no longer applies)
+    // CPP: 5.95% on earnings $3,500–$74,600
+    // CPP2: 4.00% on earnings $74,600–$85,000
+    // EI: 1.63% on earnings $0–$68,900
     slug: "canada",
     name: "Canada",
     currency: "CAD",
     currencySymbol: "$",
-    personalAllowance: 16129,
+    personalAllowance: 16452,
     socialSecurityLabel: "CPP & EI Contributions",
     socialSecurityBrackets: [
-      { min: 0, max: 3500, rate: 0.0164 },
-      { min: 3500, max: 65700, rate: 0.0759 },
-      { min: 65700, max: 71300, rate: 0.0595 },
-      { min: 71300, max: 81200, rate: 0.04 },
+      { min: 0, max: 3500, rate: 0.0163 },
+      { min: 3500, max: 68900, rate: 0.0758 },
+      { min: 68900, max: 74600, rate: 0.0595 },
+      { min: 74600, max: 85000, rate: 0.04 },
     ],
     taxBrackets: [
-      { min: 0, max: 57375, rate: 0.145 },
-      { min: 57375, max: 114750, rate: 0.205 },
-      { min: 114750, max: 177882, rate: 0.26 },
-      { min: 177882, max: 253414, rate: 0.29 },
-      { min: 253414, max: null, rate: 0.33 },
+      { min: 0, max: 58523, rate: 0.14 },
+      { min: 58523, max: 117045, rate: 0.205 },
+      { min: 117045, max: 181440, rate: 0.26 },
+      { min: 181440, max: 258482, rate: 0.29 },
+      { min: 258482, max: null, rate: 0.33 },
     ],
     sources: [
-      { label: "Canada Revenue Agency 2025 Tax Rates", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html", retrieved: "2025-01-15" },
-      { label: "CPP/EI Rates 2025", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", retrieved: "2025-01-15" },
+      { label: "CRA current year tax rates and income brackets (2026)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html", retrieved: RETRIEVED },
+      { label: "CRA T4127 Payroll Deductions Formulas, 122nd edition (1 January 2026)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-122nd-edition-effective-january-1-2026/t4127-jan-payroll-deductions-formulas-computer-programs.html", retrieved: RETRIEVED },
+      { label: "CRA CPP contribution rates, maximums and exemptions 2026", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     provinces: ["ON", "BC", "QC", "AB", "MB", "SK", "NB", "NS", "PE", "NL", "NT", "NU", "YT"],
     deductSocialSecurityFromTaxBase: true,
     modelNotes: [
-      "Federal tax uses the 2025 blended lowest rate of 14.5%. Provincial tax is added when you pick a province or territory.",
-      "Provincial surtaxes, credits and Quebec's abatement are not modelled; Ontario's surtax in particular can add tax above roughly $86,000.",
+      "Federal tax uses the 2026 lowest rate of 14%. Provincial tax is added when you pick a province or territory.",
+      "The federal basic personal amount tapers from $16,452 to $14,829 between $181,440 and $258,482 of net income; this model uses the maximum amount.",
+      "Provincial surtaxes, credits and Quebec's abatement are not modelled; Ontario's surtax in particular can add tax above roughly $90,000.",
     ],
   },
   {
-    // 2024-25 / 2025-26 Australia — Stage 3 tax cuts
+    // 2026-27 Australia — 15% first taxable band from 1 July 2026
     // Source: ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents
     // Brackets are on TOTAL income (0% band acts as tax-free threshold)
     // personalAllowance = 0 because the 0% bracket handles the tax-free threshold
@@ -187,30 +192,27 @@ export const countries: Country[] = [
     ],
     taxBrackets: [
       { min: 0, max: 18200, rate: 0.0 },
-      { min: 18200, max: 45000, rate: 0.16 },
+      { min: 18200, max: 45000, rate: 0.15 },
       { min: 45000, max: 135000, rate: 0.30 },
       { min: 135000, max: 190000, rate: 0.37 },
       { min: 190000, max: null, rate: 0.45 },
     ],
     sources: [
-      { label: "ATO Tax Rates 2024-25", url: "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents", retrieved: "2025-01-15" },
+      { label: "ATO tax rates – Australian residents 2026–27", url: "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents/", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2024-25",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026-27",
     modelNotes: [
+      "From 1 July 2026 the 16% band falls to 15%. Other thresholds are unchanged.",
       "The low income tax offset, the Medicare levy low-income exemption and the seniors offset are not modelled.",
       "The 2% Medicare levy is charged on all income in this model.",
     ],
   },
   {
-    // 2025 Germany — Grundfreibetrag €12,096
-    // Source: taxsummaries.pwc.com/germany
-    // Germany uses a progressive formula (not flat steps) in zones 2 & 3.
-    // Simplified to average marginal rates per zone.
+    // 2026 Germany — Grundfreibetrag €12,348 (§ 32a EStG)
+    // Progressive formula in zones 2 & 3 is approximated by average marginal rates.
     // Brackets are on TOTAL income (0% band acts as Grundfreibetrag)
-    // personalAllowance = 0 because the 0% bracket handles the tax-free threshold
-    // Employee social insurance: health ~8.75% + pension 9.3% + unemployment 1.3%
-    //   + care 1.7% = ~21.05%. Capped at BBG: health/care €69,300, pension €96,600
+    // Employee social insurance ~21.05% to KV/PV BBG €69,750, then RV/ALV 10.6% to €101,400
     slug: "germany",
     name: "Germany",
     currency: "EUR",
@@ -218,36 +220,36 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "Sozialversicherung (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 69300, rate: 0.2105 },
-      { min: 69300, max: 96600, rate: 0.106 },
+      { min: 0, max: 69750, rate: 0.2105 },
+      { min: 69750, max: 101400, rate: 0.106 },
     ],
     taxBrackets: [
-      { min: 0, max: 12096, rate: 0.0 },
-      { min: 12096, max: 17005, rate: 0.14 },
-      { min: 17005, max: 68480, rate: 0.2397 },
-      { min: 68480, max: 277825, rate: 0.42 },
+      { min: 0, max: 12348, rate: 0.0 },
+      { min: 12348, max: 17799, rate: 0.14 },
+      { min: 17799, max: 69878, rate: 0.2397 },
+      { min: 69878, max: 277825, rate: 0.42 },
       { min: 277825, max: null, rate: 0.45 },
     ],
     sources: [
-      { label: "PwC Germany Tax Summary 2025", url: "https://taxsummaries.pwc.com/germany", retrieved: "2025-01-15" },
+      { label: "§ 32a EStG Einkommensteuertarif 2026", url: "https://www.gesetze-im-internet.de/estg/__32a.html", retrieved: RETRIEVED },
+      { label: "BMF: Die wichtigsten steuerlichen Änderungen 2026", url: "https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/das-aendert-sich-2026.html", retrieved: RETRIEVED },
+      { label: "Deutsche Rentenversicherung Beitragsbemessungsgrenze 2026", url: "https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Arbeitgeber-und-Steuerberater/summa-summarum/Lexikon/B/beitragsbemessungsgrenze", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     deductSocialSecurityFromTaxBase: true,
     modelNotes: [
       "Germany's progressive formula is approximated by average marginal rates inside each zone, so mid-range incomes can differ by a few hundred euros.",
       "Social insurance is deducted from taxable income. The employee allowance (Werbungskosten) is not separately modelled.",
-      "Social insurance uses 21.05% employee share below the contribution ceilings and 10.6% between them; the childless care surcharge is included.",
+      "Social insurance uses an approximate 21.05% employee share below the health/care ceiling and 10.6% between that and the pension ceiling; the childless care surcharge is included. Individual Krankenkasse Zusatzbeitrag is not modelled.",
     ],
   },
   {
-    // 2025 France — barème for 2024 income (declared 2025)
-    // Source: service-public.gouv.fr
+    // 2026 France — barème for 2025 income (declared 2026), indexed +0.9%
+    // Source: service-public.gouv.fr F34328 / actualité A18045
     // Brackets are per part of quotient familial, on TOTAL income
-    // personalAllowance = 0 because the 0% bracket handles the threshold
-    // Employee contributions: CSG 9.2% + CRDS 0.5% (on 98.25% of gross) +
-    //   old-age 6.9% capped + 0.4% uncapped + pension ~4.01% capped
-    // Simplified: ~22% up to annual ceiling €48,060, ~10.5% above
+    // 10% professional-expense deduction: min €509, cap €14,555 (revenus 2025)
+    // PASS 2026: €48,060
     slug: "france",
     name: "France",
     currency: "EUR",
@@ -259,32 +261,30 @@ export const countries: Country[] = [
       { min: 48060, max: null, rate: 0.105 },
     ],
     taxBrackets: [
-      { min: 0, max: 11497, rate: 0.0 },
-      { min: 11497, max: 29315, rate: 0.11 },
-      { min: 29315, max: 83823, rate: 0.30 },
-      { min: 83823, max: 180294, rate: 0.41 },
-      { min: 180294, max: null, rate: 0.45 },
+      { min: 0, max: 11600, rate: 0.0 },
+      { min: 11600, max: 29579, rate: 0.11 },
+      { min: 29579, max: 84577, rate: 0.30 },
+      { min: 84577, max: 181917, rate: 0.41 },
+      { min: 181917, max: null, rate: 0.45 },
     ],
     sources: [
-      { label: "Service Public France Barème 2025", url: "https://www.service-public.fr/particuliers/vosdroits/F31663", retrieved: "2025-01-15" },
+      { label: "Service-Public: calcul de l'impôt (barème 2026, revenus 2025)", url: "https://www.service-public.fr/particuliers/vosdroits/F34328", retrieved: RETRIEVED },
+      { label: "Service-Public: tranches et taux d'imposition 2026", url: "https://www.service-public.fr/particuliers/actualites/A18045", retrieved: RETRIEVED },
+      { label: "URSSAF plafonds de la Sécurité sociale 2026", url: "https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
-    allowanceRule: { type: "percentage", rate: 0.1, cap: 14426, min: 504 },
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
+    allowanceRule: { type: "percentage", rate: 0.1, cap: 14555, min: 509 },
     modelNotes: [
-      "The 10% professional-expense deduction is applied, capped at €14,426 for 2024 income.",
+      "The barème 2026 applies to 2025 income declared in 2026. The 10% professional-expense deduction is capped at €14,555 (minimum €509).",
       "The quotient familial is one part (single filer with no dependants).",
-      "Employee social contributions are simplified to about 22% up to the ceiling and 10.5% above it.",
+      "Employee social contributions are simplified to about 22% up to the PASS of €48,060 and 10.5% above it.",
     ],
   },
   {
-    // 2025 Ireland — standard rate band €44,000 (single)
-    // Source: revenue.ie
-    // Personal tax credit €2,000 + PAYE credit €2,000 = effective allowance ~€20,000
-    // Brackets are on TOTAL income, credits reduce the tax owed
-    // personalAllowance approximated from combined credits
-    // PRSI: 4.2% on all earnings above €352/week (≈€18,304/year)
-    // USC 2025: 0.5% up to €12,012, 2% to €27,382, 3% to €70,044, 8% above
+    // 2026 Ireland — standard rate band €44,000 (single), credits €2,000 + €2,000
+    // USC 2026: 0.5% to €12,012, 2% to €28,700, 3% to €70,044, 8% above
+    // PRSI Class A: 4.2% above €352/week (≈€18,304/year) until 30 Sep 2026; 4.35% from 1 Oct 2026
     slug: "ireland",
     name: "Ireland",
     currency: "EUR",
@@ -294,8 +294,8 @@ export const countries: Country[] = [
     socialSecurityBrackets: [
       { min: 0, max: 12012, rate: 0.005 },
       { min: 12012, max: 18304, rate: 0.02 },
-      { min: 18304, max: 27382, rate: 0.062 },
-      { min: 27382, max: 70044, rate: 0.072 },
+      { min: 18304, max: 28700, rate: 0.062 },
+      { min: 28700, max: 70044, rate: 0.072 },
       { min: 70044, max: null, rate: 0.122 },
     ],
     taxBrackets: [
@@ -303,21 +303,21 @@ export const countries: Country[] = [
       { min: 44000, max: null, rate: 0.40 },
     ],
     sources: [
-      { label: "Revenue Ireland 2025 Tax Rates", url: "https://www.revenue.ie/en/jobs-and-pensions/tax-credits-and-reliefs/tax-credits-and-reliefs.htm", retrieved: "2025-01-15" },
+      { label: "Revenue Ireland tax rates, bands and reliefs 2026", url: "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx?year=2026", retrieved: RETRIEVED },
+      { label: "Revenue Ireland standard USC rates 2026", url: "https://www.revenue.ie/en/jobs-and-pensions/usc/standard-rates-thresholds.aspx", retrieved: RETRIEVED },
+      { label: "Department of Social Protection PRSI Class A rates", url: "https://www.gov.ie/en/department-of-social-protection/publications/prsi-class-a-rates/", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
       "The €4,000 combined personal and PAYE credits are modelled as a €20,000 allowance, which gives the same tax at the 20% band.",
-      "PRSI and USC are combined into one deduction; the €352 weekly PRSI exemption is approximated at €18,304 a year.",
+      "PRSI and USC are combined into one deduction; the €352 weekly PRSI exemption is approximated at €18,304 a year. Employee PRSI stays 4.2% until 30 September 2026 and rises to 4.35% from 1 October 2026; this model uses 4.2% for the year.",
     ],
   },
   {
-    // 2025 Netherlands Box 1 — combined income tax + social insurance in brackets
-    // Source: belastingdienst.nl
-    // Social insurance (27.65%) is baked into the first bracket rate
-    // No separate personal allowance (tax credits applied instead)
-    // Since SS is included in the tax brackets, SS brackets are empty
+    // 2026 Netherlands Box 1 — combined income tax + social insurance in brackets
+    // Source: belastingdienst.nl Box 1 tarieven 2026
+    // First bracket includes 27.65% volksverzekeringen
     slug: "netherlands",
     name: "Netherlands",
     currency: "EUR",
@@ -326,26 +326,25 @@ export const countries: Country[] = [
     socialSecurityLabel: "Sociale Verzekeringen (Social Insurance)",
     socialSecurityBrackets: [],
     taxBrackets: [
-      { min: 0, max: 38441, rate: 0.3582 },
-      { min: 38441, max: 76817, rate: 0.3748 },
-      { min: 76817, max: null, rate: 0.495 },
+      { min: 0, max: 38883, rate: 0.3575 },
+      { min: 38883, max: 78426, rate: 0.3756 },
+      { min: 78426, max: null, rate: 0.495 },
     ],
     sources: [
-      { label: "Belastingdienst 2025 Tarieven", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/tarieven_en_bedragen/tarieven_box_1", retrieved: "2025-01-15" },
+      { label: "Belastingdienst Box 1 tarieven 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
       "The general tax credit and labour tax credit are not modelled, so tax on low and middle incomes is overstated.",
       "The first bracket includes the 27.65% national insurance contribution, which is why no separate social security line appears.",
     ],
   },
   {
-    // 2025 Spain — IRPF combined national + regional general scale
-    // Source: taxsummaries.pwc.com/spain
-    // Personal minimum allowance €5,550
-    // Brackets are on TAXABLE income (after personal minimum)
-    // Employee SS: 6.48% on earnings up to max base €4,909.50/month (€58,914/year)
+    // 2026 Spain — combined national + regional general / withholding scale
+    // State half of IRPF is 9.5/12/15/18.5/22.5/24.5; the combined general scale used for withholding is unchanged at 19/24/30/37/45/47
+    // Personal minimum €5,550
+    // Employee SS: 6.5% (4.70% common + 1.55% unemployment + 0.10% training + 0.15% MEI) up to €5,101.20/month (€61,214.40/year)
     slug: "spain",
     name: "Spain",
     currency: "EUR",
@@ -353,7 +352,7 @@ export const countries: Country[] = [
     personalAllowance: 5550,
     socialSecurityLabel: "Seguridad Social (Social Security)",
     socialSecurityBrackets: [
-      { min: 0, max: 58914, rate: 0.0648 },
+      { min: 0, max: 61214.4, rate: 0.065 },
     ],
     taxBrackets: [
       { min: 0, max: 12450, rate: 0.19 },
@@ -364,22 +363,19 @@ export const countries: Country[] = [
       { min: 300000, max: null, rate: 0.47 },
     ],
     sources: [
-      { label: "PwC Spain Tax Summary 2025", url: "https://taxsummaries.pwc.com/spain", retrieved: "2025-01-15" },
+      { label: "Seguridad Social contribution bases 2026 (Orden PJC/297/2026)", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4327/4328", retrieved: RETRIEVED },
+      { label: "Seguridad Social contribution rates 2026", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4315", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
-      "The scale is the combined national and regional general scale. Regions can vary it: Madrid is lower, Catalonia and Valencia higher.",
+      "The scale is the combined national and regional general / withholding scale. Regions can vary it: Madrid is lower, Catalonia and Valencia higher.",
       "The personal and family minimums beyond the €5,550 personal minimum are not modelled.",
     ],
   },
   {
-    // 2025 Italy — IRPEF 3 brackets (structural from 2024 Budget Law)
-    // Source: taxsummaries.pwc.com/italy
-    // No-tax area for employees handled via credits, not a direct PA
-    // Brackets are on TOTAL income
-    // personalAllowance = 0 (credits handle the no-tax area)
-    // INPS employee: 9.19% up to €55,448, 10.19% above (up to €120,607)
+    // 2026 Italy — IRPEF: legge di bilancio 2026 cut the middle rate from 35% to 33%
+    // INPS: 9.19% up to €56,224, +1% above that, ceiling €122,295
     slug: "italy",
     name: "Italy",
     currency: "EUR",
@@ -387,31 +383,31 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "INPS (Contributi Previdenziali)",
     socialSecurityBrackets: [
-      { min: 0, max: 55448, rate: 0.0919 },
-      { min: 55448, max: 120607, rate: 0.1019 },
+      { min: 0, max: 56224, rate: 0.0919 },
+      { min: 56224, max: 122295, rate: 0.1019 },
     ],
     taxBrackets: [
       { min: 0, max: 28000, rate: 0.23 },
-      { min: 28000, max: 50000, rate: 0.35 },
+      { min: 28000, max: 50000, rate: 0.33 },
       { min: 50000, max: null, rate: 0.43 },
     ],
     sources: [
-      { label: "PwC Italy Tax Summary 2025", url: "https://taxsummaries.pwc.com/italy", retrieved: "2025-01-15" },
+      { label: "Agenzia delle Entrate: aliquote e calcolo dell'Irpef", url: "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef", retrieved: RETRIEVED },
+      { label: "INPS Circolare n. 6/2026 (aliquota aggiuntiva 1%)", url: "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/01/Circolare_15151/Allegati/16546_Circolare-numero-6-del-30-01-2026.pdf", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
       "The no-tax area and employee tax credits (detrazioni) are not modelled, so tax on incomes below about €20,000 is overstated.",
-      "INPS is 9.19% up to €55,448, 10.19% to the €120,607 ceiling, and stops above it.",
+      "The 2026 Budget Law cut the middle IRPEF rate from 35% to 33%. The benefit is clawed back above €200,000; that clawback is not modelled.",
+      "INPS is 9.19% up to €56,224, 10.19% to the €122,295 ceiling, and stops above it.",
     ],
   },
   {
-    // FY 2025-26 India new tax regime
-    // Source: incometax.gov.in
-    // Basic exemption ₹4,00,000 is built into the 0% slab
+    // Tax year 2026-27 India default (new) regime — slabs unchanged from FY 2025-26
+    // Source: Income-tax Act 2025 s.202 / Finance Act 2026
     // Standard deduction ₹75,000 for salaried — modeled as personalAllowance
-    // Brackets are on TOTAL income (0% band handles basic exemption)
-    // EPF: 12% on basic salary (simplified as 12% up to ₹15,000/month = ₹180,000/year cap)
+    // Rebate (formerly 87A, now s.156): up to ₹60,000 where total income ≤ ₹12,00,000
     slug: "india",
     name: "India",
     currency: "INR",
@@ -431,24 +427,21 @@ export const countries: Country[] = [
       { min: 2400000, max: null, rate: 0.30 },
     ],
     sources: [
-      { label: "Income Tax India FY 2025-26", url: "https://www.incometax.gov.in/iec/foportal/", retrieved: "2025-01-15" },
+      { label: "Income Tax India: Budget 2026 memorandum (s.202 rates)", url: "https://www.incometaxindia.gov.in/documents/81799/11848482/memo-2026.pdf", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025-26",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026-27",
+    rebate: { taxableIncomeLimit: 1200000, maxRebate: 60000 },
     modelNotes: [
       "The standard deduction of ₹75,000 for salaried employees is modelled as a personal allowance.",
+      "The default new-regime rebate (up to ₹60,000 where total income after the standard deduction is ₹12 lakh or less) is applied. Marginal relief just above ₹12 lakh is not modelled.",
+      "Health and education cess of 4% and surcharge above ₹50 lakh are not included.",
       "EPF (Employee Provident Fund) is 12% of basic salary, capped at ₹1,80,000 per year.",
-      "Resident tax (10%) is not included.",
     ],
   },
   {
-    // 2025/2026 Singapore — YA 2025/2026 rates (from YA 2024 onwards)
-    // Source: iras.gov.sg
-    // Brackets are on chargeable income (after reliefs/deductions)
-    // The 0% band up to $20,000 acts as the tax-free threshold
-    // personalAllowance = 0 because the 0% bracket handles the threshold
-    // CPF employee 20% on OW up to $6,800/month ($81,600/year)
-    // Total annual cap $102,000 including AW
+    // Singapore YA 2026 resident rates (unchanged from YA 2024 onwards)
+    // CPF employee 20%; annual wage ceiling $102,000 (OW ceiling $8,000/month from 1 Jan 2026)
     slug: "singapore",
     name: "Singapore",
     currency: "SGD",
@@ -474,22 +467,19 @@ export const countries: Country[] = [
       { min: 1000000, max: null, rate: 0.24 },
     ],
     sources: [
-      { label: "IRAS Singapore Tax Rates YA 2025", url: "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates", retrieved: "2025-01-15" },
-      { label: "CPF Contribution Rates", url: "https://www.cpf.gov.sg/employer/contribution-rates", retrieved: "2025-01-15" },
+      { label: "IRAS individual income tax rates (from YA 2024)", url: "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates", retrieved: RETRIEVED },
+      { label: "CPF Board: CPF-related changes in 2026", url: "https://www.cpf.gov.sg/member/infohub/news/news-releases/cpf-related-changes-taking-place-in-2026-what-you-need-to-know", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025-26",
+    lastUpdated: RETRIEVED,
+    taxYear: "YA 2026",
     modelNotes: [
       "Chargeable income uses only the CPF deduction; personal reliefs such as the earned income relief are not modelled.",
-      "CPF is 20% of wages up to the $102,000 annual ceiling.",
+      "CPF is 20% of wages up to the $102,000 annual ceiling. The monthly ordinary-wage ceiling is $8,000 from 1 January 2026.",
     ],
   },
   {
-    // 2025 Brazil — IRPF brackets
-    // Source: receita.economia.gov.br
-    // Brackets on TOTAL income; no separate personal allowance (deduções na declaração)
-    // INSS employee: 7.5% to 14% progressive, capped at R$ 9,880.80
-    // Simplified: average ~11% on first ~R$ 7,500/month
+    // 2026 Brazil — IRPF annual table (exercício 2027 / ano-calendário 2026)
+    // INSS monthly table × 12 from Portaria MPS/MF 13/2026
     slug: "brazil",
     name: "Brazil",
     currency: "BRL",
@@ -497,34 +487,33 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "INSS (Social Security)",
     socialSecurityBrackets: [
-      { min: 0, max: 18216, rate: 0.075 },
-      { min: 18216, max: 30559.8, rate: 0.09 },
-      { min: 30559.8, max: 45838.08, rate: 0.12 },
-      { min: 45838.08, max: 90089.88, rate: 0.14 },
+      { min: 0, max: 19452, rate: 0.075 },
+      { min: 19452, max: 34834.08, rate: 0.09 },
+      { min: 34834.08, max: 52251.24, rate: 0.12 },
+      { min: 52251.24, max: 101706.6, rate: 0.14 },
     ],
     taxBrackets: [
-      { min: 0, max: 27110.4, rate: 0.0 },
-      { min: 27110.4, max: 33919.8, rate: 0.075 },
+      { min: 0, max: 29145.6, rate: 0.0 },
+      { min: 29145.6, max: 33919.8, rate: 0.075 },
       { min: 33919.8, max: 45012.6, rate: 0.15 },
       { min: 45012.6, max: 55976.16, rate: 0.225 },
       { min: 55976.16, max: null, rate: 0.275 },
     ],
     sources: [
-      { label: "Receita Federal IRPF 2025", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabela-do-irpf", retrieved: "2025-01-15" },
-      { label: "INSS Contribution Rates 2025", url: "https://www.gov.br/previdencia/pt-br/assuntos/contribuicao", retrieved: "2025-01-15" },
+      { label: "Receita Federal IRPF tables 2026", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", retrieved: RETRIEVED },
+      { label: "INSS tabela de contribuição mensal 2026", url: "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
-      "The annual INSS table is the monthly 2025 table multiplied by 12; contributions stop at the R$90,089.88 annual ceiling.",
-      "The simplified 20% deduction and itemised deductions are not modelled, so taxable income can be overstated.",
+      "The annual INSS table is the monthly 2026 table multiplied by 12; contributions stop at the R$101,706.60 annual ceiling.",
+      "The simplified 20% deduction, itemised deductions, and the 2026 reduction that zeroes tax for monthly pay up to R$5,000 are not modelled, so taxable income and tax at lower salaries can be overstated.",
     ],
   },
   {
-    // 2025 Mexico — ISR brackets (Resident individuals)
-    // Source: sat.gob.mx
-    // Personal allowance: none. The employment subsidy is a credit, modelled below.
-    // IMSS employee: ~2.875% on base salary up to 25 UMA (~MXN 1,031,838/year)
+    // 2026 Mexico — ISR annualised from Anexo 8 RMF 2026 monthly tarifa (DOF 28 Dec 2025)
+    // Employment subsidy ~MXN 535.65/month, income limit MXN 11,492.66/month
+    // IMSS: ~2.875% up to 25 UMA (UMA mensual 2026 $3,566.22)
     slug: "mexico",
     name: "Mexico",
     currency: "MXN",
@@ -532,49 +521,46 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "IMSS (Social Security)",
     socialSecurityBrackets: [
-      { min: 0, max: 1031838, rate: 0.02875 },
+      { min: 0, max: 1069866, rate: 0.02875 },
     ],
     taxBrackets: [
-      { min: 0, max: 8952.49, rate: 0.0192 },
-      { min: 8952.49, max: 75984.55, rate: 0.064 },
-      { min: 75984.55, max: 133536.07, rate: 0.1088 },
-      { min: 133536.07, max: 155229.8, rate: 0.16 },
-      { min: 155229.8, max: 185852.57, rate: 0.1792 },
-      { min: 185852.57, max: 374837.88, rate: 0.2136 },
-      { min: 374837.88, max: 590795.99, rate: 0.2352 },
-      { min: 590795.99, max: 1127926.84, rate: 0.3 },
-      { min: 1127926.84, max: 1503902.46, rate: 0.32 },
-      { min: 1503902.46, max: 4511707.38, rate: 0.34 },
-      { min: 4511707.38, max: null, rate: 0.35 },
+      { min: 0, max: 10135.08, rate: 0.0192 },
+      { min: 10135.08, max: 86022.12, rate: 0.064 },
+      { min: 86022.12, max: 151176.24, rate: 0.1088 },
+      { min: 151176.24, max: 175735.68, rate: 0.16 },
+      { min: 175735.68, max: 210403.68, rate: 0.1792 },
+      { min: 210403.68, max: 424353.96, rate: 0.2136 },
+      { min: 424353.96, max: 668840.16, rate: 0.2352 },
+      { min: 668840.16, max: 1276926, rate: 0.3 },
+      { min: 1276926, max: 1702567.92, rate: 0.32 },
+      { min: 1702567.92, max: 5107703.88, rate: 0.34 },
+      { min: 5107703.88, max: null, rate: 0.35 },
     ],
     sources: [
-      { label: "SAT ISR 2025 Tarifa", url: "https://www.gob.mx/sat/documentos/tarifa-del-isr-para-personas-fisicas-2025", retrieved: "2025-01-15" },
-      { label: "IMSS Contribution Rates", url: "https://www.gob.mx/imss", retrieved: "2025-01-15" },
+      { label: "SAT Anexo 8 RMF 2026 (tarifas ISR)", url: "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/normatividad_rmf_rgce2026.html", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
-    lowIncomeCredit: { maxIncome: 122052, amount: 5700 },
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
+    lowIncomeCredit: { maxIncome: 137912, amount: 6428 },
     modelNotes: [
-      "The employment subsidy is modelled as a credit of up to MXN 5,700 a year for income at or below MXN 122,052 (MXN 10,171 a month).",
+      "ISR brackets are the official 2026 monthly tarifa multiplied by 12. SAT also publishes a separate annual tarifa; the two can differ by rounding.",
+      "The employment subsidy is modelled as a credit of about MXN 6,428 a year for income at or below MXN 137,912 (MXN 11,493 a month).",
       "IMSS is approximated at 2.875% of salary up to 25 UMA; the full employee schedule is more granular.",
     ],
   },
   {
-    // 2025 Japan — Income Tax + Resident Tax
-    // Source: nta.go.jp
-    // Basic exemption ¥480,000; spouse exemption ¥380,000
-    // Brackets on TAXABLE income (after exemptions)
-    // Social insurance: health ~5% + pension 9.15% + employment 0.3% = ~14.45% (capped)
+    // 2026 Japan — income tax rates unchanged; basic exemption raised for 令和8年分
+    // Employment income deduction minimum ¥740,000, cap ¥1,950,000
     slug: "japan",
     name: "Japan",
     currency: "JPY",
     currencySymbol: "¥",
-    personalAllowance: 480000,
+    personalAllowance: 1040000,
     socialSecurityLabel: "Social Insurance (Health + Pension + Employment)",
     socialSecurityBrackets: [
-      { min: 0, max: 7800000, rate: 0.1445 },
-      { min: 7800000, max: 16680000, rate: 0.053 },
-      { min: 16680000, max: null, rate: 0.003 },
+      { min: 0, max: 7800000, rate: 0.1469 },
+      { min: 7800000, max: 16680000, rate: 0.0554 },
+      { min: 16680000, max: null, rate: 0.005 },
     ],
     taxBrackets: [
       { min: 0, max: 1950000, rate: 0.05 },
@@ -586,26 +572,23 @@ export const countries: Country[] = [
       { min: 40000000, max: null, rate: 0.45 },
     ],
     sources: [
-      { label: "NTA Japan 2025 Income Tax", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: "2025-01-15" },
-      { label: "Japan Pension Service Rates", url: "https://www.nenkin.go.jp/service/jukyu/", retrieved: "2025-01-15" },
+      { label: "NTA No.2260 income tax rates", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: RETRIEVED },
+      { label: "NTA No.1199 basic exemption (令和8年分)", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     deductSocialSecurityFromTaxBase: true,
-    salaryDeduction: { rate: 0.3, cap: 1950000, min: 550000 },
+    salaryDeduction: { rate: 0.3, cap: 1950000, min: 740000 },
     modelNotes: [
-      "The employment income deduction is approximated at 30% of salary, with a ¥550,000 floor and a ¥1,950,000 cap.",
-      "Social insurance is deducted from taxable income and stops in stages: pension at ¥7.8m, health at ¥16.68m.",
-      "Resident tax (10%) is not included.",
+      "The basic exemption used here is ¥1,040,000, which applies when total income is ¥4.89 million or less. It falls to ¥670,000 / ¥620,000 / ¥480,000 at higher incomes.",
+      "The employment income deduction is approximated at 30% of salary, with a ¥740,000 floor and a ¥1,950,000 cap.",
+      "Social insurance is deducted from taxable income. Rates are an approximate Tokyo employee share (about 14.69%) and stop in stages: pension at ¥7.8m, health at ¥16.68m.",
+      "Inhabitant tax (typically 10%) and the 2.1% reconstruction surtax are not included.",
     ],
   },
   {
-    // 2025 Poland — PIT brackets (12%/32% with tax-free amount)
-    // Source: podatki.gov.pl
-    // Kwota wolna od podatku: 30,000 PLN, delivered as a 3,600 PLN credit
-    // Solidarity surcharge 4% on income > 1,000,000 PLN
-    // ZUS employee: 13.71% up to the annual cap of 30x average salary (260,190 PLN for 2025)
-    // Health contribution (NFZ): 9% of gross minus ZUS, not deductible from PIT
+    // 2026 Poland — PIT 12%/32% with 3,600 PLN credit; solidarity 4% above 1,000,000 PLN
+    // ZUS employee 13.71% up to 282,600 PLN (30 × 9,420)
     slug: "poland",
     name: "Poland",
     currency: "PLN",
@@ -613,40 +596,35 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "ZUS (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 260190, rate: 0.1371 },
+      { min: 0, max: 282600, rate: 0.1371 },
     ],
     healthContribution: { label: "Health contribution (NFZ)", rate: 0.09 },
     taxBrackets: [
       { min: 0, max: 120000, rate: 0.12 },
       { min: 120000, max: 1000000, rate: 0.32 },
-      { min: 1000000, max: null, rate: 0.36 }, // 32% + 4% solidarity
+      { min: 1000000, max: null, rate: 0.36 },
     ],
     sources: [
-      { label: "Polish Tax Authority PIT 2025", url: "https://www.podatki.gov.pl/media/8151/stawki-podatku-dochodowego-od-osob-fizycznych-2025.pdf", retrieved: "2025-01-15" },
-      { label: "ZUS Contribution Rates 2025", url: "https://www.zus.pl/skladki/skladki-na-ubezpieczenia-spoleczne/", retrieved: "2025-01-15" },
+      { label: "Podatki.gov.pl PIT rates and limits", url: "https://www.podatki.gov.pl/podatki-osobiste/pit/stawki-i-limity", retrieved: RETRIEVED },
+      { label: "Monitor Polski 2025 poz. 1206 (ZUS cap 2026)", url: "https://www.dziennikustaw.gov.pl/M2025000120601.pdf", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     taxCredit: 3600,
     modelNotes: [
       "The 30,000 PLN tax-free amount is applied as a 3,600 PLN credit, which is how it works above the first bracket.",
       "The 9% health contribution is charged on gross minus ZUS and is not deductible from income tax.",
-      "ZUS stops at the 260,190 PLN annual cap; the health contribution has no cap.",
+      "ZUS pension and disability stop at the 282,600 PLN annual cap; the health contribution has no cap.",
     ],
   },
   {
-    // 2025 Switzerland — Federal + Canton/Commune (Zurich as example)
-    // Source: estv.admin.ch, zh.ch
-    // Switzerland: federal direct tax + cantonal/communal tax
-    // Varies significantly by canton; using Zurich as representative
-    // Federal: progressive up to 11.5%; Zurich total ~22% top
-    // AHV/IV/EO: 10.6% (split 50/50 employer/employee). FAK and FA are employer-only.
-    // Employee share is 5.3%, capped at CHF 148,200 for AHV/IV/EO.
+    // 2026 Switzerland — simplified federal + Zurich combined scale
+    // AHV/IV/EO employee share 5.3% (confirmed). ALV 1.1% to CHF 148,200 is not modelled.
     slug: "switzerland",
     name: "Switzerland (Zurich)",
     currency: "CHF",
     currencySymbol: "CHF",
-    personalAllowance: 0, // Varies by canton; simplified
+    personalAllowance: 0,
     socialSecurityLabel: "AHV/IV/EO (Social Insurance)",
     socialSecurityBrackets: [
       { min: 0, max: 148200, rate: 0.053 },
@@ -660,19 +638,22 @@ export const countries: Country[] = [
       { min: 100000, max: 200000, rate: 0.08 },
       { min: 200000, max: 400000, rate: 0.11 },
       { min: 400000, max: 800000, rate: 0.13 },
-      { min: 800000, max: null, rate: 0.115 }, // Federal max ~11.5%; Zurich combined ~22%
+      { min: 800000, max: null, rate: 0.115 },
     ],
     sources: [
-      { label: "ESTV Federal Tax 2025", url: "https://www.estv.admin.ch/estv/en/home/direkte-bundessteuer/tarife.html", retrieved: "2025-01-15" },
-      { label: "Zurich Cantonal Tax 2025", url: "https://www.zh.ch/en/tax-finance/taxes/individuals.html", retrieved: "2025-01-15" },
-      { label: "AHV/IV/EO Contribution Rates", url: "https://www.ahv-iv.ch/beitraege", retrieved: "2025-01-15" },
+      { label: "ESTV Steuersatz und Steuerfuss 2026", url: "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-de.pdf", retrieved: RETRIEVED },
+      { label: "Kanton Zürich AHV/IV/EO contribution rates from 1.1.2026", url: "https://www.zh.ch/de/arbeiten-beim-kanton/fuer-hr-profis/handbuch-personalrecht/definition/lohn/lohnabzuege/beitraege-an-die-sozialversicherungen.html", retrieved: RETRIEVED },
     ],
-    lastUpdated: "2025-01-15",
-    taxYear: "2025",
+    lastUpdated: RETRIEVED,
+    taxYear: "2026",
     modelNotes: [
-      "The rate scale is a simplified federal-plus-Zurich schedule. Other cantons differ, sometimes by several percentage points.",
-      "Only the 5.3% employee AHV/IV/EO contribution is deducted; pension fund (BVG) and accident insurance (UVG) are not modelled.",
+      "The rate scale is a simplified federal-plus-Zurich schedule, not the official federal tariff. Other cantons differ, sometimes by several percentage points.",
+      "Only the 5.3% employee AHV/IV/EO contribution is deducted; unemployment insurance (ALV 1.1% to CHF 148,200), pension fund (BVG) and accident insurance (UVG) are not modelled.",
       "Church tax and wealth tax are not included.",
     ],
   },
 ];
+
+export function getCountryBySlug(slug: string): Country | undefined {
+  return countries.find((country) => country.slug === slug);
+}

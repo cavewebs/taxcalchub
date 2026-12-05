@@ -1,0 +1,72 @@
+# TaxCalcBase – full page index
+
+Canonical origin: https://www.taxcalcbase.com/
+Every URL below uses the www host and a trailing slash.
+
+TaxCalcBase is a static site of in-browser salary, VAT, sales tax and freelance calculators. Rates are copied from tax-authority publications and shown with the tax year, last-updated date and source on each result page. Calculations never leave the browser.
+
+Short index: https://www.taxcalcbase.com/llms.txt
+Sitemap: https://www.taxcalcbase.com/sitemap.xml
+About / methodology: https://www.taxcalcbase.com/about/
+
+## Hub pages
+
+- https://www.taxcalcbase.com/
+- https://www.taxcalcbase.com/about/
+- https://www.taxcalcbase.com/salary/
+- https://www.taxcalcbase.com/tax/
+- https://www.taxcalcbase.com/freelance/
+- https://www.taxcalcbase.com/guides/
+- https://www.taxcalcbase.com/compare/
+- https://www.taxcalcbase.com/privacy/
+- https://www.taxcalcbase.com/terms/
+
+## Calculators
+
+- https://www.taxcalcbase.com/salary/salary-after-tax/
+- https://www.taxcalcbase.com/salary/take-home-pay/
+- https://www.taxcalcbase.com/salary/salary-to-hourly/
+- https://www.taxcalcbase.com/tax/vat-calculator/
+- https://www.taxcalcbase.com/tax/vat-rates/
+- https://www.taxcalcbase.com/tax/sales-tax/
+- https://www.taxcalcbase.com/freelance/freelance-rate/
+- https://www.taxcalcbase.com/freelance/freelance-rate-calculator/
+- https://www.taxcalcbase.com/freelance/day-rate-to-salary/
+- https://www.taxcalcbase.com/freelance/hourly-to-annual/
+
+## Comparison tables
+
+- https://www.taxcalcbase.com/compare/salary/
+- https://www.taxcalcbase.com/compare/vat-rates/
+- https://www.taxcalcbase.com/compare/us-sales-tax/
+
+## Income-tax countries
+
+Country salary pages live at /salary/salary-after-tax/{slug}/ with a matching /guide/.
+
+Slugs: us, uk, canada, australia, germany, france, ireland, netherlands, spain, italy, india, singapore, brazil, mexico, japan, poland, switzerland.
+
+US state salary pages: /salary/salary-after-tax/us/{state}/ for 50 states plus the District of Columbia. Federal tax is tax year 2026; state wage tax still uses 2025 Tax Foundation tables, labelled as such.
+
+## VAT / GST countries
+
+VAT pages live at /tax/vat-rates/{slug}/ with a matching /guide/.
+
+## US sales tax
+
+Sales-tax pages live at /tax/sales-tax/{state}/ for 50 states plus DC.
+
+## Freelance roles
+
+Role pages live at /freelance/freelance-rate/{slug}/.
+
+## Model limits (not tax advice)
+
+- Single filer, standard allowance or deduction unless the page says otherwise.
+- UK model is England, Wales and Northern Ireland. Scottish bands, student loan and pension salary sacrifice are not modelled.
+- US federal model is single filer; state pages add that state's wage tax. Local city/county income tax is excluded.
+- Canada adds provincial tax when a province is selected; Ontario surtax and most credits are not modelled.
+- Germany's progressive formula is approximated by average marginal rates per zone.
+- Switzerland uses a simplified federal-plus-Zurich scale, not the official federal tariff.
+
+Confirm any figure you file with the relevant tax authority.

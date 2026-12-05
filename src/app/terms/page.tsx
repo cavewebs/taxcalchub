@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
-  description: "TaxCalcBase terms of use and disclaimer.",
-};
+  description:
+    "TaxCalcBase terms of use: calculators are estimates for planning, not tax, financial or legal advice. Confirm figures with the relevant authority before you file.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

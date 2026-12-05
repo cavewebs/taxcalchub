@@ -32,7 +32,7 @@ function countryCaveats(country: Country): string[] {
       break;
     case "germany":
       notes.push(
-        "Germany's progressive formula is approximated by zone, and social insurance uses an average employee share."
+        "Germany's progressive formula is approximated by zone. The employee social-insurance rate uses the 2.9% average Zusatzbeitrag, not a specific Krankenkasse."
       );
       break;
     case "switzerland":
@@ -40,19 +40,13 @@ function countryCaveats(country: Country): string[] {
         "The rate scale is a simplified federal-plus-Zurich schedule, not the official federal tariff."
       );
       break;
-    case "mexico":
-      notes.push("ISR is annualised from the monthly SAT tariff.");
-      break;
     case "ireland":
       notes.push(
-        "Employee PRSI is modelled at 4.2% for the year; the statutory rate rises to 4.35% from 1 October 2026."
+        "Employee PRSI uses the 2026 full-year blend of 4.2% and 4.35% (4.2375%) and is charged only above the €18,304 annualised weekly exemption."
       );
       break;
-    case "brazil":
-      notes.push("The R$5,000/month exemption is not modelled.");
-      break;
     case "india":
-      notes.push("Cess and surcharge are not modelled.");
+      notes.push("Surcharge on income above ₹50 lakh is not modelled.");
       break;
     case "canada":
       notes.push(
@@ -110,9 +104,14 @@ function buildLocations(): CompareLocation[] {
         currency: canada.currency,
         currencySymbol: canada.currencySymbol,
         taxYear: province.taxYear,
-        caveats: [
-          "Provincial surtaxes and most credits are not modelled. Ontario's surtax in particular can add tax at higher incomes.",
-        ],
+        caveats:
+          province.code === "QC"
+            ? [
+                "Quebec tax rates and the $18,952 basic personal amount are from Revenu Québec. Employee social contributions still use federal CPP and EI, not QPP 6.30% or QPIP 0.430%. The 16.5% Quebec abatement of federal tax is not modelled.",
+              ]
+            : [
+                "Provincial surtaxes and most credits are not modelled. Ontario's surtax in particular can add tax at higher incomes.",
+              ],
         href: "/salary/salary-after-tax/canada",
       });
     }

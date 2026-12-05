@@ -9,7 +9,7 @@ import { comparisons } from "@/lib/site-index";
 export const metadata: Metadata = pageMetadata({
   title: "Compare Tax Rates",
   description:
-    "Compare take-home pay, VAT/GST rates and US sales tax in sortable tables. Figures match the calculators, with the tax year on every row.",
+    "Compare take-home pay across US states and countries, plus VAT/GST and US sales tax tables. Figures match the calculators, with the tax year on every row.",
   path: "/compare",
 });
 
@@ -25,8 +25,8 @@ export default function CompareIndexPage() {
             Compare rates
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-[#374151]">
-            Side-by-side tables for salary after tax, VAT and US sales tax. The
-            numbers are the same files the calculators use.
+            Compare take-home pay for a salary you enter, then VAT and US sales
+            tax tables. The numbers are the same files the calculators use.
           </p>
         </div>
 

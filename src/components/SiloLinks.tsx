@@ -14,6 +14,7 @@ const SILO_MAP: Record<string, { hub: string; guides: string; pages: SiloPage[] 
       { href: "/salary/salary-after-tax", label: "Salary after tax", note: "Net pay" },
       { href: "/salary/take-home-pay", label: "Take-home pay", note: "Every pay period" },
       { href: "/salary/salary-to-hourly", label: "Salary to hourly", note: "Rate converter" },
+      { href: "/compare/salary", label: "Compare take-home", note: "States and countries" },
     ],
   },
   tax: {

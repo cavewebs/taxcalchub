@@ -108,14 +108,25 @@ const navItems: NavItem[] = [
     label: "Compare",
     sections: [
       {
-        label: "Comparison tables",
+        label: "Take-home pay",
         links: [
-          { name: "Salary Comparison", href: "/compare/salary" },
+          { name: "Compare take-home pay", href: "/compare/salary" },
+          { name: "Alabama vs New York", href: "/compare/salary/alabama-new-york" },
+          { name: "New York vs DC", href: "/compare/salary/new-york-dc" },
+          { name: "Germany vs France", href: "/compare/salary/germany-france" },
+          { name: "Germany vs UK", href: "/compare/salary/germany-uk" },
+          { name: "UK vs France", href: "/compare/salary/uk-france" },
+        ],
+      },
+      {
+        label: "Other tables",
+        links: [
           { name: "VAT Rates Comparison", href: "/compare/vat-rates" },
           { name: "US Sales Tax Comparison", href: "/compare/us-sales-tax" },
         ],
       },
     ],
+    all: { label: "All comparisons", href: "/compare" },
   },
   {
     key: "guides",

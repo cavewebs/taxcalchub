@@ -1,3 +1,23 @@
+export function formatMoneyIso(
+  amount: number,
+  currency: string,
+  decimals: number = 0
+): string {
+  try {
+    return new Intl.NumberFormat("en-GB", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(amount);
+  } catch {
+    const formatted = Math.abs(amount)
+      .toFixed(decimals)
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return amount < 0 ? `-${formatted} ${currency}` : `${formatted} ${currency}`;
+  }
+}
+
 export function formatCurrency(
   amount: number,
   symbol: string = "$",

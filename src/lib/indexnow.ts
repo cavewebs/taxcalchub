@@ -13,6 +13,8 @@ export const INDEXNOW_KEY_LOCATION = `${SITE_URL}/${INDEXNOW_KEY}.txt`;
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 export const INDEXNOW_BATCH_SIZE = 10_000;
 export const INDEXNOW_SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
+/** Non-dot filename so upload-artifact@v4+ will include it (hidden files are skipped). */
+export const INDEXNOW_STATE_FILENAME = "indexnow-state.json";
 
 export type SitemapEntry = { loc: string; lastmod: string | null };
 

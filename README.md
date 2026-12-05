@@ -111,7 +111,7 @@ Production deploys ping [IndexNow](https://www.indexnow.org/documentation) so Bi
 
 After each successful Vercel **Production** deployment, `.github/workflows/indexnow.yml` fetches the live sitemap, diffs `loc`/`lastmod` against the previous snapshot, and POSTs new or changed URLs to `https://api.indexnow.org/indexnow` in batches of at most 10,000. It checks that the key file returns HTTP 200 before submitting. A 403 is retried at 30s, 60s, then 120s (IndexNow sometimes rejects a brand-new key for a short window); a 403 after that fails the job. Sitemap `lastmod` values are data or copy dates (`src/lib/sitemap-dates.ts`), not build time, so the diff stays meaningful.
 
-The snapshot is a workflow artifact named `indexnow-state`, not `actions/cache`. `deployment_status` is not tied to a branch or tag ref, so cache restore/save is rejected. Each successful run uploads the artifact; the next run downloads the newest unexpired one. If none exists, the script **seeds** the live sitemap as already submitted and POSTs nothing. Use `--full` only when you intend a mass submit. The first production run after this wiring treated a missing snapshot as “submit everything”; that POSTed 275 URLs, got 403, and a manual POST a minute later returned 200. Do not repeat that.
+The snapshot is a workflow artifact named `indexnow-state` containing `indexnow-state.json` (not a dotfile). `deployment_status` is not tied to a branch or tag ref, so `actions/cache` restore/save is rejected. `upload-artifact@v4+` also skips hidden files by default; a seed of `.indexnow-state.json` wrote the file then failed the upload, so later deploys kept re-seeding. Each successful run uploads the artifact; the next run downloads the newest unexpired one. If none exists, the script **seeds** the live sitemap as already submitted and POSTs nothing. The job fails if that file is missing before upload. Use `--full` only when you intend a mass submit.
 
 ### Manual / full submit
 
@@ -124,7 +124,7 @@ npm run indexnow -- --full
 
 `--full` submits every URL in the live sitemap. The GitHub Action has the same option: Actions → IndexNow → Run workflow → tick **Submit every URL in the live sitemap**.
 
-Local runs write `.indexnow-state.json` (gitignored). CI restores that file from the last successful run's artifact. A local run with no snapshot also seeds (0 URLs POSTed) unless you pass `--full`.
+Local runs write `indexnow-state.json` (gitignored). CI restores that file from the last successful run's artifact. A local run with no snapshot also seeds (0 URLs POSTed) unless you pass `--full`.
 
 Response codes the script logs: 200/202 accepted, 403 key invalid (retried 30s/60s/120s), 422 host mismatch, 429 rate limited (backoff).
 

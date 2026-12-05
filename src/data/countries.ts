@@ -42,6 +42,19 @@ export interface Country {
   lowIncomeCredit?: { maxIncome: number; amount: number };
   /** Rebate that can reduce tax to zero below a taxable-income limit, e.g. India 87A. */
   rebate?: { taxableIncomeLimit: number; maxRebate: number };
+  /** Extra levy on income tax after credits, e.g. India's 4% cess or Japan's 2.1% reconstruction tax. */
+  taxOnTaxRate?: number;
+  /**
+   * Reduction of income tax from a taxable-income threshold, e.g. Brazil Lei 15.270.
+   * Below `zeroUntil` tax is zero; between that and `fadeUntil` the cut is
+   * `fadeIntercept - fadeSlope * gross`.
+   */
+  taxReduction?: {
+    zeroUntil: number;
+    fadeUntil: number;
+    fadeIntercept: number;
+    fadeSlope: number;
+  };
   /** Employee health contribution charged separately from social insurance. */
   healthContribution?: { label: string; rate: number; cap?: number };
   /** Deduct employee social security from the income-tax base (Japan, Canada). */
@@ -164,6 +177,7 @@ export const countries: Country[] = [
       { label: "CRA current year tax rates and income brackets (2026)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html", retrieved: RETRIEVED },
       { label: "CRA T4127 Payroll Deductions Formulas, 122nd edition (1 January 2026)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-122nd-edition-effective-january-1-2026/t4127-jan-payroll-deductions-formulas-computer-programs.html", retrieved: RETRIEVED },
       { label: "CRA CPP contribution rates, maximums and exemptions 2026", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", retrieved: RETRIEVED },
+      { label: "CRA EI premium rates and maximums 2026", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
@@ -172,7 +186,8 @@ export const countries: Country[] = [
     modelNotes: [
       "Federal tax uses the 2026 lowest rate of 14%. Provincial tax is added when you pick a province or territory.",
       "The federal basic personal amount tapers from $16,452 to $14,829 between $181,440 and $258,482 of net income; this model uses the maximum amount.",
-      "Provincial surtaxes, credits and Quebec's abatement are not modelled; Ontario's surtax in particular can add tax above roughly $90,000.",
+      "Provincial surtaxes, credits and Quebec's 16.5% abatement of federal tax are not modelled; Ontario's surtax in particular can add tax above roughly $90,000.",
+      "Employee social contributions use federal CPP (5.95% / 4% CPP2) and EI (1.63%) for every province, including Quebec, which in statute uses QPP 6.30% and QPIP 0.430%.",
     ],
   },
   {
@@ -204,6 +219,7 @@ export const countries: Country[] = [
     taxYear: "2026-27",
     modelNotes: [
       "From 1 July 2026 the 16% band falls to 15%. Other thresholds are unchanged.",
+      "From 1 July 2027 that band is legislated at 14%. This model keeps 15% because the current year on 5 December 2026 is 2026-27.",
       "The low income tax offset, the Medicare levy low-income exemption and the seniors offset are not modelled.",
       "The 2% Medicare levy is charged on all income in this model.",
     ],
@@ -212,7 +228,9 @@ export const countries: Country[] = [
     // 2026 Germany — Grundfreibetrag €12,348 (§ 32a EStG)
     // Progressive formula in zones 2 & 3 is approximated by average marginal rates.
     // Brackets are on TOTAL income (0% band acts as Grundfreibetrag)
-    // Employee social insurance ~21.05% to KV/PV BBG €69,750, then RV/ALV 10.6% to €101,400
+    // Employee SS 21.75% to KV/PV BBG €69,750: RV 9.3% + AV 1.3% + KV 7.3%
+    //   + half of 2.9% average Zusatzbeitrag (1.45%) + PV childless 2.4%
+    // Then RV+AV 10.6% to pension BBG €101,400
     slug: "germany",
     name: "Germany",
     currency: "EUR",
@@ -220,7 +238,7 @@ export const countries: Country[] = [
     personalAllowance: 0,
     socialSecurityLabel: "Sozialversicherung (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 69750, rate: 0.2105 },
+      { min: 0, max: 69750, rate: 0.2175 },
       { min: 69750, max: 101400, rate: 0.106 },
     ],
     taxBrackets: [
@@ -234,6 +252,7 @@ export const countries: Country[] = [
       { label: "§ 32a EStG Einkommensteuertarif 2026", url: "https://www.gesetze-im-internet.de/estg/__32a.html", retrieved: RETRIEVED },
       { label: "BMF: Die wichtigsten steuerlichen Änderungen 2026", url: "https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/das-aendert-sich-2026.html", retrieved: RETRIEVED },
       { label: "Deutsche Rentenversicherung Beitragsbemessungsgrenze 2026", url: "https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Arbeitgeber-und-Steuerberater/summa-summarum/Lexikon/B/beitragsbemessungsgrenze", retrieved: RETRIEVED },
+      { label: "BMG / GKV-Spitzenverband: durchschnittlicher Zusatzbeitrag 2026 (2.9%)", url: "https://www.gkv-spitzenverband.de/krankenversicherung/kv_grundprinzipien/finanzierung/zusatzbeitrag/zusatzbeitrag.jsp", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
@@ -241,7 +260,7 @@ export const countries: Country[] = [
     modelNotes: [
       "Germany's progressive formula is approximated by average marginal rates inside each zone, so mid-range incomes can differ by a few hundred euros.",
       "Social insurance is deducted from taxable income. The employee allowance (Werbungskosten) is not separately modelled.",
-      "Social insurance uses an approximate 21.05% employee share below the health/care ceiling and 10.6% between that and the pension ceiling; the childless care surcharge is included. Individual Krankenkasse Zusatzbeitrag is not modelled.",
+      "The employee social-insurance rate is 21.75% up to the KV/PV ceiling of €69,750 (RV 9.3% + AV 1.3% + KV 7.3% + half of the 2.9% average Zusatzbeitrag + PV 2.4% for a childless employee), then 10.6% to the pension ceiling of €101,400. A specific Krankenkasse Zusatzbeitrag still differs from the 2.9% average.",
     ],
   },
   {
@@ -284,19 +303,20 @@ export const countries: Country[] = [
   {
     // 2026 Ireland — standard rate band €44,000 (single), credits €2,000 + €2,000
     // USC 2026: 0.5% to €12,012, 2% to €28,700, 3% to €70,044, 8% above
-    // PRSI Class A: 4.2% above €352/week (≈€18,304/year) until 30 Sep 2026; 4.35% from 1 Oct 2026
+    // PRSI Class A: 4.2% above €352/week (≈€18,304/year) until 30 Sep 2026;
+    //   4.35% from 1 Oct 2026. Full-year blend (9×4.2% + 3×4.35%)/12 = 4.2375%.
     slug: "ireland",
     name: "Ireland",
     currency: "EUR",
     currencySymbol: "\u20AC",
-    personalAllowance: 20000,
+    personalAllowance: 0,
     socialSecurityLabel: "PRSI & USC",
     socialSecurityBrackets: [
       { min: 0, max: 12012, rate: 0.005 },
       { min: 12012, max: 18304, rate: 0.02 },
-      { min: 18304, max: 28700, rate: 0.062 },
-      { min: 28700, max: 70044, rate: 0.072 },
-      { min: 70044, max: null, rate: 0.122 },
+      { min: 18304, max: 28700, rate: 0.062375 },
+      { min: 28700, max: 70044, rate: 0.072375 },
+      { min: 70044, max: null, rate: 0.122375 },
     ],
     taxBrackets: [
       { min: 0, max: 44000, rate: 0.20 },
@@ -309,9 +329,11 @@ export const countries: Country[] = [
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
+    taxCredit: 4000,
     modelNotes: [
-      "The €4,000 combined personal and PAYE credits are modelled as a €20,000 allowance, which gives the same tax at the 20% band.",
-      "PRSI and USC are combined into one deduction; the €352 weekly PRSI exemption is approximated at €18,304 a year. Employee PRSI stays 4.2% until 30 September 2026 and rises to 4.35% from 1 October 2026; this model uses 4.2% for the year.",
+      "Income tax is 20% on the first €44,000 and 40% above that, minus the €4,000 combined personal and PAYE credits.",
+      "PRSI and USC are combined into one deduction; the €352 weekly PRSI exemption is approximated at €18,304 a year, so PRSI is not charged on the first €18,304.",
+      "Employee PRSI is 4.2% until 30 September 2026 and 4.35% from 1 October 2026. This model uses the 2026 full-year blend of 4.2375%. Budget 2027 raised the 2027 standard-rate band to €46,500; this model keeps the 2026 band of €44,000.",
     ],
   },
   {
@@ -363,6 +385,8 @@ export const countries: Country[] = [
       { min: 300000, max: null, rate: 0.47 },
     ],
     sources: [
+      { label: "AEAT: algoritmo de retenciones del trabajo personal IRPF 2026", url: "https://sede.agenciatributaria.gob.es/Sede/Retenciones.shtml", retrieved: RETRIEVED },
+      { label: "AEAT: escala de retención IRPF 2026 (algoritmo)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/ALGORITMO_2026.pdf", retrieved: RETRIEVED },
       { label: "Seguridad Social contribution bases 2026 (Orden PJC/297/2026)", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4327/4328", retrieved: RETRIEVED },
       { label: "Seguridad Social contribution rates 2026", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4315", retrieved: RETRIEVED },
     ],
@@ -428,15 +452,17 @@ export const countries: Country[] = [
     ],
     sources: [
       { label: "Income Tax India: Budget 2026 memorandum (s.202 rates)", url: "https://www.incometaxindia.gov.in/documents/81799/11848482/memo-2026.pdf", retrieved: RETRIEVED },
+      { label: "Income Tax Department: new tax regime (FY 2026-27)", url: "https://www.incometax.gov.in/iec/foportal/", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026-27",
     rebate: { taxableIncomeLimit: 1200000, maxRebate: 60000 },
+    taxOnTaxRate: 0.04,
     modelNotes: [
       "The standard deduction of ₹75,000 for salaried employees is modelled as a personal allowance.",
       "The default new-regime rebate (up to ₹60,000 where total income after the standard deduction is ₹12 lakh or less) is applied. Marginal relief just above ₹12 lakh is not modelled.",
-      "Health and education cess of 4% and surcharge above ₹50 lakh are not included.",
-      "EPF (Employee Provident Fund) is 12% of basic salary, capped at ₹1,80,000 per year.",
+      "Health and education cess of 4% is applied to income tax after the rebate. Surcharge (10% / 15% / 25% above ₹50 lakh / ₹1 crore / ₹2 crore) is not modelled.",
+      "EPF (Employee Provident Fund) is modelled at 12% of salary, capped at ₹1,80,000 per year; the statutory 12% is on basic wages, which this engine does not split out.",
     ],
   },
   {
@@ -472,6 +498,7 @@ export const countries: Country[] = [
     ],
     lastUpdated: RETRIEVED,
     taxYear: "YA 2026",
+    deductSocialSecurityFromTaxBase: true,
     modelNotes: [
       "Chargeable income uses only the CPF deduction; personal reliefs such as the earned income relief are not modelled.",
       "CPF is 20% of wages up to the $102,000 annual ceiling. The monthly ordinary-wage ceiling is $8,000 from 1 January 2026.",
@@ -501,17 +528,26 @@ export const countries: Country[] = [
     ],
     sources: [
       { label: "Receita Federal IRPF tables 2026", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", retrieved: RETRIEVED },
+      { label: "Lei nº 15.270, de 26 de novembro de 2025 (redução IRPF)", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm", retrieved: RETRIEVED },
       { label: "INSS tabela de contribuição mensal 2026", url: "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
+    allowanceRule: { type: "percentage", rate: 0.2, cap: 17640, min: 0 },
+    taxReduction: {
+      zeroUntil: 60000,
+      fadeUntil: 88200,
+      fadeIntercept: 8429.73,
+      fadeSlope: 0.095575,
+    },
     modelNotes: [
       "The annual INSS table is the monthly 2026 table multiplied by 12; contributions stop at the R$101,706.60 annual ceiling.",
-      "The simplified 20% deduction, itemised deductions, and the 2026 reduction that zeroes tax for monthly pay up to R$5,000 are not modelled, so taxable income and tax at lower salaries can be overstated.",
+      "Income tax uses the official annual table plus the simplified 20% deduction (capped at R$17,640) and the Lei 15.270 annual reduction, which zeroes tax on taxable pay up to R$60,000 (R$5,000 a month) and fades to zero at R$88,200.",
+      "Itemised deductions in place of the simplified 20% are not modelled.",
     ],
   },
   {
-    // 2026 Mexico — ISR annualised from Anexo 8 RMF 2026 monthly tarifa (DOF 28 Dec 2025)
+    // 2026 Mexico — ISR annual tarifa, Anexo 8 RMF 2026 (DOF 28 Dec 2025), arts. 97 and 152 LISR
     // Employment subsidy ~MXN 535.65/month, income limit MXN 11,492.66/month
     // IMSS: ~2.875% up to 25 UMA (UMA mensual 2026 $3,566.22)
     slug: "mexico",
@@ -524,26 +560,26 @@ export const countries: Country[] = [
       { min: 0, max: 1069866, rate: 0.02875 },
     ],
     taxBrackets: [
-      { min: 0, max: 10135.08, rate: 0.0192 },
-      { min: 10135.08, max: 86022.12, rate: 0.064 },
-      { min: 86022.12, max: 151176.24, rate: 0.1088 },
-      { min: 151176.24, max: 175735.68, rate: 0.16 },
-      { min: 175735.68, max: 210403.68, rate: 0.1792 },
-      { min: 210403.68, max: 424353.96, rate: 0.2136 },
-      { min: 424353.96, max: 668840.16, rate: 0.2352 },
-      { min: 668840.16, max: 1276926, rate: 0.3 },
-      { min: 1276926, max: 1702567.92, rate: 0.32 },
-      { min: 1702567.92, max: 5107703.88, rate: 0.34 },
-      { min: 5107703.88, max: null, rate: 0.35 },
+      { min: 0, max: 10135.11, rate: 0.0192 },
+      { min: 10135.11, max: 86022.11, rate: 0.064 },
+      { min: 86022.11, max: 151176.19, rate: 0.1088 },
+      { min: 151176.19, max: 175735.66, rate: 0.16 },
+      { min: 175735.66, max: 210403.69, rate: 0.1792 },
+      { min: 210403.69, max: 424353.97, rate: 0.2136 },
+      { min: 424353.97, max: 668840.14, rate: 0.2352 },
+      { min: 668840.14, max: 1276925.98, rate: 0.3 },
+      { min: 1276925.98, max: 1702567.97, rate: 0.32 },
+      { min: 1702567.97, max: 5107703.92, rate: 0.34 },
+      { min: 5107703.92, max: null, rate: 0.35 },
     ],
     sources: [
-      { label: "SAT Anexo 8 RMF 2026 (tarifas ISR)", url: "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/normatividad_rmf_rgce2026.html", retrieved: RETRIEVED },
+      { label: "SAT Anexo 8 RMF 2026 (tarifas ISR, DOF 28 Dec 2025)", url: "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     lowIncomeCredit: { maxIncome: 137912, amount: 6428 },
     modelNotes: [
-      "ISR brackets are the official 2026 monthly tarifa multiplied by 12. SAT also publishes a separate annual tarifa; the two can differ by rounding.",
+      "ISR brackets are the official 2026 annual tarifa in Anexo 8 (arts. 97 and 152 LISR), not the monthly withholding table multiplied by 12.",
       "The employment subsidy is modelled as a credit of about MXN 6,428 a year for income at or below MXN 137,912 (MXN 11,493 a month).",
       "IMSS is approximated at 2.875% of salary up to 25 UMA; the full employee schedule is more granular.",
     ],
@@ -574,16 +610,18 @@ export const countries: Country[] = [
     sources: [
       { label: "NTA No.2260 income tax rates", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: RETRIEVED },
       { label: "NTA No.1199 basic exemption (令和8年分)", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm", retrieved: RETRIEVED },
+      { label: "NTA No.2260 / reconstruction income tax 2.1%", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     deductSocialSecurityFromTaxBase: true,
     salaryDeduction: { rate: 0.3, cap: 1950000, min: 740000 },
+    taxOnTaxRate: 0.021,
     modelNotes: [
       "The basic exemption used here is ¥1,040,000, which applies when total income is ¥4.89 million or less. It falls to ¥670,000 / ¥620,000 / ¥480,000 at higher incomes.",
       "The employment income deduction is approximated at 30% of salary, with a ¥740,000 floor and a ¥1,950,000 cap.",
       "Social insurance is deducted from taxable income. Rates are an approximate Tokyo employee share (about 14.69%) and stop in stages: pension at ¥7.8m, health at ¥16.68m.",
-      "Inhabitant tax (typically 10%) and the 2.1% reconstruction surtax are not included.",
+      "The 2.1% reconstruction surtax is applied to national income tax. Inhabitant tax (typically 10%) is not included.",
     ],
   },
   {
@@ -593,7 +631,7 @@ export const countries: Country[] = [
     name: "Poland",
     currency: "PLN",
     currencySymbol: "zł",
-    personalAllowance: 0,
+    personalAllowance: 3000,
     socialSecurityLabel: "ZUS (Social Insurance)",
     socialSecurityBrackets: [
       { min: 0, max: 282600, rate: 0.1371 },
@@ -611,24 +649,26 @@ export const countries: Country[] = [
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     taxCredit: 3600,
+    deductSocialSecurityFromTaxBase: true,
     modelNotes: [
       "The 30,000 PLN tax-free amount is applied as a 3,600 PLN credit, which is how it works above the first bracket.",
+      "Employee ZUS (13.71%) is deducted from the PIT base. The standard employee cost of earning (KUP) of 3,000 PLN a year is modelled as a personal allowance.",
       "The 9% health contribution is charged on gross minus ZUS and is not deductible from income tax.",
       "ZUS pension and disability stop at the 282,600 PLN annual cap; the health contribution has no cap.",
     ],
   },
   {
     // 2026 Switzerland — simplified federal + Zurich combined scale
-    // AHV/IV/EO employee share 5.3% (confirmed). ALV 1.1% to CHF 148,200 is not modelled.
+    // AHV/IV/EO employee 5.3% (uncapped) + ALV 1.1% to CHF 148,200
     slug: "switzerland",
     name: "Switzerland (Zurich)",
     currency: "CHF",
     currencySymbol: "CHF",
     personalAllowance: 0,
-    socialSecurityLabel: "AHV/IV/EO (Social Insurance)",
+    socialSecurityLabel: "AHV/IV/EO/ALV (Social Insurance)",
     socialSecurityBrackets: [
-      { min: 0, max: 148200, rate: 0.053 },
-      { min: 148200, max: null, rate: 0.0 },
+      { min: 0, max: 148200, rate: 0.064 },
+      { min: 148200, max: null, rate: 0.053 },
     ],
     taxBrackets: [
       { min: 0, max: 15000, rate: 0.0 },
@@ -641,14 +681,15 @@ export const countries: Country[] = [
       { min: 800000, max: null, rate: 0.115 },
     ],
     sources: [
-      { label: "ESTV Steuersatz und Steuerfuss 2026", url: "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-de.pdf", retrieved: RETRIEVED },
-      { label: "Kanton Zürich AHV/IV/EO contribution rates from 1.1.2026", url: "https://www.zh.ch/de/arbeiten-beim-kanton/fuer-hr-profis/handbuch-personalrecht/definition/lohn/lohnabzuege/beitraege-an-die-sozialversicherungen.html", retrieved: RETRIEVED },
+      { label: "ESTV Form 58c: direkte Bundessteuer natürliche Personen 2026", url: "https://www.estv.admin.ch/dam/de/sd-web/gnde9CmEsalK/dbst-tairfe-58c-2026-dfi.pdf", retrieved: RETRIEVED },
+      { label: "ESTV Steuertarife zur direkten Bundessteuer", url: "https://www.estv.admin.ch/de/steuertarife-zur-direkten-bundessteuer", retrieved: RETRIEVED },
+      { label: "BSV: Beiträge an die Sozialversicherungen (AHV/IV/EO 5.3%, ALV 1.1% to CHF 148,200)", url: "https://www.bsv.admin.ch/de/kmu-unternehmen", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     modelNotes: [
-      "The rate scale is a simplified federal-plus-Zurich schedule, not the official federal tariff. Other cantons differ, sometimes by several percentage points.",
-      "Only the 5.3% employee AHV/IV/EO contribution is deducted; unemployment insurance (ALV 1.1% to CHF 148,200), pension fund (BVG) and accident insurance (UVG) are not modelled.",
+      "The rate scale is a simplified federal-plus-Zurich schedule, not the official federal DBSt Form 58c step table. Other cantons differ, sometimes by several percentage points.",
+      "Employee social insurance is AHV/IV/EO 5.3% with no ceiling plus ALV 1.1% up to CHF 148,200. Pension fund (BVG) and accident insurance (UVG) are not modelled.",
       "Church tax and wealth tax are not included.",
     ],
   },

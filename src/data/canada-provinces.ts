@@ -82,6 +82,11 @@ export const canadaProvinces: CanadaProvince[] = [
         url: "https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/",
         retrieved: RETRIEVED,
       },
+      {
+        label: "Revenu Québec: principaux changements 2026 (montant personnel de base 18 952 $)",
+        url: "https://www.revenuquebec.ca/fr/entreprises/retenues-a-la-source-et-cotisations-de-lemployeur/employeur-principaux-changements-2027/employeur-principaux-changements-2026/",
+        retrieved: RETRIEVED,
+      },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",

@@ -50,9 +50,16 @@ export default async function CountrySalaryAfterTaxPage({ params }: PageProps) {
     if (hasFlatAllowance) {
       return `a personal allowance of ${country.currencySymbol}${country.personalAllowance.toLocaleString()}`;
     }
+    if (country.taxCredit) {
+      return `a non-refundable tax credit of ${country.currencySymbol}${country.taxCredit.toLocaleString()}`;
+    }
     if (country.allowanceRule?.type === "percentage") {
       const rule = country.allowanceRule;
-      return `a ${Math.round(rule.rate * 100)}% professional-expense deduction, capped at ${country.currencySymbol}${rule.cap.toLocaleString()}`;
+      const kind =
+        country.slug === "france"
+          ? "professional-expense deduction"
+          : "deduction";
+      return `a ${Math.round(rule.rate * 100)}% ${kind}, capped at ${country.currencySymbol}${rule.cap.toLocaleString()}`;
     }
     if (country.salaryDeduction) {
       return "a salary-income deduction before the basic exemption";

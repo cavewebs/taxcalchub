@@ -131,6 +131,20 @@ function applyCredits(
     result = Math.max(0, result - Math.min(result, country.rebate.maxRebate));
   }
 
+  if (country.taxReduction) {
+    const { zeroUntil, fadeUntil, fadeIntercept, fadeSlope } =
+      country.taxReduction;
+    if (gross <= zeroUntil) {
+      result = 0;
+    } else if (gross <= fadeUntil) {
+      result = Math.max(0, result - (fadeIntercept - fadeSlope * gross));
+    }
+  }
+
+  if (country.taxOnTaxRate) {
+    result *= 1 + country.taxOnTaxRate;
+  }
+
   return result;
 }
 

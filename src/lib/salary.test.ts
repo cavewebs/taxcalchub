@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { getCountryBySlug } from "@/data/countries";
+import { getProvinceByCode } from "@/data/canada-provinces";
 import { calculateSalaryBreakdown, describeIncomeTaxSample } from "./salary";
+
+function breakdown(slug: string, gross: number, provinceCode?: string) {
+  const country = getCountryBySlug(slug);
+  if (!country) throw new Error(`Missing country ${slug}`);
+  return calculateSalaryBreakdown(country, gross, { provinceCode });
+}
 
 describe("UK 2026/27 sample at £50,000", () => {
   const uk = getCountryBySlug("uk")!;
@@ -19,25 +26,254 @@ describe("UK 2026/27 sample at £50,000", () => {
     expect(copy).not.toMatch(/£−/);
     expect(copy).not.toMatch(/£-/);
   });
-});
 
-describe("US 2026 federal model", () => {
-  const us = getCountryBySlug("us")!;
-
-  it("uses the 2026 standard deduction and Social Security wage base", () => {
-    expect(us.personalAllowance).toBe(16100);
-    expect(us.socialSecurityBrackets[0]?.max).toBe(184500);
-    expect(us.taxYear).toBe("2026");
+  it("charges National Insurance of 8% between PT and UEL", () => {
+    const result = calculateSalaryBreakdown(uk, 50000);
+    expect(result.socialSecurity).toBeCloseTo((50000 - 12570) * 0.08, 6);
   });
 });
 
-describe("Australia 2026-27", () => {
-  const au = getCountryBySlug("australia")!;
+describe("2026 sample salary per country", () => {
+  it("United States $80,000 single federal", () => {
+    const us = getCountryBySlug("us")!;
+    expect(us.personalAllowance).toBe(16100);
+    expect(us.socialSecurityBrackets[0]?.max).toBe(184500);
+    expect(us.taxYear).toBe("2026");
 
-  it("uses the 15% first taxable band", () => {
+    const result = breakdown("us", 80000);
+    expect(result.allowance).toBe(16100);
+    expect(result.taxable).toBe(63900);
+    expect(result.incomeTax).toBeCloseTo(8770, 6);
+    expect(result.socialSecurity).toBeCloseTo(80000 * 0.0765, 6);
+    expect(result.net).toBeCloseTo(65110, 6);
+  });
+
+  it("Canada federal + Ontario $80,000", () => {
+    const result = breakdown("canada", 80000, "ON");
+    const ei = 68900 * 0.0163;
+    const cpp = (74600 - 3500) * 0.0595;
+    const cpp2 = (80000 - 74600) * 0.04;
+    const ss = ei + cpp + cpp2;
+    expect(result.socialSecurity).toBeCloseTo(ss, 6);
+
+    const taxBase = 80000 - ss;
+    expect(result.federalTax).toBeCloseTo((taxBase - 16452) * 0.14, 6);
+    const onTaxable = taxBase - 12989;
+    const onTax = 53891 * 0.0505 + (onTaxable - 53891) * 0.0915;
+    expect(result.provincialTax).toBeCloseTo(onTax, 6);
+    expect(result.provinceName).toBe("Ontario");
+  });
+
+  it("Canada Quebec $80,000 uses Revenu Québec 2026 rates and BPA", () => {
+    const qc = getProvinceByCode("QC")!;
+    expect(qc.personalAllowance).toBe(18952);
+    expect(qc.taxBrackets.map((b) => b.rate)).toEqual([0.14, 0.19, 0.24, 0.2575]);
+
+    const result = breakdown("canada", 80000, "QC");
+    const ss = result.socialSecurity;
+    const taxBase = 80000 - ss;
+    const qcTaxable = taxBase - 18952;
+    const qcTax = 54345 * 0.14 + (qcTaxable - 54345) * 0.19;
+    expect(result.provincialTax).toBeCloseTo(qcTax, 6);
+  });
+
+  it("Australia $80,000 uses the 15% 2026-27 first taxable band", () => {
+    const au = getCountryBySlug("australia")!;
     expect(au.taxYear).toBe("2026-27");
     const firstTaxable = au.taxBrackets.find((bracket) => bracket.rate > 0);
     expect(firstTaxable?.rate).toBe(0.15);
     expect(firstTaxable?.min).toBe(18200);
+
+    const result = breakdown("australia", 80000);
+    expect(result.incomeTax).toBeCloseTo(26800 * 0.15 + 35000 * 0.3, 6);
+    expect(result.socialSecurity).toBeCloseTo(1600, 6);
+    expect(result.net).toBeCloseTo(63880, 6);
+  });
+
+  it("Germany €50,000 uses 21.75% employee social insurance", () => {
+    const de = getCountryBySlug("germany")!;
+    expect(de.socialSecurityBrackets[0]?.rate).toBe(0.2175);
+    expect(de.socialSecurityBrackets[0]?.max).toBe(69750);
+    expect(de.socialSecurityBrackets[1]?.rate).toBe(0.106);
+    expect(de.socialSecurityBrackets[1]?.max).toBe(101400);
+
+    const result = breakdown("germany", 50000);
+    expect(result.socialSecurity).toBeCloseTo(50000 * 0.2175, 6);
+    const taxBase = 50000 - 50000 * 0.2175;
+    const expectedTax =
+      (17799 - 12348) * 0.14 + (taxBase - 17799) * 0.2397;
+    expect(result.incomeTax).toBeCloseTo(expectedTax, 6);
+  });
+
+  it("France €50,000 uses the 2026 barème and 10% deduction", () => {
+    const result = breakdown("france", 50000);
+    expect(result.allowance).toBe(5000);
+    expect(result.incomeTax).toBeCloseTo(
+      (29579 - 11600) * 0.11 + (45000 - 29579) * 0.3,
+      6
+    );
+    expect(result.socialSecurity).toBeCloseTo(48060 * 0.22 + 1940 * 0.105, 6);
+  });
+
+  it("Ireland €50,000 uses credits and the 2026 PRSI blend", () => {
+    const ie = getCountryBySlug("ireland")!;
+    expect(ie.taxCredit).toBe(4000);
+    expect(ie.personalAllowance).toBe(0);
+    expect(ie.socialSecurityBrackets[2]?.rate).toBe(0.062375);
+
+    const result = breakdown("ireland", 50000);
+    expect(result.incomeTax).toBeCloseTo(44000 * 0.2 + 6000 * 0.4 - 4000, 6);
+    const ss =
+      12012 * 0.005 +
+      (18304 - 12012) * 0.02 +
+      (28700 - 18304) * 0.062375 +
+      (50000 - 28700) * 0.072375;
+    expect(result.socialSecurity).toBeCloseTo(ss, 6);
+  });
+
+  it("Netherlands €50,000 uses Box 1 2026 combined rates", () => {
+    const result = breakdown("netherlands", 50000);
+    expect(result.incomeTax).toBeCloseTo(38883 * 0.3575 + 11117 * 0.3756, 6);
+    expect(result.socialSecurity).toBe(0);
+  });
+
+  it("Spain €50,000 uses the 2026 combined withholding scale and 6.5% SS", () => {
+    const es = getCountryBySlug("spain")!;
+    expect(es.personalAllowance).toBe(5550);
+    expect(es.socialSecurityBrackets[0]?.max).toBe(61214.4);
+    expect(es.socialSecurityBrackets[0]?.rate).toBe(0.065);
+
+    const result = breakdown("spain", 50000);
+    const taxable = 50000 - 5550;
+    const tax =
+      12450 * 0.19 +
+      7750 * 0.24 +
+      15000 * 0.3 +
+      (taxable - 35200) * 0.37;
+    expect(result.incomeTax).toBeCloseTo(tax, 6);
+    expect(result.socialSecurity).toBeCloseTo(3250, 6);
+  });
+
+  it("Italy €50,000 uses 23/33 IRPEF and 9.19% INPS", () => {
+    const result = breakdown("italy", 50000);
+    expect(result.incomeTax).toBeCloseTo(28000 * 0.23 + 22000 * 0.33, 6);
+    expect(result.socialSecurity).toBeCloseTo(50000 * 0.0919, 6);
+  });
+
+  it("India ₹20 lakh applies the 4% cess after the new-regime slabs", () => {
+    const inCountry = getCountryBySlug("india")!;
+    expect(inCountry.taxOnTaxRate).toBe(0.04);
+    expect(inCountry.rebate?.taxableIncomeLimit).toBe(1200000);
+
+    const result = breakdown("india", 2000000);
+    const taxBeforeCess =
+      400000 * 0.05 + 400000 * 0.1 + 400000 * 0.15 + 325000 * 0.2;
+    expect(result.incomeTax).toBeCloseTo(taxBeforeCess * 1.04, 6);
+    expect(result.socialSecurity).toBeCloseTo(180000 * 0.12, 6);
+  });
+
+  it("India ₹12 lakh is zeroed by the rebate so cess is also zero", () => {
+    const result = breakdown("india", 1200000);
+    expect(result.incomeTax).toBe(0);
+  });
+
+  it("Singapore $80,000 deducts CPF from chargeable income", () => {
+    const result = breakdown("singapore", 80000);
+    expect(result.socialSecurity).toBe(16000);
+    expect(result.taxable).toBe(64000);
+    expect(result.incomeTax).toBeCloseTo(10000 * 0.02 + 10000 * 0.035 + 24000 * 0.07, 6);
+  });
+
+  it("Brazil R$60,000 is zeroed by the Lei 15.270 annual reduction", () => {
+    const br = getCountryBySlug("brazil")!;
+    expect(br.taxReduction?.zeroUntil).toBe(60000);
+    expect(br.allowanceRule).toEqual({
+      type: "percentage",
+      rate: 0.2,
+      cap: 17640,
+      min: 0,
+    });
+
+    const result = breakdown("brazil", 60000);
+    expect(result.incomeTax).toBe(0);
+    expect(result.allowance).toBe(12000);
+  });
+
+  it("Brazil R$80,000 applies the fading Lei 15.270 reduction", () => {
+    const result = breakdown("brazil", 80000);
+    const taxable = 80000 - 16000;
+    const taxBefore =
+      (33919.8 - 29145.6) * 0.075 +
+      (45012.6 - 33919.8) * 0.15 +
+      (55976.16 - 45012.6) * 0.225 +
+      (taxable - 55976.16) * 0.275;
+    const reduction = 8429.73 - 0.095575 * 80000;
+    expect(result.incomeTax).toBeCloseTo(taxBefore - reduction, 6);
+  });
+
+  it("Mexico MXN 400,000 uses the Anexo 8 annual tarifa", () => {
+    const mx = getCountryBySlug("mexico")!;
+    expect(mx.taxBrackets[0]?.max).toBe(10135.11);
+    expect(mx.taxBrackets[1]?.max).toBe(86022.11);
+    expect(mx.taxBrackets[7]?.max).toBe(1276925.98);
+
+    const result = breakdown("mexico", 400000);
+    const tax =
+      10135.11 * 0.0192 +
+      (86022.11 - 10135.11) * 0.064 +
+      (151176.19 - 86022.11) * 0.1088 +
+      (175735.66 - 151176.19) * 0.16 +
+      (210403.69 - 175735.66) * 0.1792 +
+      (400000 - 210403.69) * 0.2136;
+    expect(result.incomeTax).toBeCloseTo(tax, 6);
+    expect(result.socialSecurity).toBeCloseTo(400000 * 0.02875, 6);
+  });
+
+  it("Japan ¥5,000,000 includes the 2.1% reconstruction surtax", () => {
+    const jp = getCountryBySlug("japan")!;
+    expect(jp.taxOnTaxRate).toBe(0.021);
+    expect(jp.personalAllowance).toBe(1040000);
+
+    const result = breakdown("japan", 5000000);
+    const ss = 5000000 * 0.1469;
+    expect(result.socialSecurity).toBeCloseTo(ss, 6);
+    const taxBase = 5000000 - ss;
+    const allowance = 1040000 + 1500000;
+    const taxable = taxBase - allowance;
+    expect(result.incomeTax).toBeCloseTo(taxable * 0.05 * 1.021, 6);
+  });
+
+  it("Poland PLN 80,000 deducts ZUS and KUP from the PIT base", () => {
+    const pl = getCountryBySlug("poland")!;
+    expect(pl.personalAllowance).toBe(3000);
+    expect(pl.taxCredit).toBe(3600);
+    expect(pl.deductSocialSecurityFromTaxBase).toBe(true);
+
+    const result = breakdown("poland", 80000);
+    const zus = 80000 * 0.1371;
+    expect(result.socialSecurity).toBeCloseTo(zus, 6);
+    expect(result.healthContribution).toBeCloseTo((80000 - zus) * 0.09, 6);
+    expect(result.incomeTax).toBeCloseTo((80000 - zus - 3000) * 0.12 - 3600, 6);
+  });
+
+  it("Switzerland CHF 80,000 charges AHV 5.3% plus ALV 1.1%", () => {
+    const ch = getCountryBySlug("switzerland")!;
+    expect(ch.socialSecurityBrackets[0]?.rate).toBe(0.064);
+    expect(ch.socialSecurityBrackets[1]?.rate).toBe(0.053);
+
+    const result = breakdown("switzerland", 80000);
+    expect(result.socialSecurity).toBeCloseTo(80000 * 0.064, 6);
+    expect(result.incomeTax).toBeCloseTo(
+      15000 * 0.02 + 20000 * 0.03 + 30000 * 0.05,
+      6
+    );
+  });
+
+  it("Switzerland AHV continues above the ALV ceiling", () => {
+    const result = breakdown("switzerland", 200000);
+    expect(result.socialSecurity).toBeCloseTo(
+      148200 * 0.064 + (200000 - 148200) * 0.053,
+      6
+    );
   });
 });

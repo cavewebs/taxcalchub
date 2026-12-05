@@ -5,7 +5,8 @@ import { usStates } from "@/data/us-states";
 import { usStateTaxes } from "@/data/us-state-tax";
 import { freelanceRoles } from "@/data/freelance-roles";
 import { COMPARE_PAIRS } from "@/data/compare-pairs";
-import { buildCanonical } from "@/lib/seo";
+import { PAGE_CLUSTERS } from "@/data/locale-routes";
+import { buildCanonical, hreflangMapForPath } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -14,7 +15,13 @@ function entry(
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
   priority: number
 ): MetadataRoute.Sitemap[number] {
-  return { url: buildCanonical(path), changeFrequency, priority };
+  const languages = hreflangMapForPath(path);
+  return {
+    url: buildCanonical(path),
+    changeFrequency,
+    priority,
+    ...(languages ? { alternates: { languages } } : {}),
+  };
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -60,6 +67,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const vatGuidePages = vatRates.map((c) =>
     entry(`/tax/vat-rates/${c.slug}/guide`, "monthly", 0.6)
   );
+  const localizedPages: MetadataRoute.Sitemap = PAGE_CLUSTERS.flatMap((cluster) =>
+    Object.entries(cluster.pages)
+      .filter(([locale]) => locale !== "en")
+      .map(([, path]) => entry(path, "monthly", 0.8))
+  );
+
   const comparePages: MetadataRoute.Sitemap = [
     entry("/compare", "monthly", 0.7),
     entry("/compare/salary", "monthly", 0.8),
@@ -72,6 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPages,
+    ...localizedPages,
     ...comparePages,
     ...countryPages,
     ...countryGuidePages,

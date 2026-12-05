@@ -10,6 +10,10 @@ import {
 export interface SalaryOptions {
   provinceCode?: string;
   stateCode?: string;
+  /** Germany: 0 none, 0.08 Baden-Württemberg/Bayern, 0.09 other Länder. */
+  germanyChurchTaxRate?: 0 | 0.08 | 0.09;
+  /** Germany: default true (0.6% PV childless surcharge). */
+  germanyChildless?: boolean;
 }
 
 export interface SalaryBreakdown {
@@ -30,6 +34,7 @@ export interface SalaryBreakdown {
   stateName?: string;
   stateTaxable?: number;
   taxBracketLabel?: string; // e.g. "40% tax band", "Basic (20%)"
+  churchTax?: number;
 }
 
 function withInfiniteMax(brackets: TaxBracket[]) {
@@ -93,7 +98,22 @@ function allowanceFor(country: Country, gross: number): number {
   return Math.max(0, allowance);
 }
 
-function socialSecurityFor(country: Country, gross: number): number {
+function socialSecurityFor(
+  country: Country,
+  gross: number,
+  options: SalaryOptions = {}
+): number {
+  if (country.slug === "germany") {
+    const childless = options.germanyChildless !== false;
+    const kvBand = childless ? 0.2175 : 0.2115;
+    return calculateSocialSecurity(
+      gross,
+      withInfiniteMax([
+        { min: 0, max: 69750, rate: kvBand },
+        { min: 69750, max: 101400, rate: 0.106 },
+      ])
+    );
+  }
   return calculateSocialSecurity(
     gross,
     withInfiniteMax(country.socialSecurityBrackets)
@@ -237,9 +257,11 @@ export function calculateSalaryBreakdown(
       ? getStateTaxBySlug(options.stateCode)
       : undefined;
 
-  const socialSecurity = socialSecurityFor(country, gross);
+  const socialSecurity = socialSecurityFor(country, gross, options);
   const healthContribution = healthFor(country, gross, socialSecurity);
   const tax = taxFor(country, gross, socialSecurity, province, state);
+  const churchRate = country.slug === "germany" ? options.germanyChurchTaxRate ?? 0 : 0;
+  const churchTax = tax.total * churchRate;
 
   const allowance = Math.min(allowanceFor(country, gross), gross);
   const taxBase = Math.max(
@@ -251,25 +273,15 @@ export function calculateSalaryBreakdown(
   // A numeric derivative catches the allowance taper and top brackets without
   // a second set of marginal-rate rules. Credits are excluded so a rebate cliff
   // (India 87A) does not show up as a six-figure marginal rate.
-  const nextSocialSecurity = socialSecurityFor(country, gross + 1);
-  const nextTax = taxFor(
-    country,
-    gross + 1,
-    nextSocialSecurity,
-    province,
-    state,
-    false
-  ).total;
-  const marginalTax = taxFor(
-    country,
-    gross,
-    socialSecurity,
-    province,
-    state,
-    false
-  ).total;
+  const nextSocialSecurity = socialSecurityFor(country, gross + 1, options);
+  const nextTax =
+    taxFor(country, gross + 1, nextSocialSecurity, province, state, false).total *
+    (1 + churchRate);
+  const marginalTax =
+    taxFor(country, gross, socialSecurity, province, state, false).total *
+    (1 + churchRate);
 
-  const net = gross - tax.total - socialSecurity - healthContribution;
+  const net = gross - tax.total - socialSecurity - healthContribution - churchTax;
 
   const bracketLabel = taxBracketLabel(country, gross);
 
@@ -282,9 +294,11 @@ export function calculateSalaryBreakdown(
     healthContribution,
     healthLabel: country.healthContribution?.label,
     net,
+    churchTax: churchTax > 0 ? churchTax : undefined,
     effectiveRate:
       gross > 0
-        ? ((tax.total + socialSecurity + healthContribution) / gross) * 100
+        ? ((tax.total + socialSecurity + healthContribution + churchTax) / gross) *
+          100
         : 0,
     marginalRate: gross >= 0 ? Math.max(0, (nextTax - marginalTax) * 100) : 0,
     federalTax: tax.federal,

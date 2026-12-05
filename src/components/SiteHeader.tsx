@@ -7,6 +7,8 @@ import { countries } from "@/data/countries";
 import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
 import { searchSite, siteStats, type SiteEntry } from "@/lib/site-index";
+import LocaleSwitcher from "@/components/LocaleSwitcher";
+import { clusterForPath } from "@/data/locale-routes";
 
 interface NavLink {
   name: string;
@@ -271,6 +273,7 @@ export default function SiteHeader() {
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const localeCluster = clusterForPath(pathname || "/");
 
   return (
     <header
@@ -430,6 +433,8 @@ export default function SiteHeader() {
             </div>
           ))}
 
+          {localeCluster ? <LocaleSwitcher locale="en" path={pathname || "/"} /> : null}
+
           <button
             type="button"
             onClick={openSearch}
@@ -447,6 +452,7 @@ export default function SiteHeader() {
 
         {/* Mobile controls */}
         <div className="flex items-center gap-2 lg:hidden">
+          {localeCluster ? <LocaleSwitcher locale="en" path={pathname || "/"} /> : null}
           <button
             type="button"
             onClick={openSearch}

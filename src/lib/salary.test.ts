@@ -105,6 +105,29 @@ describe("2026 sample salary per country", () => {
     expect(result.incomeTax).toBeCloseTo(expectedTax, 6);
   });
 
+  it("Germany church tax is 9% of Lohnsteuer when selected", () => {
+    const de = getCountryBySlug("germany")!;
+    const base = calculateSalaryBreakdown(de, 50000);
+    const withChurch = calculateSalaryBreakdown(de, 50000, {
+      germanyChurchTaxRate: 0.09,
+    });
+    expect(withChurch.churchTax).toBeCloseTo(base.incomeTax * 0.09, 6);
+    expect(withChurch.net).toBeCloseTo(base.net - base.incomeTax * 0.09, 6);
+    expect(base.churchTax).toBeUndefined();
+  });
+
+  it("Germany childless PV surcharge is 0.6% and can be switched off", () => {
+    const de = getCountryBySlug("germany")!;
+    const childless = calculateSalaryBreakdown(de, 50000, {
+      germanyChildless: true,
+    });
+    const withChild = calculateSalaryBreakdown(de, 50000, {
+      germanyChildless: false,
+    });
+    expect(childless.socialSecurity).toBeCloseTo(50000 * 0.2175, 6);
+    expect(withChild.socialSecurity).toBeCloseTo(50000 * 0.2115, 6);
+  });
+
   it("France €50,000 uses the 2026 barème and 10% deduction", () => {
     const result = breakdown("france", 50000);
     expect(result.allowance).toBe(5000);

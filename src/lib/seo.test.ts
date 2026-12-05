@@ -27,6 +27,7 @@ describe("pageMetadata", () => {
     expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/privacy/`);
     expect(metadata.openGraph?.url).toBe(`${SITE_URL}/privacy/`);
     expect(metadata.openGraph?.title).toBe("Privacy Policy");
+    expect(metadata.alternates?.languages).toBeUndefined();
     expect(metadata.openGraph?.images).toEqual([
       {
         url: "/opengraph-image",
@@ -35,6 +36,34 @@ describe("pageMetadata", () => {
         alt: "TaxCalcBase – free salary, tax and freelance calculators",
       },
     ]);
+  });
+});
+
+describe("hreflang metadata", () => {
+  it("sets reciprocal languages on the English Brazil salary page", () => {
+    const metadata = pageMetadata({
+      title: "Brazil",
+      description: "Salary after tax in Brazil.",
+      path: "/salary/salary-after-tax/brazil",
+    });
+    expect(metadata.alternates?.languages).toMatchObject({
+      en: `${SITE_URL}/salary/salary-after-tax/brazil/`,
+      "pt-BR": `${SITE_URL}/pt-br/salario-liquido/`,
+      "x-default": `${SITE_URL}/salary/salary-after-tax/brazil/`,
+    });
+    expect(metadata.alternates?.languages).not.toHaveProperty("de");
+  });
+
+  it("sets a self-canonical and pt_BR Open Graph locale on the localised page", () => {
+    const metadata = pageMetadata({
+      title: "Calculadora de salário líquido 2026",
+      description: "Calcular salário líquido CLT.",
+      path: "/pt-br/salario-liquido",
+      locale: "pt_BR",
+    });
+    expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/pt-br/salario-liquido/`);
+    expect(metadata.openGraph?.locale).toBe("pt_BR");
+    expect(metadata.openGraph?.url).toBe(`${SITE_URL}/pt-br/salario-liquido/`);
   });
 });
 

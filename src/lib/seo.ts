@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { clusterForPath, LOCALE_HREFLANG, type Locale } from "@/data/locale-routes";
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -30,18 +31,35 @@ export function countrySalaryTitle(country: {
   return `${name} Salary After Tax Calculator ${taxYear}`;
 }
 
+export function hreflangMapForPath(path: string): Record<string, string> | undefined {
+  const cluster = clusterForPath(path);
+  if (!cluster) return undefined;
+  const languages: Record<string, string> = {};
+  for (const [locale, page] of Object.entries(cluster.pages) as Array<[Locale, string]>) {
+    languages[LOCALE_HREFLANG[locale]] = buildCanonical(page);
+  }
+  const english = cluster.pages.en;
+  if (english) {
+    languages["x-default"] = buildCanonical(english);
+  }
+  return languages;
+}
+
 export function pageMetadata({
   title,
   description,
   path,
   index = true,
+  locale,
 }: {
   title: string;
   description: string;
   path: string;
   index?: boolean;
+  locale?: string;
 }): Metadata {
   const url = buildCanonical(path);
+  const languages = hreflangMapForPath(path);
   const ogImage = {
     url: "/opengraph-image",
     width: 1200,
@@ -51,13 +69,17 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(languages ? { languages } : {}),
+    },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
       title,
       description,
       url,
+      ...(locale ? { locale } : {}),
       images: [ogImage],
     },
     twitter: {

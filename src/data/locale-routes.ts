@@ -5,7 +5,8 @@
  * French Swiss (fr-CH) and Quebec (fr-CA) are not shipped yet:
  * add prefixes /fr-ch and /fr-ca, html lang fr-CH / fr-CA, and clusters.
  * Held back because the Swiss scale is a Zurich approximation (not Form 58c
- * + canton) and Quebec still uses federal CPP/EI instead of QPP/QPIP.
+ * + canton). Quebec payroll in the English Canada calculator now uses QPP/QPIP;
+ * a dedicated /fr-ca locale is still not shipped.
  */
 export const LOCALES = [
   "en",

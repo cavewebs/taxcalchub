@@ -1,11 +1,33 @@
 import type { Country, TaxBracket } from "@/data/countries";
 import { getProvinceByCode, type CanadaProvince } from "@/data/canada-provinces";
-import { getStateTaxBySlug, type UsStateTax } from "@/data/us-state-tax";
+import {
+  getStateTaxBySlug,
+  NYC_RESIDENT_BRACKETS,
+  YONKERS_RESIDENT_SURCHARGE,
+  type UsLocalOption,
+  type UsStateTax,
+} from "@/data/us-state-tax";
 import {
   calculateCombinedCanadaTax,
   calculateSocialSecurity,
   calculateTaxFromBrackets,
 } from "@/lib/calculators";
+import { franceEmployeeSocial, franceFraisProfessionnels } from "@/lib/france-social";
+import {
+  germanyAnnualTax,
+  type GermanySteuerklasse,
+} from "@/lib/germany-est";
+import { indiaTaxAfterSurchargeAndCess } from "@/lib/india-surcharge";
+import { italyIrpefAfterCredits } from "@/lib/italy-irpef";
+import { japanEmploymentTax } from "@/lib/japan-tax";
+import { mexicoImssWorker } from "@/lib/mexico-imss";
+import { netherlandsBox1Tax } from "@/lib/nl-credits";
+import { quebecAbatement, quebecEmployeeSocial } from "@/lib/quebec-payroll";
+import {
+  spainIrpf,
+  spainRegionLabel,
+  type SpainRegion,
+} from "@/lib/spain-regions";
 
 export interface SalaryOptions {
   provinceCode?: string;
@@ -14,6 +36,18 @@ export interface SalaryOptions {
   germanyChurchTaxRate?: 0 | 0.08 | 0.09;
   /** Germany: default true (0.6% PV childless surcharge). */
   germanyChildless?: boolean;
+  /** Germany Lohnsteuer class. Default I. */
+  germanySteuerklasse?: GermanySteuerklasse;
+  /**
+   * Japan inhabitant tax (住民税). Default true. Based on prior-year income;
+   * this model uses the current year's salary as a proxy for 令和8年所得 /
+   * 令和9年度住民税.
+   */
+  japanInhabitantTax?: boolean;
+  /** Spain autonomous community. Default is the AEAT combined withholding scale. */
+  spainRegion?: SpainRegion;
+  /** New York City resident tax or Yonkers resident surcharge. */
+  usLocal?: UsLocalOption;
 }
 
 export interface SalaryBreakdown {
@@ -33,8 +67,13 @@ export interface SalaryBreakdown {
   stateTax?: number;
   stateName?: string;
   stateTaxable?: number;
-  taxBracketLabel?: string; // e.g. "40% tax band", "Basic (20%)"
+  taxBracketLabel?: string;
   churchTax?: number;
+  soli?: number;
+  inhabitantTax?: number;
+  localTax?: number;
+  localTaxLabel?: string;
+  socialSecurityLabel?: string;
 }
 
 function withInfiniteMax(brackets: TaxBracket[]) {
@@ -45,11 +84,6 @@ function withInfiniteMax(brackets: TaxBracket[]) {
   }));
 }
 
-/**
- * Determines the primary tax bracket label for a given gross income and country.
- * Returns a human-readable label like "Basic (20%)", "Higher (40%)", "Additional (45%)",
- * or the marginal rate percentage.
- */
 function taxBracketLabel(country: Country, gross: number): string | undefined {
   const allowance = allowanceFor(country, gross);
   const taxable = Math.max(0, gross - allowance);
@@ -70,11 +104,6 @@ function taxBracketLabel(country: Country, gross: number): string | undefined {
   return `${Math.round(matched.rate * 100)}%`;
 }
 
-/**
- * Personal allowance for a given gross salary. Most countries use a flat
- * amount; the UK tapers it above £100,000, France uses a capped percentage,
- * and Japan adds a salary-income deduction.
- */
 function allowanceFor(country: Country, gross: number): number {
   let allowance = country.personalAllowance;
 
@@ -114,6 +143,15 @@ function socialSecurityFor(
       ])
     );
   }
+  if (country.slug === "france") {
+    return franceEmployeeSocial(gross).total;
+  }
+  if (country.slug === "mexico") {
+    return mexicoImssWorker(gross);
+  }
+  if (country.slug === "canada" && (options.provinceCode ?? "ON") === "QC") {
+    return quebecEmployeeSocial(gross);
+  }
   return calculateSocialSecurity(
     gross,
     withInfiniteMax(country.socialSecurityBrackets)
@@ -132,7 +170,8 @@ function applyCredits(
   country: Country,
   tax: number,
   gross: number,
-  taxable: number
+  taxable: number,
+  skipCess = false
 ): number {
   let result = tax;
 
@@ -144,10 +183,7 @@ function applyCredits(
     result = Math.max(0, result - country.lowIncomeCredit.amount);
   }
 
-  if (
-    country.rebate &&
-    taxable <= country.rebate.taxableIncomeLimit
-  ) {
+  if (country.rebate && taxable <= country.rebate.taxableIncomeLimit) {
     result = Math.max(0, result - Math.min(result, country.rebate.maxRebate));
   }
 
@@ -161,7 +197,7 @@ function applyCredits(
     }
   }
 
-  if (country.taxOnTaxRate) {
+  if (country.taxOnTaxRate && !skipCess) {
     result *= 1 + country.taxOnTaxRate;
   }
 
@@ -178,6 +214,33 @@ function stateTaxFor(gross: number, state?: UsStateTax): number {
   return Math.max(0, tax - state.credit);
 }
 
+function usLocalTaxFor(
+  gross: number,
+  stateTax: number,
+  state: UsStateTax | undefined,
+  local: UsLocalOption | undefined
+): { amount: number; label?: string } {
+  if (!state || state.slug !== "new-york" || !local || local === "none") {
+    return { amount: 0 };
+  }
+  if (local === "nyc") {
+    return {
+      amount: calculateTaxFromBrackets(
+        gross,
+        withInfiniteMax(NYC_RESIDENT_BRACKETS),
+        state.deduction
+      ),
+      label: "NYC resident tax",
+    };
+  }
+  return {
+    amount: stateTax * YONKERS_RESIDENT_SURCHARGE,
+    label: "Yonkers resident surcharge",
+  };
+}
+
+const GERMANY_DISPLAY_ALLOWANCE = 1230 + 36;
+
 interface TaxResult {
   total: number;
   federal?: number;
@@ -185,6 +248,13 @@ interface TaxResult {
   provinceName?: string;
   state?: number;
   stateName?: string;
+  soli?: number;
+  inhabitantTax?: number;
+  localTax?: number;
+  localTaxLabel?: string;
+  churchTax?: number;
+  allowance?: number;
+  taxable?: number;
 }
 
 function taxFor(
@@ -193,6 +263,7 @@ function taxFor(
   socialSecurity: number,
   province: CanadaProvince | undefined,
   state: UsStateTax | undefined,
+  options: SalaryOptions,
   includeCredits = true
 ): TaxResult {
   const allowance = allowanceFor(country, gross);
@@ -205,6 +276,90 @@ function taxFor(
   const credit = (value: number) =>
     includeCredits ? applyCredits(country, value, gross, taxable) : value;
 
+  if (country.slug === "germany") {
+    const de = germanyAnnualTax(
+      gross,
+      socialSecurity,
+      options.germanySteuerklasse ?? "I",
+      options.germanyChurchTaxRate ?? 0
+    );
+    return {
+      total: de.est + de.soli,
+      federal: de.est,
+      soli: de.soli,
+      churchTax: de.churchTax,
+      allowance: GERMANY_DISPLAY_ALLOWANCE,
+      taxable: de.zve,
+    };
+  }
+
+  if (country.slug === "japan") {
+    const includeInhabitant = options.japanInhabitantTax !== false;
+    const jp = japanEmploymentTax(gross, socialSecurity, includeInhabitant);
+    return {
+      total: jp.nationalTax,
+      federal: jp.nationalTax,
+      inhabitantTax: jp.inhabitantTax,
+      allowance: jp.kyuyoKojo + jp.kisoKojo,
+      taxable: jp.taxable,
+    };
+  }
+
+  if (country.slug === "france") {
+    const social = franceEmployeeSocial(gross);
+    const netImposable = Math.max(0, gross - social.deductible);
+    const frais = franceFraisProfessionnels(netImposable);
+    const frTaxable = Math.max(0, netImposable - frais);
+    const tax = calculateTaxFromBrackets(frTaxable, brackets, 0);
+    return {
+      total: tax,
+      federal: tax,
+      allowance: frais,
+      taxable: frTaxable,
+    };
+  }
+
+  if (country.slug === "netherlands") {
+    const box1 = calculateTaxFromBrackets(taxBase, brackets, allowance);
+    const tax = includeCredits ? netherlandsBox1Tax(box1, gross) : box1;
+    return { total: tax, federal: tax };
+  }
+
+  if (country.slug === "italy") {
+    const irpef = calculateTaxFromBrackets(taxBase, brackets, allowance);
+    const tax = includeCredits
+      ? italyIrpefAfterCredits(irpef, taxBase)
+      : irpef;
+    return { total: tax, federal: tax, taxable: taxBase };
+  }
+
+  if (country.slug === "spain") {
+    const region = options.spainRegion ?? "general";
+    const irpf = spainIrpf(taxBase, region);
+    return {
+      total: irpf.total,
+      federal: irpf.state,
+      state: irpf.regional,
+      stateName: spainRegionLabel(region),
+    };
+  }
+
+  if (country.slug === "india") {
+    const raw = calculateTaxFromBrackets(taxBase, brackets, allowance);
+    const afterRebate = includeCredits
+      ? applyCredits(country, raw, gross, taxable, true)
+      : raw;
+    if (!includeCredits) {
+      return { total: afterRebate, federal: afterRebate };
+    }
+    const withSurcharge = indiaTaxAfterSurchargeAndCess(
+      afterRebate,
+      taxable,
+      (income) => calculateTaxFromBrackets(income, brackets, 0)
+    );
+    return { total: withSurcharge.tax, federal: withSurcharge.tax };
+  }
+
   if (province) {
     const combined = calculateCombinedCanadaTax(
       taxBase,
@@ -213,7 +368,10 @@ function taxFor(
       withInfiniteMax(province.taxBrackets),
       province.personalAllowance
     );
-    const federal = credit(combined.federalTax);
+    let federal = credit(combined.federalTax);
+    if (province.code === "QC") {
+      federal = Math.max(0, federal - quebecAbatement(federal));
+    }
     return {
       total: federal + combined.provincialTax,
       federal,
@@ -228,21 +386,20 @@ function taxFor(
 
   if (country.slug === "us" && state) {
     const stateTax = stateTaxFor(gross, state);
+    const local = usLocalTaxFor(gross, stateTax, state, options.usLocal);
     return {
       total: federal + stateTax,
       federal,
       state: stateTax,
       stateName: state.name,
+      localTax: local.amount,
+      localTaxLabel: local.label,
     };
   }
 
   return { total: federal, federal };
 }
 
-/**
- * One salary model for both salary calculators, so the take-home page and the
- * after-tax page can never drift apart.
- */
 export function calculateSalaryBreakdown(
   country: Country,
   gross: number,
@@ -259,31 +416,60 @@ export function calculateSalaryBreakdown(
 
   const socialSecurity = socialSecurityFor(country, gross, options);
   const healthContribution = healthFor(country, gross, socialSecurity);
-  const tax = taxFor(country, gross, socialSecurity, province, state);
-  const churchRate = country.slug === "germany" ? options.germanyChurchTaxRate ?? 0 : 0;
-  const churchTax = tax.total * churchRate;
+  const tax = taxFor(country, gross, socialSecurity, province, state, options);
+  const churchTax = tax.churchTax ?? 0;
+  const inhabitantTax = tax.inhabitantTax ?? 0;
+  const localTax = tax.localTax ?? 0;
+  const soli = tax.soli ?? 0;
 
-  const allowance = Math.min(allowanceFor(country, gross), gross);
+  const allowance = Math.min(
+    tax.allowance ?? allowanceFor(country, gross),
+    gross
+  );
   const taxBase = Math.max(
     0,
     gross - (country.deductSocialSecurityFromTaxBase ? socialSecurity : 0)
   );
-  const taxable = Math.max(0, taxBase - allowance);
+  const taxable = tax.taxable ?? Math.max(0, taxBase - allowance);
 
-  // A numeric derivative catches the allowance taper and top brackets without
-  // a second set of marginal-rate rules. Credits are excluded so a rebate cliff
-  // (India 87A) does not show up as a six-figure marginal rate.
   const nextSocialSecurity = socialSecurityFor(country, gross + 1, options);
-  const nextTax =
-    taxFor(country, gross + 1, nextSocialSecurity, province, state, false).total *
-    (1 + churchRate);
-  const marginalTax =
-    taxFor(country, gross, socialSecurity, province, state, false).total *
-    (1 + churchRate);
+  const nextTax = taxFor(
+    country,
+    gross + 1,
+    nextSocialSecurity,
+    province,
+    state,
+    options,
+    false
+  );
+  const thisNoCredit = taxFor(
+    country,
+    gross,
+    socialSecurity,
+    province,
+    state,
+    options,
+    false
+  );
+  const nextBurden =
+    nextTax.total +
+    (nextTax.churchTax ?? 0) +
+    (nextTax.inhabitantTax ?? 0) +
+    (nextTax.localTax ?? 0);
+  const thisBurden =
+    thisNoCredit.total +
+    (thisNoCredit.churchTax ?? 0) +
+    (thisNoCredit.inhabitantTax ?? 0) +
+    (thisNoCredit.localTax ?? 0);
 
-  const net = gross - tax.total - socialSecurity - healthContribution - churchTax;
-
-  const bracketLabel = taxBracketLabel(country, gross);
+  const net =
+    gross -
+    tax.total -
+    socialSecurity -
+    healthContribution -
+    churchTax -
+    inhabitantTax -
+    localTax;
 
   return {
     gross,
@@ -291,16 +477,30 @@ export function calculateSalaryBreakdown(
     taxable,
     incomeTax: tax.total,
     socialSecurity,
+    socialSecurityLabel:
+      country.slug === "canada" && province?.code === "QC"
+        ? "QPP, QPIP & EI"
+        : country.socialSecurityLabel,
     healthContribution,
     healthLabel: country.healthContribution?.label,
     net,
     churchTax: churchTax > 0 ? churchTax : undefined,
+    soli: soli > 0 ? soli : undefined,
+    inhabitantTax: inhabitantTax > 0 ? inhabitantTax : undefined,
+    localTax: localTax > 0 ? localTax : undefined,
+    localTaxLabel: tax.localTaxLabel,
     effectiveRate:
       gross > 0
-        ? ((tax.total + socialSecurity + healthContribution + churchTax) / gross) *
+        ? ((tax.total +
+            socialSecurity +
+            healthContribution +
+            churchTax +
+            inhabitantTax +
+            localTax) /
+            gross) *
           100
         : 0,
-    marginalRate: gross >= 0 ? Math.max(0, (nextTax - marginalTax) * 100) : 0,
+    marginalRate: gross >= 0 ? Math.max(0, (nextBurden - thisBurden) * 100) : 0,
     federalTax: tax.federal,
     provincialTax: tax.provincial,
     provinceName: tax.provinceName,
@@ -310,7 +510,7 @@ export function calculateSalaryBreakdown(
       state && state.taxesWages
         ? Math.max(0, gross - state.deduction)
         : undefined,
-    taxBracketLabel: bracketLabel,
+    taxBracketLabel: taxBracketLabel(country, gross),
   };
 }
 
@@ -322,10 +522,6 @@ function formatMoney(country: Country, amount: number): string {
     : `${country.currencySymbol}${formatted}`;
 }
 
-/**
- * Band-by-band sample copy from the live engine so published examples
- * cannot drift from the calculator.
- */
 export function describeIncomeTaxSample(country: Country, gross: number): string {
   const result = calculateSalaryBreakdown(country, gross);
   const fmt = (value: number) => formatMoney(country, value);
@@ -353,6 +549,12 @@ export function describeIncomeTaxSample(country: Country, gross: number): string
   }
   if (result.healthContribution > 0 && result.healthLabel) {
     parts.push(`${result.healthLabel} ${fmt(result.healthContribution)}.`);
+  }
+  if (result.inhabitantTax) {
+    parts.push(`Inhabitant tax ${fmt(result.inhabitantTax)}.`);
+  }
+  if (result.soli) {
+    parts.push(`Solidaritätszuschlag ${fmt(result.soli)}.`);
   }
   parts.push(`Net ${fmt(result.net)}.`);
   return parts.join(" ");

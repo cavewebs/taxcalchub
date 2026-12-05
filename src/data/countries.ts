@@ -178,6 +178,7 @@ export const countries: Country[] = [
       { label: "CRA T4127 Payroll Deductions Formulas, 122nd edition (1 January 2026)", url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-122nd-edition-effective-january-1-2026/t4127-jan-payroll-deductions-formulas-computer-programs.html", retrieved: RETRIEVED },
       { label: "CRA CPP contribution rates, maximums and exemptions 2026", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", retrieved: RETRIEVED },
       { label: "CRA EI premium rates and maximums 2026", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html", retrieved: RETRIEVED },
+      { label: "Revenu Québec QPP / TP-1015.D 2026", url: "https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/tp-1015-d-v/", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
@@ -186,8 +187,8 @@ export const countries: Country[] = [
     modelNotes: [
       "Federal tax uses the 2026 lowest rate of 14%. Provincial tax is added when you pick a province or territory.",
       "The federal basic personal amount tapers from $16,452 to $14,829 between $181,440 and $258,482 of net income; this model uses the maximum amount.",
-      "Provincial surtaxes, credits and Quebec's 16.5% abatement of federal tax are not modelled; Ontario's surtax in particular can add tax above roughly $90,000.",
-      "Employee social contributions use federal CPP (5.95% / 4% CPP2) and EI (1.63%) for every province, including Quebec, which in statute uses QPP 6.30% and QPIP 0.430%.",
+      "Provincial surtaxes and most credits are not modelled; Ontario's surtax in particular can add tax above roughly $90,000.",
+      "Quebec uses QPP 6.30% (plus 4% QPP2), QPIP 0.430% and the reduced 1.30% Quebec EI rate, and subtracts the 16.5% federal abatement. Other provinces use CPP and EI.",
     ],
   },
   {
@@ -225,9 +226,8 @@ export const countries: Country[] = [
     ],
   },
   {
-    // 2026 Germany — Grundfreibetrag €12,348 (§ 32a EStG)
-    // Progressive formula in zones 2 & 3 is approximated by average marginal rates.
-    // Brackets are on TOTAL income (0% band acts as Grundfreibetrag)
+    // 2026 Germany — exact §32a EStG (Grundfreibetrag €12,348)
+    // Brackets kept for labels; tax is computed by germany-est.ts
     // Employee SS 21.75% to KV/PV BBG €69,750: RV 9.3% + AV 1.3% + KV 7.3%
     //   + half of 2.9% average Zusatzbeitrag (1.45%) + PV childless 2.4%
     // Then RV+AV 10.6% to pension BBG €101,400
@@ -258,8 +258,9 @@ export const countries: Country[] = [
     taxYear: "2026",
     deductSocialSecurityFromTaxBase: true,
     modelNotes: [
-      "Germany's progressive formula is approximated by average marginal rates inside each zone, so mid-range incomes can differ by a few hundred euros.",
-      "Social insurance is deducted from taxable income. The employee allowance (Werbungskosten) is not separately modelled.",
+      "Income tax uses the exact §32a EStG 2026 formula on zu versteuerndes Einkommen after employee social insurance, the €1,230 Werbungskostenpauschale and €36 Sonderausgabenpauschale. This is an annual assessment, not the monthly PAP Lohnsteuertabelle.",
+      "Steuerklasse I is the default. II subtracts the €4,260 Entlastungsbetrag. III uses splitting. IV matches I for a single earner. V and VI omit the Grundfreibetrag (VI also omits Werbungskosten); those two are approximations without a spouse's income.",
+      "Solidaritätszuschlag uses the €20,350 Freigrenze (€40,700 in Steuerklasse III) and the 11.9% Milderungszone. Church tax is 8% or 9% of Lohnsteuer when selected.",
       "The employee social-insurance rate is 21.75% up to the KV/PV ceiling of €69,750 (RV 9.3% + AV 1.3% + KV 7.3% + half of the 2.9% average Zusatzbeitrag + PV 2.4% for a childless employee), then 10.6% to the pension ceiling of €101,400. A specific Krankenkasse Zusatzbeitrag still differs from the 2.9% average.",
     ],
   },
@@ -290,14 +291,15 @@ export const countries: Country[] = [
       { label: "Service-Public: calcul de l'impôt (barème 2026, revenus 2025)", url: "https://www.service-public.fr/particuliers/vosdroits/F34328", retrieved: RETRIEVED },
       { label: "Service-Public: tranches et taux d'imposition 2026", url: "https://www.service-public.fr/particuliers/actualites/A18045", retrieved: RETRIEVED },
       { label: "URSSAF plafonds de la Sécurité sociale 2026", url: "https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html", retrieved: RETRIEVED },
+      { label: "Service-Public F2302 cotisations salariales", url: "https://www.service-public.fr/particuliers/vosdroits/F2302", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     allowanceRule: { type: "percentage", rate: 0.1, cap: 14555, min: 509 },
     modelNotes: [
-      "The barème 2026 applies to 2025 income declared in 2026. The 10% professional-expense deduction is capped at €14,555 (minimum €509).",
+      "The barème 2026 applies to 2025 income declared in 2026. The 10% professional-expense deduction is capped at €14,555 (minimum €509) and is taken on salaire net imposable after deductible cotisations.",
       "The quotient familial is one part (single filer with no dependants).",
-      "Employee social contributions are simplified to about 22% up to the PASS of €48,060 and 10.5% above it.",
+      "Employee social contributions follow the 2026 URSSAF stack for a non-cadre salarié: CSG 9.2% + CRDS 0.50% on 98.25% of gross (6.80% of CSG deductible), vieillesse 6.90% to the PASS of €48,060 plus 0.40% uncapped, Agirc-Arrco T1 3.15% + CEG 0.86% to PASS and T2 8.64% + CEG 1.08% to 8 PASS, CET 0.14% above PASS. Employee chômage is 0%. Cadre rates, Alsace-Moselle and mutuelle are not modelled.",
     ],
   },
   {
@@ -354,12 +356,14 @@ export const countries: Country[] = [
     ],
     sources: [
       { label: "Belastingdienst Box 1 tarieven 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1", retrieved: RETRIEVED },
+      { label: "Belastingdienst heffingskortingen 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen", retrieved: RETRIEVED },
+      { label: "Belastingdienst tabel arbeidskorting 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/tabel-arbeidskorting-2026", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     modelNotes: [
-      "The general tax credit and labour tax credit are not modelled, so tax on low and middle incomes is overstated.",
-      "The first bracket includes the 27.65% national insurance contribution, which is why no separate social security line appears.",
+      "Algemene heffingskorting 2026 is €3,115, full until €29,736, then phasing out at 6.398% to €78,426. Arbeidskorting uses the 2026 table (8.324% / 31.009% / 1.950% / −6.510%) and reaches zero at €132,920. Both are for under AOW-age and are non-refundable against Box 1.",
+      "The first bracket includes the 27.65% national insurance contribution, which is why no separate social security line appears. The income-dependent combination credit is not modelled.",
     ],
   },
   {
@@ -389,12 +393,13 @@ export const countries: Country[] = [
       { label: "AEAT: escala de retención IRPF 2026 (algoritmo)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/ALGORITMO_2026.pdf", retrieved: RETRIEVED },
       { label: "Seguridad Social contribution bases 2026 (Orden PJC/297/2026)", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4327/4328", retrieved: RETRIEVED },
       { label: "Seguridad Social contribution rates 2026", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4315", retrieved: RETRIEVED },
+      { label: "Hacienda Capítulo IV tributación autonómica 2026", url: "https://www.hacienda.gob.es/Documentacion/Publico/DGfinanciacionTerritorial/Tributacion_autonomica_2026.pdf", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     modelNotes: [
-      "The scale is the combined national and regional general / withholding scale. Regions can vary it: Madrid is lower, Catalonia and Valencia higher.",
-      "The personal and family minimums beyond the €5,550 personal minimum are not modelled.",
+      "Default tax uses the AEAT combined general / withholding scale (19/24/30/37/45/47). Pick Madrid, Catalonia, Andalusia or Valencia to split the state scale (9.5/12/15/18.5/22.5/24.5) from that region's 2026 autonomous tariff.",
+      "The personal minimum is €5,550 (state). Madrid, Andalusia and Valencia use a higher regional mínimo on the autonomous quota. Family and descendant mínimos are not modelled.",
     ],
   },
   {
@@ -421,10 +426,11 @@ export const countries: Country[] = [
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
+    deductSocialSecurityFromTaxBase: true,
     modelNotes: [
-      "The no-tax area and employee tax credits (detrazioni) are not modelled, so tax on incomes below about €20,000 is overstated.",
-      "The 2026 Budget Law cut the middle IRPEF rate from 35% to 33%. The benefit is clawed back above €200,000; that clawback is not modelled.",
-      "INPS is 9.19% up to €56,224, 10.19% to the €122,295 ceiling, and stops above it.",
+      "Employee IRPEF uses the 23/33/43 scale after deductible INPS. Detrazione lavoro dipendente (TUIR art. 13) is applied: €1,955 up to €15,000, then the statutory phase-down to €50,000, with a €690 full-year floor and the extra €65 between €25,000 and €35,000. That credit is the no-tax area for low employment income.",
+      "The 2026 Budget Law cut the middle IRPEF rate from 35% to 33% (cuneo fiscale). The €200,000 measure is a €440 cut to 19% oneri detraibili, not extra salary tax, so a wages-only return does not add it.",
+      "INPS is 9.19% up to €56,224, 10.19% to the €122,295 ceiling, and stops above it. Regional addizionali are not modelled.",
     ],
   },
   {
@@ -461,7 +467,7 @@ export const countries: Country[] = [
     modelNotes: [
       "The standard deduction of ₹75,000 for salaried employees is modelled as a personal allowance.",
       "The default new-regime rebate (up to ₹60,000 where total income after the standard deduction is ₹12 lakh or less) is applied. Marginal relief just above ₹12 lakh is not modelled.",
-      "Health and education cess of 4% is applied to income tax after the rebate. Surcharge (10% / 15% / 25% above ₹50 lakh / ₹1 crore / ₹2 crore) is not modelled.",
+      "Surcharge is 10% above ₹50 lakh, 15% above ₹1 crore and 25% above ₹2 crore under the new regime, with statutory marginal relief so tax plus surcharge cannot exceed tax at the previous threshold plus the extra income. Health and education cess of 4% is applied after surcharge.",
       "EPF (Employee Provident Fund) is modelled at 12% of salary, capped at ₹1,80,000 per year; the statutory 12% is on basic wages, which this engine does not split out.",
     ],
   },
@@ -549,7 +555,8 @@ export const countries: Country[] = [
   {
     // 2026 Mexico — ISR annual tarifa, Anexo 8 RMF 2026 (DOF 28 Dec 2025), arts. 97 and 152 LISR
     // Employment subsidy ~MXN 535.65/month, income limit MXN 11,492.66/month
-    // IMSS: ~2.875% up to 25 UMA (UMA mensual 2026 $3,566.22)
+    // IMSS worker: 2.375% of SBC to 25 UMA plus 0.40% of SBC above 3 UMA
+    // (computed in mexico-imss.ts; brackets below are unused by the engine)
     slug: "mexico",
     name: "Mexico",
     currency: "MXN",
@@ -574,6 +581,8 @@ export const countries: Country[] = [
     ],
     sources: [
       { label: "SAT Anexo 8 RMF 2026 (tarifas ISR, DOF 28 Dec 2025)", url: "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf", retrieved: RETRIEVED },
+      { label: "INEGI UMA 2026 (daily $117.31 from 1 Feb 2026)", url: "https://www.inegi.org.mx/temas/uma/", retrieved: RETRIEVED },
+      { label: "DOF 9 Jan 2026: UMA daily $117.31, monthly $3,566.22, annual $42,794.64", url: "https://dof.gob.mx/nota_detalle.php?codigo=5778072&fecha=09/01/2026", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
@@ -581,7 +590,7 @@ export const countries: Country[] = [
     modelNotes: [
       "ISR brackets are the official 2026 annual tarifa in Anexo 8 (arts. 97 and 152 LISR), not the monthly withholding table multiplied by 12.",
       "The employment subsidy is modelled as a credit of about MXN 6,428 a year for income at or below MXN 137,912 (MXN 11,493 a month).",
-      "IMSS is approximated at 2.875% of salary up to 25 UMA; the full employee schedule is more granular.",
+      "IMSS worker contributions use the 2026 UMA (annual $42,794.64): 2.375% of SBC to 25 UMA plus 0.40% of SBC above 3 UMA. Infonavit and occupational-risk premiums are employer-only and are omitted.",
     ],
   },
   {
@@ -591,7 +600,7 @@ export const countries: Country[] = [
     name: "Japan",
     currency: "JPY",
     currencySymbol: "¥",
-    personalAllowance: 1040000,
+    personalAllowance: 0,
     socialSecurityLabel: "Social Insurance (Health + Pension + Employment)",
     socialSecurityBrackets: [
       { min: 0, max: 7800000, rate: 0.1469 },
@@ -610,18 +619,18 @@ export const countries: Country[] = [
     sources: [
       { label: "NTA No.2260 income tax rates", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: RETRIEVED },
       { label: "NTA No.1199 basic exemption (令和8年分)", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm", retrieved: RETRIEVED },
+      { label: "NTA No.1410 employment income deduction", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm", retrieved: RETRIEVED },
       { label: "NTA No.2260 / reconstruction income tax 2.1%", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm", retrieved: RETRIEVED },
     ],
     lastUpdated: RETRIEVED,
     taxYear: "2026",
     deductSocialSecurityFromTaxBase: true,
-    salaryDeduction: { rate: 0.3, cap: 1950000, min: 740000 },
     taxOnTaxRate: 0.021,
     modelNotes: [
-      "The basic exemption used here is ¥1,040,000, which applies when total income is ¥4.89 million or less. It falls to ¥670,000 / ¥620,000 / ¥480,000 at higher incomes.",
-      "The employment income deduction is approximated at 30% of salary, with a ¥740,000 floor and a ¥1,950,000 cap.",
+      "The 令和8年分 基礎控除 is ¥1,040,000 when total income is ¥4.89 million or less, then ¥670,000 / ¥620,000 / ¥480,000 / ¥320,000 / ¥160,000 / ¥0.",
+      "給与所得控除 follows NTA No.1410: ¥740,000 up to ¥2.2m, then 30%+¥80,000 / 20%+¥440,000 / 10%+¥1.1m, cap ¥1,950,000 above ¥8.5m.",
       "Social insurance is deducted from taxable income. Rates are an approximate Tokyo employee share (about 14.69%) and stop in stages: pension at ¥7.8m, health at ¥16.68m.",
-      "The 2.1% reconstruction surtax is applied to national income tax. Inhabitant tax (typically 10%) is not included.",
+      "The 2.1% reconstruction surtax is applied to national income tax. Inhabitant tax is on by default: 10% 所得割 after the ¥430,000 住民税基礎控除, plus ¥5,000 均等割/森林環境税, with a 5% 調整控除 on the ¥50,000 human-deduction gap. It is based on prior-year income; this model uses the current salary as a proxy.",
     ],
   },
   {

@@ -114,18 +114,18 @@ describe("compareTakeHome", () => {
     const comparison = compareTakeHome({
       salary: 80000,
       currency: "USD",
-      from: "us-al",
-      to: ["us-ny"],
+      from: "us-tx",
+      to: ["us-al"],
     });
     const us = getCountryBySlug("us")!;
+    const texas = calculateSalaryBreakdown(us, 80000, { stateCode: "texas" });
     const alabama = calculateSalaryBreakdown(us, 80000, { stateCode: "alabama" });
-    const newYork = calculateSalaryBreakdown(us, 80000, { stateCode: "new-york" });
 
-    expect(comparison.start.local.net).toBeCloseTo(alabama.net, 6);
-    expect(comparison.rows[1]?.local.net).toBeCloseTo(newYork.net, 6);
-    expect(newYork.stateTax ?? 0).toBeGreaterThan(alabama.stateTax ?? 0);
+    expect(comparison.start.local.net).toBeCloseTo(texas.net, 6);
+    expect(comparison.rows[1]?.local.net).toBeCloseTo(alabama.net, 6);
+    expect(alabama.stateTax ?? 0).toBeGreaterThan(texas.stateTax ?? 0);
     expect(comparison.rows[1]?.display.net).toBeLessThan(comparison.start.display.net);
-    expect(comparison.bestId).toBe("us-al");
+    expect(comparison.bestId).toBe("us-tx");
     expect(comparison.rows[0]?.isStart).toBe(true);
     expect(comparison.rows[0]?.isBest).toBe(true);
     expect(comparison.rows[1]?.diffVsStart).toBeLessThan(0);
@@ -153,9 +153,34 @@ describe("compareTakeHome", () => {
     expect(germanyRow?.location.caveats.length).toBeGreaterThan(0);
   });
 
-  it("flags New York City local tax as a caveat rather than modelling it", () => {
+  it("models NYC and Yonkers as New York local options", () => {
     const ny = getLocationById("us-ny")!;
-    expect(ny.caveats.some((note) => /New York City/i.test(note))).toBe(true);
+    expect(ny.caveats.some((note) => /NYC|Yonkers/i.test(note))).toBe(true);
+    expect(getLocationById("us-ny-nyc")?.usLocal).toBe("nyc");
+    expect(getLocationById("us-ny-yonkers")?.usLocal).toBe("yonkers");
+  });
+
+  it("includes NYC local tax in compare income tax so net adds up", () => {
+    const comparison = compareTakeHome({
+      salary: 80000,
+      currency: "USD",
+      from: "us-ny",
+      to: ["us-ny-nyc"],
+    });
+    const nyc = comparison.rows.find((row) => row.location.id === "us-ny-nyc")!;
+    expect(nyc.local.incomeTax).toBeGreaterThan(comparison.start.local.incomeTax);
+    expect(nyc.local.net).toBeCloseTo(nyc.local.gross - nyc.local.totalDeductions, 6);
+  });
+
+  it("labels Quebec social contributions as QPP, QPIP and EI", () => {
+    const comparison = compareTakeHome({
+      salary: 80000,
+      currency: "CAD",
+      from: "ca-qc",
+      to: ["ca-on"],
+    });
+    expect(comparison.start.socialLabel).toBe("QPP, QPIP & EI");
+    expect(comparison.rows[1]?.socialLabel).toBe("CPP & EI Contributions");
   });
 
   it("highlights the highest converted net among mixed currencies", () => {

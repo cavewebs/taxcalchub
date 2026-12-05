@@ -70,7 +70,7 @@ export default function TakeHomePayCalculator() {
   );
 
   const symbol = country.currencySymbol;
-  const socialLabel = country.socialSecurityLabel;
+  const socialLabel = result?.socialSecurityLabel ?? country.socialSecurityLabel;
 
   return (
     <CalculatorCard>

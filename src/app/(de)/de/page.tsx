@@ -38,7 +38,7 @@ const tools = [
     href: "/de/brutto-netto-rechner/leitfaden",
     title: "Leitfaden Gehalt",
     note: "EStG / SV",
-    body: "Grundfreibetrag, Sozialversicherung, Kirchensteuer nach Bundesland, was Steuerklasse II–VI hier noch nicht kann.",
+    body: "Grundfreibetrag nach § 32a, Sozialversicherung, Kirchensteuer, Solidaritätszuschlag, Steuerklasse I–VI.",
   },
   {
     href: "/de/ust-rechner",

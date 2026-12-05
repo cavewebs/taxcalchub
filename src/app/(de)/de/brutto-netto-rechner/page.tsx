@@ -49,7 +49,7 @@ const faqs = [
   {
     question: "Welche Steuerklasse steckt im Rechner?",
     answer:
-      "Das Jahresmodell entspricht am ehesten Steuerklasse I (ledig, ohne Kinderfreibetrag in der Lohnsteuer). Steuerklasse II bis VI braucht den amtlichen Programmablaufplan des BMF. Den bilden wir in dieser Fassung nicht nach.",
+      "Steuerklasse I ist der Standard. II zieht den Entlastungsbetrag von 4.260 € ab, III splittet, IV entspricht I für einen Alleinverdiener. V und VI sind Näherungen ohne den Partnerlohn (kein Grundfreibetrag; VI ohne Werbungskostenpauschale).",
   },
   {
     question: "Wie wird die Kirchensteuer gerechnet?",

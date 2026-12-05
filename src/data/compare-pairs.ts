@@ -27,7 +27,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
     slug: "alabama-new-york",
     title: "Alabama vs New York Take-Home 2026",
     description:
-      "Compare take-home pay in Alabama and New York on the same gross salary. Federal plus 2025 state wage tax, with New York City local tax called out separately.",
+      "Compare take-home pay in Alabama and New York on the same gross salary. Federal plus 2026 state wage tax. NYC and Yonkers are separate New York options.",
     h1: "Alabama vs New York take-home pay",
     intro:
       "Same gross salary, two US states. Alabama has a low flat-style wage tax; New York taxes wages more heavily at state level. New York City local income tax is not in these figures.",
@@ -78,7 +78,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       {
         question: "Why might a New York City job look better here than it pays?",
         answer:
-          "City residents pay New York City local income tax on top of state tax. That local tax is not modelled, so the New York take-home is an upstate / non-city figure.",
+          "The New York row is New York State only. Add New York City or Yonkers as a location (or pick NYC / Yonkers on the New York salary page) to include the city tax.",
       },
       {
         question: "Can I add another state to New York vs DC?",

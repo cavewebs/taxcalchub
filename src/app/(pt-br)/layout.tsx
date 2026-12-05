@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import Document from "@/components/Document";
+import { siteVerificationMetadata } from "@/lib/site-verification";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
   },
   robots: { index: true, follow: true },
+  ...siteVerificationMetadata(),
 };
 
 export const viewport: Viewport = {

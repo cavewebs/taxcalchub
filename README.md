@@ -90,15 +90,59 @@ npm run lint
 ## Project structure
 
 ```
-src/app/                      Pages (App Router), sitemap, privacy, terms
+src/app/                      Pages (App Router), sitemap, robots, privacy, terms
 src/components/               Header, footer, shared UI
 src/components/calculators/   Client-side calculator forms
 src/data/                     Rate tables
-src/lib/                      Tax, VAT, sales-tax, and rate helpers
-public/                       Static files (robots.txt)
+src/lib/                      Tax, VAT, sales-tax, IndexNow, and rate helpers
+scripts/                      CLI (IndexNow submit)
+public/                       Static files, IndexNow key
 ```
 
 `next.config.ts` also sets `trailingSlash: true` and `images.unoptimized: true` for the static export.
+
+## IndexNow, Bing, and webmaster tools
+
+Production deploys ping [IndexNow](https://www.indexnow.org/documentation) so Bing (and other IndexNow engines) can recrawl changed pages without waiting for a sitemap fetch.
+
+- Host: `www.taxcalcbase.com`
+- Key file (public on purpose): `https://www.taxcalcbase.com/d7f51bbd9031008bfd13a9431c949c31.txt`
+- Config: `INDEXNOW_KEY` in `src/lib/indexnow.ts`, same value in `public/<key>.txt`
+
+After each successful Vercel **Production** deployment, `.github/workflows/indexnow.yml` fetches the live sitemap, diffs `loc`/`lastmod` against the previous snapshot (GitHub Actions cache), and POSTs new or changed URLs to `https://api.indexnow.org/indexnow` in batches of at most 10,000. It checks that the key file returns HTTP 200 before submitting. Sitemap `lastmod` values are data or copy dates (`src/lib/sitemap-dates.ts`), not build time, so the diff stays meaningful.
+
+### Manual / full submit
+
+Once the key file is live on production:
+
+```bash
+npm run indexnow
+npm run indexnow -- --full
+```
+
+`--full` submits every URL in the live sitemap. The GitHub Action has the same option: Actions → IndexNow → Run workflow → tick **Submit every URL in the live sitemap**.
+
+Local runs write `.indexnow-state.json` (gitignored). CI restores that snapshot from cache.
+
+Response codes the script logs: 200/202 accepted, 403 key invalid, 422 host mismatch, 429 rate limited (backoff).
+
+### Owner: Bing, Yandex, Google verification
+
+`robots.txt` already lists `Sitemap: https://www.taxcalcbase.com/sitemap.xml` and allows Bingbot.
+
+Set these on the Vercel project (Production) if you want the matching meta tags. They are inlined at build time and omitted when empty:
+
+| Env var | Meta tag |
+| --- | --- |
+| `NEXT_PUBLIC_BING_SITE_VERIFICATION` | `msvalidate.01` |
+| `NEXT_PUBLIC_YANDEX_VERIFICATION` | `yandex-verification` |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | `google-site-verification` |
+
+Bing Webmaster: import the site from Google Search Console, or add `www.taxcalcbase.com`, paste the Bing verification code into `NEXT_PUBLIC_BING_SITE_VERIFICATION`, redeploy, then confirm. After the IndexNow key file is 200, run a full submit once.
+
+Yandex Webmaster: add `https://www.taxcalcbase.com/`, choose the HTML meta tag method, put the code in `NEXT_PUBLIC_YANDEX_VERIFICATION`, redeploy, then confirm.
+
+Google Search Console: only needed if the property is not verified yet; same pattern with `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`.
 
 ## Contributing
 

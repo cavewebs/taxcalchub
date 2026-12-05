@@ -37,6 +37,11 @@ About / methodology: https://www.taxcalcbase.com/about/
 ## Comparison tables
 
 - https://www.taxcalcbase.com/compare/salary/
+- https://www.taxcalcbase.com/compare/salary/alabama-new-york/
+- https://www.taxcalcbase.com/compare/salary/new-york-dc/
+- https://www.taxcalcbase.com/compare/salary/germany-france/
+- https://www.taxcalcbase.com/compare/salary/germany-uk/
+- https://www.taxcalcbase.com/compare/salary/uk-france/
 - https://www.taxcalcbase.com/compare/vat-rates/
 - https://www.taxcalcbase.com/compare/us-sales-tax/
 

@@ -144,6 +144,9 @@ export default function SalaryIndexPage() {
           <Link href="/salary/salary-after-tax" className="text-primary hover:underline">
             Open the salary calculator →
           </Link>
+          <Link href="/compare/salary" className="text-primary hover:underline">
+            Compare take-home across locations →
+          </Link>
           <Link href="/guides" className="text-primary hover:underline">
             Read the income tax guides →
           </Link>

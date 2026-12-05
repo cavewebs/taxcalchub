@@ -37,7 +37,7 @@ const plates = [
     label: "Reference",
     count: `${siteStats.guides} guides · 3 tables`,
     links: [
-      { name: "Salary comparison", href: "/compare/salary" },
+      { name: "Take-home comparison", href: "/compare/salary" },
       { name: "VAT rates comparison", href: "/compare/vat-rates" },
       { name: "US sales tax comparison", href: "/compare/us-sales-tax" },
       { name: "Salary tax guides", href: "/guides" },

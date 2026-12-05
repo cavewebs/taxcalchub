@@ -19,8 +19,8 @@ Canonical host: https://www.taxcalcbase.com/ (www, trailing slash). Full page li
 
 - [About and sources](https://www.taxcalcbase.com/about/): methodology, tax authorities and how often rates are reviewed.
 - [VAT rates by country](https://www.taxcalcbase.com/tax/vat-rates/): standard and reduced VAT/GST rates for 26 countries.
-- [Compare](https://www.taxcalcbase.com/compare/): salary, VAT and US sales tax tables.
-- [Salary comparison](https://www.taxcalcbase.com/compare/salary/): take-home pay sample across countries.
+- [Compare](https://www.taxcalcbase.com/compare/): take-home pay, VAT and US sales tax.
+- [Take-home comparison](https://www.taxcalcbase.com/compare/salary/): enter a salary and compare US states and countries. FX: ECB euro reference rates, 4 December 2026.
 - [VAT rates comparison](https://www.taxcalcbase.com/compare/vat-rates/): sortable table of all 26 rates.
 - [US sales tax comparison](https://www.taxcalcbase.com/compare/us-sales-tax/): sortable table and map for 50 states and DC.
 - [Freelance rates by role](https://www.taxcalcbase.com/freelance/freelance-rate/): average hourly benchmarks for 15 roles.

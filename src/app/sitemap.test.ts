@@ -19,6 +19,8 @@ describe("sitemap", () => {
     expect(urls).toContain("https://www.taxcalcbase.com/compare/salary/");
     expect(urls).toContain("https://www.taxcalcbase.com/freelance/freelance-rate/");
     expect(urls).toContain("https://www.taxcalcbase.com/salary/salary-after-tax/us/california/");
+    expect(urls).toContain("https://www.taxcalcbase.com/compare/salary/alabama-new-york/");
+    expect(urls).toContain("https://www.taxcalcbase.com/compare/salary/germany-uk/");
   });
 
   it("includes privacy and terms as their own URLs", () => {

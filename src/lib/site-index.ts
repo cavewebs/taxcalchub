@@ -4,6 +4,7 @@ import { usStates } from "@/data/us-states";
 import { usStateTaxes } from "@/data/us-state-tax";
 import { canadaProvinces } from "@/data/canada-provinces";
 import { freelanceRoles } from "@/data/freelance-roles";
+import { COMPARE_PAIRS, comparePairLabel } from "@/data/compare-pairs";
 
 export interface SiteEntry {
   title: string;
@@ -130,11 +131,17 @@ export const guides: SiteEntry[] = [
 
 export const comparisons: SiteEntry[] = [
   {
-    title: "Salary Comparison",
+    title: "Take-home pay comparison",
     href: "/compare/salary",
     group: "Compare",
-    note: "Take-home by country",
+    note: "US states and countries",
   },
+  ...COMPARE_PAIRS.map((pair) => ({
+    title: `${comparePairLabel(pair)} take-home`,
+    href: `/compare/salary/${pair.slug}`,
+    group: "Compare",
+    note: `${pair.query.salary.toLocaleString("en-GB")} ${pair.query.currency}`,
+  })),
   {
     title: "VAT Rates Comparison",
     href: "/compare/vat-rates",

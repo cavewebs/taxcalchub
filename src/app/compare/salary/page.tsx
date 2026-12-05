@@ -1,122 +1,54 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
-import { ComparisonTable } from "@/components/comparison/ComparisonTable";
-import { countries } from "@/data/countries";
-import { usStateTaxes } from "@/data/us-state-tax";
-import { vatRates } from "@/data/vat-rates";
-import { freelanceRoles } from "@/data/freelance-roles";
+import TakeHomeCompare from "@/components/compare/TakeHomeCompare";
+import { COMPARE_PAIRS, comparePairLabel } from "@/data/compare-pairs";
+import { FX_DATE_LABEL, FX_SOURCE_LABEL } from "@/data/fx-rates";
 import { pageMetadata } from "@/lib/seo";
-import { calculateSalaryBreakdown } from "@/lib/salary";
-
-const usWageStates = usStateTaxes.filter((s) => s.taxesWages);
-
-// Sample salary amount
-const sampleGross = 50000;
-
-function buildComparisonRow(
-  country: typeof countries[number],
-  stateCode?: string
-) {
-  const result = calculateSalaryBreakdown(country, sampleGross, {
-    stateCode,
-  });
-  const vatInfo = vatRates.find((v) => v.slug === country.slug);
-  const incomeTax = result.federalTax ?? result.incomeTax - (result.stateTax ?? 0);
-
-  return {
-    country: result.stateName ? `${country.name} · ${result.stateName}` : country.name,
-    countrySlug: country.slug,
-    currency: country.currency,
-    currencySymbol: country.currencySymbol,
-    gross: sampleGross,
-    taxable: result.taxable,
-    tax: incomeTax,
-    stateTax: result.stateTax ?? 0,
-    net: result.net,
-    effectiveRate: Math.round(result.effectiveRate * 10) / 10,
-    marginalBracket: result.taxBracketLabel ?? "—",
-    vatStandardRate: vatInfo ? vatInfo.standardRate : 0,
-    vatReducedRates: vatInfo ? vatInfo.reducedRates : [],
-    stateName: result.stateName,
-  };
-}
-
-// Build comparison data for UK, US, France + first 3 US states
-const comparisonData = [
-  ...["uk", "us", "france"].map((slug) => buildComparisonRow(countries.find((c) => c.slug === slug)!)),
-  ...usWageStates.slice(0, 3).map((s) => buildComparisonRow(countries.find((c) => c.slug === "us")!, s.slug)),
-];
-
-// Build table columns
-const columns = [
-  {
-    key: "country",
-    header: "Country/State",
-    sortable: true,
-    align: "left" as const,
-  },
-  {
-    key: "gross",
-    header: "Gross",
-    sortable: true,
-    align: "right" as const,
-    className: "text-right",
-  },
-  {
-    key: "tax",
-    header: "Tax",
-    sortable: true,
-    align: "right" as const,
-    className: "text-right",
-  },
-  {
-    key: "stateTax",
-    header: "State Tax",
-    sortable: true,
-    align: "right" as const,
-    className: "text-right",
-  },
-  {
-    key: "net",
-    header: "Take-Home",
-    sortable: true,
-    align: "right" as const,
-    className: "text-right",
-  },
-  {
-    key: "effectiveRate",
-    header: "Effective Rate",
-    sortable: true,
-    align: "center" as const,
-  },
-  {
-    key: "marginalBracket",
-    header: "Marginal Bracket",
-    sortable: true,
-    align: "left" as const,
-  },
-  {
-    key: "vatStandardRate",
-    header: "VAT Standard",
-    sortable: true,
-    align: "center" as const,
-  },
-];
+import { COMPARE_QUERY_DEFAULTS, compareHref } from "@/lib/take-home-compare";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Salary Comparison 2026",
+  title: "Compare Take-Home Pay 2026",
   description:
-    "Compare net salary after tax across countries and US states at a $50,000 sample. Figures come from the same 2026 calculator used on each country page.",
+    "Compare net salary after tax across US states and countries. Enter a gross salary, add locations, and share the URL. Figures use the same 2026 tax engines as the country calculators.",
   path: "/compare/salary",
 });
 
 const breadcrumbItems = [
   { label: "Home", href: "/" },
   { label: "Compare", href: "/compare" },
-  { label: "Salary Comparison" },
+  { label: "Take-home pay" },
+];
+
+const faqs = [
+  {
+    question: "How does the take-home comparison work?",
+    answer:
+      "You enter one gross annual salary and a display currency. Each location converts that amount into local currency, runs the same salary-after-tax engine as the country and US state calculators, then converts net pay back so you can line the results up.",
+  },
+  {
+    question: "Can I mix US states and countries?",
+    answer:
+      "Yes. Start in Alabama and add New York, DC, Germany, or any other supported location. Remove a location with the button on its chip.",
+  },
+  {
+    question: "Is this a cost-of-living comparison?",
+    answer:
+      "No. Only income tax, state or provincial wage tax where modelled, and employee social contributions. Rent, childcare, and health insurance premiums are not included.",
+  },
+  {
+    question: "Where do the exchange rates come from?",
+    answer: `The table is ${FX_SOURCE_LABEL} for ${FX_DATE_LABEL}, stored in the site. Amounts convert through the euro. They are not live market quotes.`,
+  },
+  {
+    question: "Does New York include New York City tax?",
+    answer:
+      "No. New York State wage tax is included. New York City and Yonkers local income tax are not, so a city resident keeps less than the New York row.",
+  },
 ];
 
 export default function SalaryComparisonPage() {
@@ -126,61 +58,61 @@ export default function SalaryComparisonPage() {
       <main id="main" className="mx-auto max-w-6xl px-4 py-8">
         <Breadcrumbs items={breadcrumbItems} />
 
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Salary Comparison
+        <div className="mb-8 max-w-[68ch]">
+          <h1 className="text-3xl font-bold tracking-[-0.02em] text-foreground">
+            Compare take-home pay
           </h1>
-          <p className="text-muted-foreground">
-            Compare net salary, tax brackets, VAT rates across multiple countries
-            and US states. Current 2026 tax rates.
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+            Enter a salary, pick a starting location, then add US states
+            (including DC) and countries. The default is $80,000 from Alabama to
+            New York and DC. Tax only, not cost of living.
           </p>
         </div>
 
-        {/* Comparison table */}
-        {comparisonData.length > 0 && (
-          <div className="overflow-x-auto rounded border border-border">
-            <ComparisonTable
-              data={comparisonData}
-              columns={columns}
-              caption={
-                "Sample: 50,000 units of each country's currency, using the same salary engine as the country pages. " +
-                "VAT rates shown are standard rates. State tax uses 2025 single-filer tables where the state taxes wages."
-              }
-            />
-          </div>
-        )}
+        <TakeHomeCompare initialQuery={COMPARE_QUERY_DEFAULTS} />
 
-        {/* Freelance earnings comparison */}
-        {freelanceRoles.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-xl font-semibold text-foreground mb-3">
-              Freelance Earnings Comparison
-            </h2>
-            <p className="text-muted-foreground mb-4">
-              Compare typical freelance role earnings after tax across different countries:
-            </p>
-            <div className="grid grid-cols-2 gap-4">
-              {freelanceRoles.slice(0, 4).map((role) => (
-                <div
-                  key={role.slug}
-                  className="rounded border border-border p-4 hover:bg-muted/50 transition-colors"
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink">
+            Ready-made comparisons
+          </h2>
+          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+            Indexable snapshots for common moves. Each page uses the same engine
+            and can be customised.
+          </p>
+          <ul className="mt-4 border-t border-[#e5e5e5]">
+            {COMPARE_PAIRS.map((pair) => (
+              <li key={pair.slug} className="border-b border-[#e5e5e5]">
+                <Link
+                  href={`/compare/salary/${pair.slug}`}
+                  className="group flex items-baseline justify-between gap-3 py-3 transition-[padding] duration-150 hover:pl-1.5"
                 >
-                  <h3 className="font-medium text-foreground mb-1">
-                    {role.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {role.description}
-                  </p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
-                    Typical rate: ${role.avgHourlyRate}/hr (${role.avgDayRate}/day)
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                  <span>
+                    <span className="block text-[15px] font-medium text-ink group-hover:text-primary">
+                      {comparePairLabel(pair)}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                      {pair.query.salary.toLocaleString("en-GB")} {pair.query.currency}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">
+            <Link
+              href={compareHref(COMPARE_QUERY_DEFAULTS)}
+              className="text-primary hover:underline"
+            >
+              Open the default Alabama / New York / DC comparison
+            </Link>
+          </p>
+        </section>
 
-        <SiloLinks currentPath="/compare/salary" />
+        <FAQSection faqs={faqs} />
+        <SiloLinks silo="salary" currentPath="/compare/salary" />
       </main>
       <SiteFooter />
     </>

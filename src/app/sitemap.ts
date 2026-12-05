@@ -4,6 +4,7 @@ import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
 import { usStateTaxes } from "@/data/us-state-tax";
 import { freelanceRoles } from "@/data/freelance-roles";
+import { COMPARE_PAIRS } from "@/data/compare-pairs";
 import { buildCanonical } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -62,6 +63,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const comparePages: MetadataRoute.Sitemap = [
     entry("/compare", "monthly", 0.7),
     entry("/compare/salary", "monthly", 0.8),
+    ...COMPARE_PAIRS.map((pair) =>
+      entry(`/compare/salary/${pair.slug}`, "monthly", 0.7)
+    ),
     entry("/compare/vat-rates", "monthly", 0.8),
     entry("/compare/us-sales-tax", "monthly", 0.8),
   ];

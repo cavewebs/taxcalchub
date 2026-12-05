@@ -109,7 +109,9 @@ Production deploys ping [IndexNow](https://www.indexnow.org/documentation) so Bi
 - Key file (public on purpose): `https://www.taxcalcbase.com/d7f51bbd9031008bfd13a9431c949c31.txt`
 - Config: `INDEXNOW_KEY` in `src/lib/indexnow.ts`, same value in `public/<key>.txt`
 
-After each successful Vercel **Production** deployment, `.github/workflows/indexnow.yml` fetches the live sitemap, diffs `loc`/`lastmod` against the previous snapshot (GitHub Actions cache), and POSTs new or changed URLs to `https://api.indexnow.org/indexnow` in batches of at most 10,000. It checks that the key file returns HTTP 200 before submitting. Sitemap `lastmod` values are data or copy dates (`src/lib/sitemap-dates.ts`), not build time, so the diff stays meaningful.
+After each successful Vercel **Production** deployment, `.github/workflows/indexnow.yml` fetches the live sitemap, diffs `loc`/`lastmod` against the previous snapshot, and POSTs new or changed URLs to `https://api.indexnow.org/indexnow` in batches of at most 10,000. It checks that the key file returns HTTP 200 before submitting. A 403 is retried at 30s, 60s, then 120s (IndexNow sometimes rejects a brand-new key for a short window); a 403 after that fails the job. Sitemap `lastmod` values are data or copy dates (`src/lib/sitemap-dates.ts`), not build time, so the diff stays meaningful.
+
+The snapshot is a workflow artifact named `indexnow-state`, not `actions/cache`. `deployment_status` is not tied to a branch or tag ref, so cache restore/save is rejected. Each successful run uploads the artifact; the next run downloads the newest unexpired one. If none exists, the script **seeds** the live sitemap as already submitted and POSTs nothing. Use `--full` only when you intend a mass submit. The first production run after this wiring treated a missing snapshot as “submit everything”; that POSTed 275 URLs, got 403, and a manual POST a minute later returned 200. Do not repeat that.
 
 ### Manual / full submit
 
@@ -122,9 +124,9 @@ npm run indexnow -- --full
 
 `--full` submits every URL in the live sitemap. The GitHub Action has the same option: Actions → IndexNow → Run workflow → tick **Submit every URL in the live sitemap**.
 
-Local runs write `.indexnow-state.json` (gitignored). CI restores that snapshot from cache.
+Local runs write `.indexnow-state.json` (gitignored). CI restores that file from the last successful run's artifact. A local run with no snapshot also seeds (0 URLs POSTed) unless you pass `--full`.
 
-Response codes the script logs: 200/202 accepted, 403 key invalid, 422 host mismatch, 429 rate limited (backoff).
+Response codes the script logs: 200/202 accepted, 403 key invalid (retried 30s/60s/120s), 422 host mismatch, 429 rate limited (backoff).
 
 ### Owner: Bing, Yandex, Google verification
 
@@ -138,7 +140,7 @@ Set these on the Vercel project (Production) if you want the matching meta tags.
 | `NEXT_PUBLIC_YANDEX_VERIFICATION` | `yandex-verification` |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | `google-site-verification` |
 
-Bing Webmaster: import the site from Google Search Console, or add `www.taxcalcbase.com`, paste the Bing verification code into `NEXT_PUBLIC_BING_SITE_VERIFICATION`, redeploy, then confirm. After the IndexNow key file is 200, run a full submit once.
+Bing Webmaster: import the site from Google Search Console, or add `www.taxcalcbase.com`, paste the Bing verification code into `NEXT_PUBLIC_BING_SITE_VERIFICATION`, redeploy, then confirm. After the IndexNow key file is 200, a missing snapshot seeds the live sitemap as already submitted. Use a full submit only when you need every URL notified again.
 
 Yandex Webmaster: add `https://www.taxcalcbase.com/`, choose the HTML meta tag method, put the code in `NEXT_PUBLIC_YANDEX_VERIFICATION`, redeploy, then confirm.
 

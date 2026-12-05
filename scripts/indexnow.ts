@@ -6,20 +6,18 @@ import {
   INDEXNOW_SITEMAP_URL,
   chunkUrls,
   describeIndexNowStatus,
-  diffSitemap,
   indexNowPayload,
-  isIndexNowRetryable,
+  indexNowRetryDelayMs,
   isIndexNowSuccess,
   parseSitemapXml,
+  planIndexNowSubmit,
   stateFromEntries,
   type IndexNowState,
-  type SitemapEntry,
 } from "../src/lib/indexnow";
 
 const STATE_PATH = process.env.INDEXNOW_STATE_PATH ?? ".indexnow-state.json";
 const KEY_RETRIES = 6;
 const KEY_RETRY_MS = 10_000;
-const SUBMIT_RETRIES = 4;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,9 +70,9 @@ async function verifyKeyFile(): Promise<void> {
 }
 
 async function submitBatch(urlList: string[]): Promise<number> {
-  let delay = 4000;
+  let failureIndex = 0;
   let lastStatus = 0;
-  for (let attempt = 1; attempt <= SUBMIT_RETRIES; attempt += 1) {
+  for (;;) {
     const response = await fetch(INDEXNOW_ENDPOINT, {
       method: "POST",
       headers: {
@@ -89,18 +87,14 @@ async function submitBatch(urlList: string[]): Promise<number> {
       `POST ${INDEXNOW_ENDPOINT} (${urlList.length} URLs) → ${lastStatus} ${note}`
     );
     if (isIndexNowSuccess(lastStatus)) return lastStatus;
-    if (lastStatus === 403 || lastStatus === 422) {
-      throw new Error(`IndexNow rejected the request: ${note} (${lastStatus})`);
+    const delay = indexNowRetryDelayMs(lastStatus, failureIndex);
+    if (delay == null) {
+      throw new Error(`IndexNow submit failed: ${note} (${lastStatus})`);
     }
-    if (isIndexNowRetryable(lastStatus) && attempt < SUBMIT_RETRIES) {
-      console.log(`Backing off ${delay / 1000}s (429/5xx)`);
-      await sleep(delay);
-      delay *= 2;
-      continue;
-    }
-    throw new Error(`IndexNow submit failed: ${note} (${lastStatus})`);
+    console.log(`Backing off ${delay / 1000}s (${note}, retry ${failureIndex + 1})`);
+    await sleep(delay);
+    failureIndex += 1;
   }
-  throw new Error(`IndexNow submit failed: ${lastStatus}`);
 }
 
 async function main(): Promise<void> {
@@ -118,22 +112,29 @@ async function main(): Promise<void> {
   console.log(`Sitemap ${INDEXNOW_SITEMAP_URL}: ${current.length} URLs`);
 
   const previous = full ? null : loadState(STATE_PATH);
-  const changed: SitemapEntry[] = full ? current : diffSitemap(current, previous);
-  const urls = changed.map((entry) => entry.loc);
+  const plan = planIndexNowSubmit(current, previous, full);
 
-  if (urls.length === 0) {
+  if (plan.mode === "seed") {
+    saveState(STATE_PATH, stateFromEntries(current));
+    console.log(
+      `No previous snapshot; seeded ${current.length} live sitemap URLs as already submitted (0 POSTed). Use --full to submit every URL.`
+    );
+    return;
+  }
+
+  if (plan.urls.length === 0) {
     console.log("No new or changed URLs; nothing to submit.");
     saveState(STATE_PATH, stateFromEntries(current));
     return;
   }
 
   console.log(
-    full
-      ? `Full submit of ${urls.length} URLs`
-      : `Submitting ${urls.length} new/changed URLs`
+    plan.mode === "full"
+      ? `Full submit of ${plan.urls.length} URLs`
+      : `Submitting ${plan.urls.length} new/changed URLs`
   );
 
-  for (const batch of chunkUrls(urls)) {
+  for (const batch of chunkUrls(plan.urls)) {
     await submitBatch(batch);
   }
 

@@ -28,4 +28,27 @@ describe("locale number formatting", () => {
     expect(formatLocalePercent(19, "de")).toMatch(/19,0/);
     expect(formatLocalePercent(17, "en")).toMatch(/17.0/);
   });
+
+  it.each(["fr", "es-ES", "it", "nl", "pl"] as const)(
+    "formats %s with a decimal comma",
+    (locale) => {
+      const number = formatLocaleNumber(1234.56, locale);
+      expect(number).toMatch(/234,56$/);
+      expect(number).not.toMatch(/1,234\.56/);
+      expect(formatLocalePercent(20, locale)).toMatch(/20,0/);
+    }
+  );
+
+  it("formats Mexican Spanish with a decimal point and peso", () => {
+    expect(formatLocaleNumber(1234.56, "es-MX")).toBe("1,234.56");
+    const money = formatLocaleMoney(1234.56, "es-MX", "MXN");
+    expect(money).toMatch(/1,234.56/);
+  });
+
+  it("formats Japanese yen without fraction digits", () => {
+    expect(formatLocaleNumber(1234.56, "ja")).toBe("1,234.56");
+    expect(formatLocaleMoney(400000, "ja", "JPY")).toMatch(/400,000/);
+    expect(formatLocaleMoney(400000, "ja", "JPY")).not.toMatch(/400,000\./);
+    expect(formatLocalePercent(10, "ja")).toMatch(/10.0/);
+  });
 });

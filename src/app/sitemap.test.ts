@@ -28,7 +28,7 @@ describe("sitemap", () => {
     expect(urls).toContain("https://www.taxcalcbase.com/terms/");
   });
 
-  it("includes localised pt-BR and de pages", () => {
+  it("includes localised pt-BR, de and the new locale hubs", () => {
     expect(urls).toContain("https://www.taxcalcbase.com/pt-br/");
     expect(urls).toContain("https://www.taxcalcbase.com/pt-br/salario-liquido/");
     expect(urls).toContain("https://www.taxcalcbase.com/pt-br/salario-liquido/guia/");
@@ -39,6 +39,21 @@ describe("sitemap", () => {
     expect(urls).toContain("https://www.taxcalcbase.com/de/brutto-netto-rechner/leitfaden/");
     expect(urls).toContain("https://www.taxcalcbase.com/de/ust-rechner/");
     expect(urls).toContain("https://www.taxcalcbase.com/de/ust-rechner/leitfaden/");
+    expect(urls).toContain("https://www.taxcalcbase.com/fr/");
+    expect(urls).toContain("https://www.taxcalcbase.com/fr/salaire-brut-net/");
+    expect(urls).toContain("https://www.taxcalcbase.com/fr/tva/");
+    expect(urls).toContain("https://www.taxcalcbase.com/es/sueldo-neto/");
+    expect(urls).toContain("https://www.taxcalcbase.com/es/iva/");
+    expect(urls).toContain("https://www.taxcalcbase.com/es-mx/sueldo-neto/");
+    expect(urls).toContain("https://www.taxcalcbase.com/es-mx/iva/");
+    expect(urls).toContain("https://www.taxcalcbase.com/it/stipendio-netto/");
+    expect(urls).toContain("https://www.taxcalcbase.com/it/iva/");
+    expect(urls).toContain("https://www.taxcalcbase.com/nl/bruto-netto/");
+    expect(urls).toContain("https://www.taxcalcbase.com/nl/btw/");
+    expect(urls).toContain("https://www.taxcalcbase.com/pl/brutto-netto/");
+    expect(urls).toContain("https://www.taxcalcbase.com/pl/vat/");
+    expect(urls).toContain("https://www.taxcalcbase.com/ja/tedori/");
+    expect(urls).toContain("https://www.taxcalcbase.com/ja/shohizei/");
   });
 
   it("emits reciprocal hreflang on clustered URLs", () => {

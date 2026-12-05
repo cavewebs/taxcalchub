@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clusterForPath, GERMAN_STATES, PAGE_CLUSTERS } from "./locale-routes";
+import { clusterForPath, GERMAN_STATES, LOCALES, PAGE_CLUSTERS } from "./locale-routes";
+import { LOCALE_SITES } from "./locale-sites";
 import { buildCanonical, hreflangMapForPath } from "@/lib/seo";
 
 describe("PAGE_CLUSTERS hreflang", () => {
@@ -37,6 +38,42 @@ describe("PAGE_CLUSTERS hreflang", () => {
   it("resolves clusters from trailing-slash paths", () => {
     expect(clusterForPath("/pt-br/salario-liquido/")?.id).toBe("br-salary");
     expect(clusterForPath("/de/brutto-netto-rechner")?.id).toBe("de-salary");
+    expect(clusterForPath("/fr/salaire-brut-net/")?.id).toBe("fr-salary");
+    expect(clusterForPath("/es-mx/sueldo-neto")?.id).toBe("mx-salary");
+    expect(clusterForPath("/ja/tedori/")?.id).toBe("ja-salary");
+  });
+
+  it("keeps Spain and Mexico in separate hreflang clusters", () => {
+    const spain = hreflangMapForPath("/es/sueldo-neto");
+    const mexico = hreflangMapForPath("/es-mx/sueldo-neto");
+    expect(spain).toMatchObject({
+      en: "https://www.taxcalcbase.com/salary/salary-after-tax/spain/",
+      "es-ES": "https://www.taxcalcbase.com/es/sueldo-neto/",
+    });
+    expect(spain).not.toHaveProperty("es-MX");
+    expect(mexico).toMatchObject({
+      en: "https://www.taxcalcbase.com/salary/salary-after-tax/mexico/",
+      "es-MX": "https://www.taxcalcbase.com/es-mx/sueldo-neto/",
+    });
+    expect(mexico).not.toHaveProperty("es-ES");
+  });
+
+  it("does not ship Swiss French or Quebec as live locales", () => {
+    expect(LOCALES).not.toContain("fr-CH");
+    expect(LOCALES).not.toContain("fr-CA");
+    expect(PAGE_CLUSTERS.flatMap((cluster) => Object.values(cluster.pages))).not.toEqual(
+      expect.arrayContaining(["/fr-ch", "/fr-ca"])
+    );
+  });
+
+  it("points every new-locale site path at a cluster", () => {
+    for (const site of Object.values(LOCALE_SITES)) {
+      expect(clusterForPath(site.paths.home)?.id).toBe("home");
+      expect(clusterForPath(site.paths.salary)).toBeDefined();
+      expect(clusterForPath(site.paths.salaryGuide)).toBeDefined();
+      expect(clusterForPath(site.paths.vat)).toBeDefined();
+      expect(clusterForPath(site.paths.vatGuide)).toBeDefined();
+    }
   });
 });
 

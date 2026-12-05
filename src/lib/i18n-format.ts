@@ -4,6 +4,13 @@ const INTL: Record<Locale, string> = {
   en: "en-GB",
   "pt-BR": "pt-BR",
   de: "de-DE",
+  fr: "fr-FR",
+  "es-ES": "es-ES",
+  "es-MX": "es-MX",
+  it: "it-IT",
+  nl: "nl-NL",
+  pl: "pl-PL",
+  ja: "ja-JP",
 };
 
 export function formatLocaleNumber(
@@ -25,8 +32,8 @@ export function formatLocaleMoney(
   return new Intl.NumberFormat(INTL[locale], {
     style: "currency",
     currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: currency === "JPY" ? 0 : 2,
+    maximumFractionDigits: currency === "JPY" ? 0 : 2,
   }).format(amount);
 }
 

@@ -2,6 +2,24 @@
 
 import { useEffect, useState } from "react";
 
+const COPIED_BY_LANG: Record<string, string> = {
+  en: "Copied",
+  "pt-BR": "Copiado",
+  de: "Kopiert",
+  fr: "Copié",
+  "es-ES": "Copiado",
+  "es-MX": "Copiado",
+  it: "Copiato",
+  nl: "Gekopieerd",
+  pl: "Skopiowano",
+  ja: "コピーしました",
+};
+
+function copiedLabel() {
+  if (typeof document === "undefined") return COPIED_BY_LANG.en;
+  return COPIED_BY_LANG[document.documentElement.lang] ?? COPIED_BY_LANG.en;
+}
+
 export default function CopyLink({ label = "Copy link" }: { label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -28,7 +46,7 @@ export default function CopyLink({ label = "Copy link" }: { label?: string }) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
             <path d="m5 13 4 4L19 7" />
           </svg>
-          Copied
+          {copiedLabel()}
         </>
       ) : (
         <>

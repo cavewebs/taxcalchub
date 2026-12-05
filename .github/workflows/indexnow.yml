@@ -3,6 +3,11 @@
 # restore or save. The sitemap snapshot is an artifact from the last successful
 # run of this workflow (commit-free). First run with no artifact seeds the live
 # sitemap as already submitted and POSTs nothing.
+#
+# The snapshot filename is indexnow-state.json (not a dotfile). upload-artifact
+# v4+ skips hidden files by default (include-hidden-files: false); a seed of
+# .indexnow-state.json after #14 wrote the file then failed the upload, so
+# every later deploy re-seeded and never submitted diffs.
 name: IndexNow
 
 on:
@@ -32,6 +37,8 @@ jobs:
     permissions:
       contents: read
       actions: write
+    env:
+      INDEXNOW_STATE_PATH: indexnow-state.json
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -65,12 +72,10 @@ jobs:
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
             -o /tmp/indexnow-state.zip
           unzip -o /tmp/indexnow-state.zip -d .
-          test -f .indexnow-state.json
-          echo "Restored .indexnow-state.json"
+          test -s "${INDEXNOW_STATE_PATH}"
+          echo "Restored ${INDEXNOW_STATE_PATH}"
 
       - name: Submit to IndexNow
-        env:
-          INDEXNOW_STATE_PATH: .indexnow-state.json
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full }}" = "true" ]; then
             npm run indexnow -- --full
@@ -78,11 +83,20 @@ jobs:
             npm run indexnow
           fi
 
+      - name: Confirm snapshot exists
+        run: |
+          if [ ! -s "${INDEXNOW_STATE_PATH}" ]; then
+            echo "::error::${INDEXNOW_STATE_PATH} was not written; refusing to continue without a snapshot"
+            ls -la
+            exit 1
+          fi
+          echo "Snapshot $(wc -c < "${INDEXNOW_STATE_PATH}") bytes at ${INDEXNOW_STATE_PATH}"
+
       - name: Upload snapshot for the next run
         if: success()
         uses: actions/upload-artifact@v6
         with:
           name: indexnow-state
-          path: .indexnow-state.json
+          path: indexnow-state.json
           retention-days: 90
           if-no-files-found: error

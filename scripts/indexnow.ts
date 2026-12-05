@@ -1,9 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   INDEXNOW_ENDPOINT,
   INDEXNOW_KEY,
   INDEXNOW_KEY_LOCATION,
   INDEXNOW_SITEMAP_URL,
+  INDEXNOW_STATE_FILENAME,
   chunkUrls,
   describeIndexNowStatus,
   indexNowPayload,
@@ -11,11 +11,15 @@ import {
   isIndexNowSuccess,
   parseSitemapXml,
   planIndexNowSubmit,
-  stateFromEntries,
-  type IndexNowState,
+  type SitemapEntry,
 } from "../src/lib/indexnow";
+import {
+  loadIndexNowState,
+  requireIndexNowStateFile,
+  writeIndexNowState,
+} from "../src/lib/indexnow-state";
 
-const STATE_PATH = process.env.INDEXNOW_STATE_PATH ?? ".indexnow-state.json";
+const STATE_PATH = process.env.INDEXNOW_STATE_PATH ?? INDEXNOW_STATE_FILENAME;
 const KEY_RETRIES = 6;
 const KEY_RETRY_MS = 10_000;
 
@@ -27,19 +31,10 @@ function parseArgs(argv: string[]): { full: boolean } {
   return { full: argv.includes("--full") };
 }
 
-function loadState(path: string): IndexNowState | null {
-  if (!existsSync(path)) return null;
-  try {
-    const parsed = JSON.parse(readFileSync(path, "utf8")) as IndexNowState;
-    if (!parsed || typeof parsed !== "object" || !parsed.urls) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function saveState(path: string, state: IndexNowState): void {
-  writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`);
+function persist(entries: SitemapEntry[]): void {
+  writeIndexNowState(STATE_PATH, entries);
+  requireIndexNowStateFile(STATE_PATH);
+  console.log(`Wrote snapshot to ${STATE_PATH}`);
 }
 
 async function fetchText(url: string): Promise<{ status: number; body: string }> {
@@ -111,11 +106,11 @@ async function main(): Promise<void> {
   }
   console.log(`Sitemap ${INDEXNOW_SITEMAP_URL}: ${current.length} URLs`);
 
-  const previous = full ? null : loadState(STATE_PATH);
+  const previous = full ? null : loadIndexNowState(STATE_PATH);
   const plan = planIndexNowSubmit(current, previous, full);
 
   if (plan.mode === "seed") {
-    saveState(STATE_PATH, stateFromEntries(current));
+    persist(current);
     console.log(
       `No previous snapshot; seeded ${current.length} live sitemap URLs as already submitted (0 POSTed). Use --full to submit every URL.`
     );
@@ -124,7 +119,7 @@ async function main(): Promise<void> {
 
   if (plan.urls.length === 0) {
     console.log("No new or changed URLs; nothing to submit.");
-    saveState(STATE_PATH, stateFromEntries(current));
+    persist(current);
     return;
   }
 
@@ -138,8 +133,7 @@ async function main(): Promise<void> {
     await submitBatch(batch);
   }
 
-  saveState(STATE_PATH, stateFromEntries(current));
-  console.log(`Wrote snapshot to ${STATE_PATH}`);
+  persist(current);
 }
 
 main().catch((error: unknown) => {

@@ -1,10 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   INDEXNOW_BATCH_SIZE,
   INDEXNOW_HOST,
   INDEXNOW_KEY,
   INDEXNOW_KEY_LOCATION,
+  INDEXNOW_STATE_FILENAME,
   chunkUrls,
   describeIndexNowStatus,
   diffSitemap,
@@ -17,6 +20,11 @@ import {
   planIndexNowSubmit,
   stateFromEntries,
 } from "./indexnow";
+import {
+  loadIndexNowState,
+  requireIndexNowStateFile,
+  writeIndexNowState,
+} from "./indexnow-state";
 
 describe("IndexNow key", () => {
   it("is 32 hex characters and matches the public key file", () => {
@@ -155,5 +163,54 @@ describe("planIndexNowSubmit", () => {
       mode: "diff",
       urls: ["https://www.taxcalcbase.com/about/"],
     });
+  });
+});
+
+describe("IndexNow snapshot file", () => {
+  it("uses a non-hidden filename so upload-artifact will include it", () => {
+    expect(INDEXNOW_STATE_FILENAME).toBe("indexnow-state.json");
+    expect(INDEXNOW_STATE_FILENAME.startsWith(".")).toBe(false);
+  });
+
+  it("seed writes state; a later lastmod change submits 1 URL", () => {
+    const dir = mkdtempSync(join(tmpdir(), "indexnow-"));
+    const path = join(dir, INDEXNOW_STATE_FILENAME);
+    try {
+      const current = [
+        { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05" },
+        { loc: "https://www.taxcalcbase.com/about/", lastmod: "2026-01-01" },
+      ];
+      expect(planIndexNowSubmit(current, loadIndexNowState(path), false)).toEqual({
+        mode: "seed",
+        urls: [],
+      });
+      writeIndexNowState(path, current);
+      expect(existsSync(path)).toBe(true);
+      requireIndexNowStateFile(path);
+
+      const loaded = loadIndexNowState(path);
+      expect(loaded?.urls["https://www.taxcalcbase.com/"]).toBe("2026-12-05");
+      expect(planIndexNowSubmit(current, loaded, false)).toEqual({
+        mode: "diff",
+        urls: [],
+      });
+
+      const next = [
+        { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-06" },
+        { loc: "https://www.taxcalcbase.com/about/", lastmod: "2026-01-01" },
+      ];
+      expect(planIndexNowSubmit(next, loaded, false)).toEqual({
+        mode: "diff",
+        urls: ["https://www.taxcalcbase.com/"],
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails loudly when the snapshot file is missing", () => {
+    expect(() => requireIndexNowStateFile("/tmp/indexnow-missing-state.json")).toThrow(
+      /missing/
+    );
   });
 });

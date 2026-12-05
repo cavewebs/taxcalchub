@@ -54,6 +54,22 @@ describe("hreflang metadata", () => {
     expect(metadata.alternates?.languages).not.toHaveProperty("de");
   });
 
+  it("sets es_MX Open Graph locale on the Mexico salary page", () => {
+    const metadata = pageMetadata({
+      title: "Calculadora sueldo neto ISR 2026",
+      description: "ISR Anexo 8.",
+      path: "/es-mx/sueldo-neto",
+      locale: "es_MX",
+    });
+    expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/es-mx/sueldo-neto/`);
+    expect(metadata.openGraph?.locale).toBe("es_MX");
+    expect(metadata.alternates?.languages).toMatchObject({
+      "es-MX": `${SITE_URL}/es-mx/sueldo-neto/`,
+      en: `${SITE_URL}/salary/salary-after-tax/mexico/`,
+    });
+    expect(metadata.alternates?.languages).not.toHaveProperty("es-ES");
+  });
+
   it("sets a self-canonical and pt_BR Open Graph locale on the localised page", () => {
     const metadata = pageMetadata({
       title: "Calculadora de salário líquido 2026",

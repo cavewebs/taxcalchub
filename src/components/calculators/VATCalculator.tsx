@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { calculateVAT } from "@/lib/calculators";
+import type { Locale } from "@/data/locale-routes";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
 import { formatLocaleMoney, formatLocalePercent } from "@/lib/i18n-format";
 import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
@@ -17,7 +18,7 @@ interface VATCalculatorProps {
   defaultRate?: number;
   currencySymbol?: string;
   currency?: string;
-  locale?: "en" | "pt-BR" | "de";
+  locale?: Locale;
 }
 
 const COPY = {
@@ -74,6 +75,132 @@ const COPY = {
     removeNote:
       "Netto = Brutto ÷ (1 + Satz). Das ist nicht dasselbe wie den Satz vom Brutto abzuziehen.",
     copy: "Link zum Ergebnis kopieren",
+  },
+  fr: {
+    amountAdd: "Montant hors taxe",
+    amountRemove: "Montant TTC",
+    rate: "Taux de TVA (%)",
+    calculation: "Calcul",
+    add: "Ajouter la TVA à un HT",
+    remove: "Retirer la TVA d'un TTC",
+    empty: "Saisissez un montant et un taux pour voir la TVA.",
+    grossTotal: "Total TTC",
+    netAmount: "Montant HT",
+    vatAt: (rate: string) => `TVA à ${rate}`,
+    vatIs: (rate: string, vat: string) => `La TVA à ${rate} est ${vat}`,
+    grossAmount: "Montant TTC",
+    addNote: "TTC = HT × (1 + taux).",
+    removeNote:
+      "HT = TTC ÷ (1 + taux). Ce n'est pas le taux appliqué au TTC.",
+    copy: "Copier le lien du résultat",
+  },
+  "es-ES": {
+    amountAdd: "Importe sin IVA",
+    amountRemove: "Importe con IVA",
+    rate: "Tipo de IVA (%)",
+    calculation: "Cálculo",
+    add: "Sumar IVA a un importe neto",
+    remove: "Quitar IVA de un importe bruto",
+    empty: "Indique un importe y un tipo para ver el IVA.",
+    grossTotal: "Total con IVA",
+    netAmount: "Importe sin IVA",
+    vatAt: (rate: string) => `IVA al ${rate}`,
+    vatIs: (rate: string, vat: string) => `El IVA al ${rate} es ${vat}`,
+    grossAmount: "Importe con IVA",
+    addNote: "Con IVA = sin IVA × (1 + tipo).",
+    removeNote:
+      "Sin IVA = con IVA ÷ (1 + tipo). No es restar el tipo del bruto.",
+    copy: "Copiar enlace del resultado",
+  },
+  "es-MX": {
+    amountAdd: "Importe sin IVA",
+    amountRemove: "Importe con IVA",
+    rate: "Tasa de IVA (%)",
+    calculation: "Cálculo",
+    add: "Sumar IVA a un importe neto",
+    remove: "Quitar IVA de un importe con impuesto",
+    empty: "Capture un importe y una tasa para ver el IVA.",
+    grossTotal: "Total con IVA",
+    netAmount: "Importe sin IVA",
+    vatAt: (rate: string) => `IVA al ${rate}`,
+    vatIs: (rate: string, vat: string) => `El IVA al ${rate} es ${vat}`,
+    grossAmount: "Importe con IVA",
+    addNote: "Con IVA = sin IVA × (1 + tasa).",
+    removeNote:
+      "Sin IVA = con IVA ÷ (1 + tasa). No es restar la tasa del total.",
+    copy: "Copiar enlace del resultado",
+  },
+  it: {
+    amountAdd: "Imponibile",
+    amountRemove: "Importo IVA inclusa",
+    rate: "Aliquota IVA (%)",
+    calculation: "Calcolo",
+    add: "Aggiungi IVA all'imponibile",
+    remove: "Scorpora IVA dal lordo",
+    empty: "Inserisci importo e aliquota per vedere l'IVA.",
+    grossTotal: "Totale IVA inclusa",
+    netAmount: "Imponibile",
+    vatAt: (rate: string) => `IVA ${rate}`,
+    vatIs: (rate: string, vat: string) => `L'IVA ${rate} è ${vat}`,
+    grossAmount: "Importo IVA inclusa",
+    addNote: "Lordo = netto × (1 + aliquota).",
+    removeNote:
+      "Netto = lordo ÷ (1 + aliquota). Non è togliere l'aliquota dal lordo.",
+    copy: "Copia il link del risultato",
+  },
+  nl: {
+    amountAdd: "Bedrag exclusief btw",
+    amountRemove: "Bedrag inclusief btw",
+    rate: "Btw-tarief (%)",
+    calculation: "Berekening",
+    add: "Btw optellen bij exclusief",
+    remove: "Btw halen uit inclusief",
+    empty: "Vul een bedrag en een tarief in om de btw te zien.",
+    grossTotal: "Totaal inclusief",
+    netAmount: "Bedrag exclusief",
+    vatAt: (rate: string) => `Btw ${rate}`,
+    vatIs: (rate: string, vat: string) => `Btw ${rate} is ${vat}`,
+    grossAmount: "Bedrag inclusief",
+    addNote: "Inclusief = exclusief × (1 + tarief).",
+    removeNote:
+      "Exclusief = inclusief ÷ (1 + tarief). Dat is niet het tarief van het bruto aftrekken.",
+    copy: "Kopieer resultaatlink",
+  },
+  pl: {
+    amountAdd: "Kwota netto",
+    amountRemove: "Kwota brutto",
+    rate: "Stawka VAT (%)",
+    calculation: "Obliczenie",
+    add: "Dodaj VAT do netto",
+    remove: "Odejmij VAT od brutto",
+    empty: "Podaj kwotę i stawkę, żeby zobaczyć VAT.",
+    grossTotal: "Suma brutto",
+    netAmount: "Kwota netto",
+    vatAt: (rate: string) => `VAT ${rate}`,
+    vatIs: (rate: string, vat: string) => `VAT ${rate} to ${vat}`,
+    grossAmount: "Kwota brutto",
+    addNote: "Brutto = netto × (1 + stawka).",
+    removeNote:
+      "Netto = brutto ÷ (1 + stawka). To nie jest odjęcie stawki od brutto.",
+    copy: "Kopiuj link wyniku",
+  },
+  ja: {
+    amountAdd: "税抜金額",
+    amountRemove: "税込金額",
+    rate: "消費税率（%）",
+    calculation: "計算",
+    add: "税抜に消費税を足す",
+    remove: "税込から消費税を取る",
+    empty: "金額と税率を入れると内訳が出ます。",
+    grossTotal: "税込合計",
+    netAmount: "税抜金額",
+    vatAt: (rate: string) => `消費税 ${rate}`,
+    vatIs: (rate: string, vat: string) => `${rate}の消費税は ${vat}`,
+    grossAmount: "税込金額",
+    addNote: "税込 = 税抜 × (1 + 税率)。",
+    removeNote:
+      "税抜 = 税込 ÷ (1 + 税率)。税込の税率分を引く方法ではありません。",
+    copy: "結果リンクをコピー",
   },
 } as const;
 

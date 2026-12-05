@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
+import { LOCALE_PREFIX } from "@/data/locale-routes";
+import { LOCALE_SITES, type HubLocale } from "@/data/locale-sites";
 
-const COPY = {
+const LEGACY = {
   "pt-BR": {
     home: "Início",
     brandNote: "Calculadoras em português",
@@ -31,9 +33,18 @@ const COPY = {
   },
 } as const;
 
-export function LocaleHeader({ locale, path }: { locale: "pt-BR" | "de"; path: string }) {
-  const t = COPY[locale];
-  const home = locale === "de" ? "/de" : "/pt-br";
+function chromeFor(locale: HubLocale) {
+  if (locale === "pt-BR" || locale === "de") return LEGACY[locale];
+  return LOCALE_SITES[locale].chrome;
+}
+
+function homeFor(locale: HubLocale) {
+  return LOCALE_PREFIX[locale] || "/";
+}
+
+export function LocaleHeader({ locale, path }: { locale: HubLocale; path: string }) {
+  const t = chromeFor(locale);
+  const home = homeFor(locale);
 
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-paper">
@@ -81,7 +92,7 @@ export function LocalePage({
   path,
   children,
 }: {
-  locale: "pt-BR" | "de";
+  locale: HubLocale;
   path: string;
   children: ReactNode;
 }) {
@@ -96,17 +107,15 @@ export function LocalePage({
   );
 }
 
-export function LocaleFooter({ locale }: { locale: "pt-BR" | "de" }) {
-  const t = COPY[locale];
+export function LocaleFooter({ locale }: { locale: HubLocale }) {
+  const t = chromeFor(locale);
   const year = new Date().getFullYear();
-  const home = locale === "de" ? "/de" : "/pt-br";
+  const home = homeFor(locale);
 
   return (
     <footer className="border-t border-hairline bg-footer">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm">
-        <p className="text-muted-foreground">
-          © {year} TaxCalcBase
-        </p>
+        <p className="text-muted-foreground">© {year} TaxCalcBase</p>
         <div className="flex flex-wrap gap-4">
           <Link href={home} className="hover:text-primary">
             {t.home}

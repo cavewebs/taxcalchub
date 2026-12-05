@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
@@ -13,12 +13,12 @@ import SalesTaxCalculator from "@/components/calculators/SalesTaxCalculator";
 import { usStates } from "@/data/us-states";
 import { formatPercent } from "@/lib/formatting";
 
-export const metadata: Metadata = {
-  title: "US Sales Tax Calculator \u2013 Calculate Sales Tax by State",
+export const metadata: Metadata = pageMetadata({
+  title: "US Sales Tax Calculator 2026",
   description:
-    "Free US sales tax calculator. Select any state to compute state and local sales tax on your purchases. Compare combined sales tax rates across all 50 states.",
-  alternates: { canonical: buildCanonical("/tax/sales-tax") },
-};
+    "Free US sales tax calculator. State rate plus the statewide average local rate for 50 states and DC, with combined rates you can compare.",
+  path: "/tax/sales-tax",
+});
 
 const faqs = [
   {

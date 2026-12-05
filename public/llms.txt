@@ -2,38 +2,43 @@
 
 > Free salary, VAT, sales tax and freelance calculators. Every result is calculated in the visitor's browser against a published rate file, with the tax year, last-updated date and official source shown beside it. No sign-up, no upload, no stored inputs.
 
+Canonical host: https://www.taxcalcbase.com/ (www, trailing slash). Full page list: https://www.taxcalcbase.com/llms-full.txt
+
 ## Calculators
 
-- [Salary after tax](https://taxcalcbase.com/salary/salary-after-tax): net pay after income tax and social security, with a full deduction breakdown and pay-period table.
-- [Take-home pay](https://taxcalcbase.com/salary/take-home-pay): the same model split into annual, monthly, bi-weekly, weekly and hourly amounts.
-- [Salary to hourly](https://taxcalcbase.com/salary/salary-to-hourly): convert an annual salary into an hourly rate using real hours and weeks.
-- [VAT calculator](https://taxcalcbase.com/tax/vat-calculator): add VAT to a net amount or remove it from a gross amount at any rate.
-- [US sales tax calculator](https://taxcalcbase.com/tax/sales-tax): state rate plus the statewide average local rate for 50 states and DC.
-- [Freelance rate calculator](https://taxcalcbase.com/freelance/freelance-rate-calculator): the hourly and day rate needed to hit a target income after overhead.
-- [Day rate to salary](https://taxcalcbase.com/freelance/day-rate-to-salary): annual equivalent of a contractor day rate.
-- [Hourly to annual](https://taxcalcbase.com/freelance/hourly-to-annual): annual salary from an hourly wage.
+- [Salary after tax](https://www.taxcalcbase.com/salary/salary-after-tax/): net pay after income tax and social security, with a full deduction breakdown and pay-period table.
+- [Take-home pay](https://www.taxcalcbase.com/salary/take-home-pay/): the same model split into annual, monthly, bi-weekly, weekly and hourly amounts.
+- [Salary to hourly](https://www.taxcalcbase.com/salary/salary-to-hourly/): convert an annual salary into an hourly rate using real hours and weeks.
+- [VAT calculator](https://www.taxcalcbase.com/tax/vat-calculator/): add VAT to a net amount or remove it from a gross amount at any rate.
+- [US sales tax calculator](https://www.taxcalcbase.com/tax/sales-tax/): state rate plus the statewide average local rate for 50 states and DC.
+- [Freelance rate calculator](https://www.taxcalcbase.com/freelance/freelance-rate-calculator/): the hourly and day rate needed to hit a target income after overhead.
+- [Day rate to salary](https://www.taxcalcbase.com/freelance/day-rate-to-salary/): annual equivalent of a contractor day rate.
+- [Hourly to annual](https://www.taxcalcbase.com/freelance/hourly-to-annual/): annual salary from an hourly wage.
 
 ## Reference
 
-- [VAT rates by country](https://taxcalcbase.com/tax/vat-rates): standard and reduced VAT/GST rates for 26 countries.
-- [VAT rates comparison](https://taxcalcbase.com/compare/vat-rates): sortable table of all 26 rates.
-- [US sales tax comparison](https://taxcalcbase.com/compare/us-sales-tax): sortable table and map for 50 states and DC.
-- [Freelance rates by role](https://taxcalcbase.com/freelance/freelance-rate): average hourly benchmarks for 15 roles.
+- [About and sources](https://www.taxcalcbase.com/about/): methodology, tax authorities and how often rates are reviewed.
+- [VAT rates by country](https://www.taxcalcbase.com/tax/vat-rates/): standard and reduced VAT/GST rates for 26 countries.
+- [Compare](https://www.taxcalcbase.com/compare/): salary, VAT and US sales tax tables.
+- [Salary comparison](https://www.taxcalcbase.com/compare/salary/): take-home pay sample across countries.
+- [VAT rates comparison](https://www.taxcalcbase.com/compare/vat-rates/): sortable table of all 26 rates.
+- [US sales tax comparison](https://www.taxcalcbase.com/compare/us-sales-tax/): sortable table and map for 50 states and DC.
+- [Freelance rates by role](https://www.taxcalcbase.com/freelance/freelance-rate/): average hourly benchmarks for 15 roles.
 
 ## Guides
 
-- [All guides](https://taxcalcbase.com/guides): 43 plain-language guides covering income tax, VAT and GST, each with its sources.
-- [United States income tax](https://taxcalcbase.com/salary/salary-after-tax/us/guide)
-- [United Kingdom income tax](https://taxcalcbase.com/salary/salary-after-tax/uk/guide)
-- [Canada income tax](https://taxcalcbase.com/salary/salary-after-tax/canada/guide)
-- [Germany VAT](https://taxcalcbase.com/tax/vat-rates/germany/guide)
-- [United Kingdom VAT](https://taxcalcbase.com/tax/vat-rates/uk/guide)
+- [All guides](https://www.taxcalcbase.com/guides/): 43 plain-language guides covering income tax, VAT and GST, each with its sources.
+- [United States income tax](https://www.taxcalcbase.com/salary/salary-after-tax/us/guide/)
+- [United Kingdom income tax](https://www.taxcalcbase.com/salary/salary-after-tax/uk/guide/)
+- [Canada income tax](https://www.taxcalcbase.com/salary/salary-after-tax/canada/guide/)
+- [Germany VAT](https://www.taxcalcbase.com/tax/vat-rates/germany/guide/)
+- [United Kingdom VAT](https://www.taxcalcbase.com/tax/vat-rates/uk/guide/)
 
 ## Coverage
 
 - 17 countries with income tax and social security models.
 - 26 countries with VAT or GST rates.
-- 50 US states plus the District of Columbia for sales tax.
+- 50 US states plus the District of Columbia for sales tax and for state income tax on the salary calculator.
 - 15 freelance role benchmarks.
 - 43 guides in total (17 income tax, 26 VAT).
 
@@ -42,3 +47,4 @@
 - Figures are estimates for planning, not tax, financial or legal advice.
 - Each country and state page names the tax year and links the authority the rates came from.
 - Inputs never leave the browser; there is no account, cookie wall or tracking of entered amounts.
+- Sitemap: https://www.taxcalcbase.com/sitemap.xml

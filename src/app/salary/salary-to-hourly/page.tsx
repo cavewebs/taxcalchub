@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -9,12 +9,12 @@ import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
 import SalaryToHourlyCalculator from "@/components/calculators/SalaryToHourlyCalculator";
 
-export const metadata: Metadata = {
-  title: "Salary to Hourly Converter \u2013 Calculate Your Hourly Rate",
+export const metadata: Metadata = pageMetadata({
+  title: "Salary to Hourly Converter",
   description:
-    "Convert your annual salary to an hourly rate, daily rate, weekly pay, and monthly pay. Understand the true value of your time with our free salary to hourly converter.",
-  alternates: { canonical: buildCanonical("/salary/salary-to-hourly") },
-};
+    "Convert an annual salary to an hourly, daily, weekly and monthly rate. Adjust hours per week and weeks per year to match your schedule.",
+  path: "/salary/salary-to-hourly",
+});
 
 const faqs = [
   {

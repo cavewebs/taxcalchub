@@ -1,6 +1,8 @@
 import { countries } from "@/data/countries";
 import { vatRates } from "@/data/vat-rates";
 import { usStates } from "@/data/us-states";
+import { usStateTaxes } from "@/data/us-state-tax";
+import { canadaProvinces } from "@/data/canada-provinces";
 import { freelanceRoles } from "@/data/freelance-roles";
 
 export interface SiteEntry {
@@ -128,6 +130,12 @@ export const guides: SiteEntry[] = [
 
 export const comparisons: SiteEntry[] = [
   {
+    title: "Salary Comparison",
+    href: "/compare/salary",
+    group: "Compare",
+    note: "Take-home by country",
+  },
+  {
     title: "VAT Rates Comparison",
     href: "/compare/vat-rates",
     group: "Compare",
@@ -206,11 +214,18 @@ export function searchSite(query: string, limit: number = 12): SiteEntry[] {
     .map(({ entry }) => entry);
 }
 
-const updateDates = [...countries, ...vatRates, ...usStates]
+const updateDates = [
+  ...countries,
+  ...vatRates,
+  ...usStates,
+  ...canadaProvinces,
+  ...usStateTaxes,
+]
   .map((item) => item.lastUpdated)
   .sort();
 
 export const latestUpdate = updateDates[updateDates.length - 1];
+export const earliestUpdate = updateDates[0];
 
 export function formatUpdateDate(iso?: string): string {
   if (!iso) return "Checked against official sources";

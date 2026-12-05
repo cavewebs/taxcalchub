@@ -11,7 +11,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FreelanceRateCalculator from "@/components/calculators/FreelanceRateCalculator";
 import { freelanceRoles } from "@/data/freelance-roles";
 import { formatCurrency } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 interface RolePageProps {
   params: Promise<{ role: string }>;
@@ -30,15 +30,11 @@ export async function generateMetadata({ params }: RolePageProps): Promise<Metad
     return { title: "Role Not Found" };
   }
 
-  const canonicalPath = `/freelance/freelance-rate/${role.slug}`;
-
-  return {
-    title: `${role.name} Freelance Rate – Average Rates & Calculator`,
-    description: `Discover average freelance rates for ${role.name} professionals. Use our calculator to find your ideal ${role.name} hourly and day rate based on your income goals.`,
-    alternates: {
-      canonical: buildCanonical(canonicalPath),
-    },
-  };
+  return pageMetadata({
+    title: `${role.name} Freelance Rate`,
+    description: `Average freelance rates for ${role.name} professionals, with a calculator for hourly and day rates based on your income goals.`,
+    path: `/freelance/freelance-rate/${role.slug}`,
+  });
 }
 
 export default async function RolePage({ params }: RolePageProps) {
@@ -74,30 +70,14 @@ export default async function RolePage({ params }: RolePageProps) {
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: "Freelance", href: "/freelance" },
-    { label: "Freelance Rates", href: "/freelance" },
+    { label: "Rates by role", href: "/freelance/freelance-rate" },
     { label: role.name },
   ];
-  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-  const canonicalPath = `/freelance/freelance-rate/${role.slug}`;
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="max-w-4xl mx-auto px-4 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground mb-4">

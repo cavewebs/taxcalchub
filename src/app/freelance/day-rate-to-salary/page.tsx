@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -10,12 +10,12 @@ import SiloLinks from "@/components/SiloLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import DayRateToSalaryCalculator from "@/components/calculators/DayRateToSalaryCalculator";
 
-export const metadata: Metadata = {
-  title: "Day Rate to Salary Calculator – Convert Your Day Rate",
+export const metadata: Metadata = pageMetadata({
+  title: "Day Rate to Salary Calculator",
   description:
-    "Convert a freelance or contractor day rate into an equivalent annual salary. Compare contract earnings with permanent employment to make informed career decisions.",
-  alternates: { canonical: buildCanonical("/freelance/day-rate-to-salary") },
-};
+    "Convert a freelance or contractor day rate into an equivalent annual, monthly and weekly salary so you can compare it with a job offer.",
+  path: "/freelance/day-rate-to-salary",
+});
 
 const faqs = [
   {

@@ -7,23 +7,20 @@ import SiloLinks from "@/components/SiloLinks";
 import { ComparisonTable } from "@/components/comparison/ComparisonTable";
 import { vatRates } from "@/data/vat-rates";
 import { formatPercent } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "VAT Rates Comparison – All Countries | TaxCalcBase",
-  description: "Compare standard and reduced VAT/GST rates across 26+ countries with 2026 tax rates. Sortable table with currency and official source links.",
-  alternates: {
-    canonical: "/compare/vat-rates/",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "VAT Rates Comparison 2026",
+  description:
+    "Compare standard and reduced VAT and GST rates across 26 countries. Sortable table with official source links.",
+  path: "/compare/vat-rates",
+});
 
 const breadcrumbItems = [
   { label: "Home", href: "/" },
   { label: "Compare", href: "/compare" },
-  { label: "VAT Rates", href: "/compare/vat-rates" },
+  { label: "VAT Rates" },
 ];
-const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-const canonicalPath = "/compare/vat-rates";
 
 // Transform vatRates data for the table
 const tableData = vatRates.map((item) => ({
@@ -81,20 +78,6 @@ export default function VATRatesComparisonPage() {
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground mb-4">

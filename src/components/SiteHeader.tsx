@@ -110,6 +110,7 @@ const navItems: NavItem[] = [
       {
         label: "Comparison tables",
         links: [
+          { name: "Salary Comparison", href: "/compare/salary" },
           { name: "VAT Rates Comparison", href: "/compare/vat-rates" },
           { name: "US Sales Tax Comparison", href: "/compare/us-sales-tax" },
         ],
@@ -124,6 +125,7 @@ const navItems: NavItem[] = [
         label: "Tax guides",
         links: [
           { name: "All guides", href: "/guides" },
+          { name: "About and sources", href: "/about" },
           { name: "United States income tax", href: "/salary/salary-after-tax/us/guide" },
           { name: "United Kingdom income tax", href: "/salary/salary-after-tax/uk/guide" },
           { name: "Germany VAT", href: "/tax/vat-rates/germany/guide" },

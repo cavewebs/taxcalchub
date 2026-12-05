@@ -2,130 +2,42 @@ import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import AdPlaceholder from "@/components/AdPlaceholder";
 import SiloLinks from "@/components/SiloLinks";
 import { ComparisonTable } from "@/components/comparison/ComparisonTable";
 import { countries } from "@/data/countries";
 import { usStateTaxes } from "@/data/us-state-tax";
 import { vatRates } from "@/data/vat-rates";
 import { freelanceRoles } from "@/data/freelance-roles";
-import { formatCurrency, formatPercent } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
+import { calculateSalaryBreakdown } from "@/lib/salary";
 
-// Country options for comparison (all countries with tax data)
-const countryOptions = countries
-  .filter((c) => c.taxBrackets && c.personalAllowance !== undefined)
-  .sort((a, b) => a.name.localeCompare(b.name))
-  .map((c) => ({
-    value: c.slug,
-    label: c.name,
-    currency: c.currency,
-    currencySymbol: c.currencySymbol,
-  }));
-
-// US state options for comparison (states with wage tax)
 const usWageStates = usStateTaxes.filter((s) => s.taxesWages);
-// Build options showing state name and wage tax status
-const usStateOptions = usWageStates
-  .sort((a, b) => a.name.localeCompare(b.name))
-  .map((s) => ({
-    value: s.slug,
-    label: `${s.name} (wage tax${s.taxesWages ? "" : " off"})`,
-  }));
 
 // Sample salary amount
 const sampleGross = 50000;
-
-function getMarginalBracket(countrySlug: string, taxableIncome: number): string {
-  if (countrySlug === "uk") {
-    if (taxableIncome <= 50270) return "Basic (20%)";
-    if (taxableIncome <= 125140) return "Higher (40%)";
-    return "Additional (45%)";
-  }
-  if (countrySlug === "us") {
-    if (taxableIncome <= 11925) return "10%";
-    if (taxableIncome <= 48475) return "12%";
-    if (taxableIncome <= 103350) return "22%";
-    if (taxableIncome <= 197300) return "24%";
-    if (taxableIncome <= 250525) return "32%";
-    if (taxableIncome <= 626350) return "35%";
-    return "37%";
-  }
-  if (countrySlug === "france") {
-    if (taxableIncome <= 11497) return "0%";
-    if (taxableIncome <= 29315) return "11%";
-    if (taxableIncome <= 83823) return "30%";
-    if (taxableIncome <= 180294) return "41%";
-    return "45%";
-  }
-  return "—";
-}
-
-function calculateSimplifiedTax(
-  gross: number,
-  country: typeof countries[number],
-  stateCode?: string
-) {
-  const allowance = country.personalAllowance ?? 0;
-  const taxable = Math.max(0, gross - allowance);
-
-  let tax = 0;
-  let remaining = taxable;
-  const brackets = country.taxBrackets || [];
-
-  for (const bracket of brackets) {
-    if (remaining <= 0) break;
-    const bracketAmount = Math.min(remaining, (bracket.max ?? Infinity) - bracket.min);
-    tax += bracketAmount * bracket.rate;
-    remaining -= bracketAmount;
-  }
-
-  let stateTax = 0;
-  let stateName = "";
-  if (stateCode) {
-    const state = usStateTaxes.find((s) => s.slug === stateCode);
-    if (state && state.taxesWages) {
-      const stateTaxable = Math.max(0, gross - (state.deduction ?? 0));
-      stateTax = stateTaxable * 0.05;
-      stateName = state.name;
-    }
-  }
-
-  const totalTax = tax + stateTax;
-  const net = gross - totalTax;
-  const effectiveRate = gross > 0 ? (totalTax / gross) * 100 : 0;
-
-  return {
-    gross,
-    taxable,
-    tax,
-    stateTax,
-    net,
-    effectiveRate: Math.round(effectiveRate * 10) / 10,
-    marginalBracket: getMarginalBracket(country.slug, taxable),
-    stateName,
-  };
-}
 
 function buildComparisonRow(
   country: typeof countries[number],
   stateCode?: string
 ) {
-  const result = calculateSimplifiedTax(sampleGross, country, stateCode);
+  const result = calculateSalaryBreakdown(country, sampleGross, {
+    stateCode,
+  });
   const vatInfo = vatRates.find((v) => v.slug === country.slug);
+  const incomeTax = result.federalTax ?? result.incomeTax - (result.stateTax ?? 0);
 
   return {
-    country: country.name,
+    country: result.stateName ? `${country.name} · ${result.stateName}` : country.name,
     countrySlug: country.slug,
     currency: country.currency,
     currencySymbol: country.currencySymbol,
     gross: sampleGross,
     taxable: result.taxable,
-    tax: result.tax,
-    stateTax: result.stateTax,
+    tax: incomeTax,
+    stateTax: result.stateTax ?? 0,
     net: result.net,
-    effectiveRate: result.effectiveRate,
-    marginalBracket: result.marginalBracket,
+    effectiveRate: Math.round(result.effectiveRate * 10) / 10,
+    marginalBracket: result.taxBracketLabel ?? "—",
     vatStandardRate: vatInfo ? vatInfo.standardRate : 0,
     vatReducedRates: vatInfo ? vatInfo.reducedRates : [],
     stateName: result.stateName,
@@ -194,41 +106,24 @@ const columns = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Salary Comparison – Compare Take-Home Pay Across Countries & States | TaxCalcBase",
-  description: "Compare net salary, tax brackets, VAT rates across multiple countries and US states. Current 2026 tax rates.",
-  alternates: {
-    canonical: "/compare/salary/",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Salary Comparison 2026",
+  description:
+    "Compare net salary after tax across countries and US states at a $50,000 sample. Figures come from the same 2026 calculator used on each country page.",
+  path: "/compare/salary",
+});
 
 const breadcrumbItems = [
   { label: "Home", href: "/" },
   { label: "Compare", href: "/compare" },
-  { label: "Salary Comparison", href: "/compare/salary" },
+  { label: "Salary Comparison" },
 ];
-const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-const canonicalPath = "/compare/salary";
 
 export default function SalaryComparisonPage() {
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <div className="mb-6">
@@ -248,8 +143,8 @@ export default function SalaryComparisonPage() {
               data={comparisonData}
               columns={columns}
               caption={
-                "Sample: $50,000 gross annual salary (2026 rates). Tax calculations are simplified estimates for comparison purposes. " +
-                "VAT rates shown are standard rates for 2026. State tax applies only to US states with wage income tax."
+                "Sample: 50,000 units of each country's currency, using the same salary engine as the country pages. " +
+                "VAT rates shown are standard rates. State tax uses 2025 single-filer tables where the state taxes wages."
               }
             />
           </div>

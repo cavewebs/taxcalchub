@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { calculators } from "@/lib/site-index";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: true },
 };
@@ -43,11 +44,11 @@ export default function NotFound() {
           <Link href="/" className="text-primary hover:underline">
             Home →
           </Link>
+          <Link href="/about" className="text-primary hover:underline">
+            About and sources →
+          </Link>
           <Link href="/guides" className="text-primary hover:underline">
             All guides →
-          </Link>
-          <Link href="/tax/vat-rates" className="text-primary hover:underline">
-            VAT rates →
           </Link>
         </div>
       </main>

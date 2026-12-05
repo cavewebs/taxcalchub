@@ -5,7 +5,8 @@ import SiteFooter from "@/components/SiteFooter";
 import AdPlaceholder from "@/components/AdPlaceholder";
 import SiloLinks from "@/components/SiloLinks";
 import { GuideContent } from "@/components/GuideContent";
-import { countries } from "@/data/countries";
+import { countries, getCountryBySlug } from "@/data/countries";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 interface GuidePageProps {
@@ -18,16 +19,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
   const { country: slug } = await params;
-  const country = countries.find((c) => c.slug === slug);
+  const country = getCountryBySlug(slug);
   if (!country) return {};
 
-  return {
-    title: `${country.name} Income Tax Guide – Rates, Deductions & Filing | TaxCalcBase`,
-    description: `Income tax in ${country.name}: brackets, deductions, filing deadlines and special rules for expats.`,
-    alternates: {
-      canonical: `/salary/salary-after-tax/${slug}/guide/`,
-    },
-  };
+  return pageMetadata({
+    title: `${country.name} Income Tax Guide ${country.taxYear}`,
+    description: `Income tax in ${country.name} for ${country.taxYear}: brackets, deductions, filing deadlines and sources used by the calculator.`,
+    path: `/salary/salary-after-tax/${slug}/guide`,
+  });
 }
 
 const guideContent: Record<string, {
@@ -49,8 +48,8 @@ const guideContent: Record<string, {
               taxed only on German-source income.
             </p>
             <p>
-              The <strong>Grundfreibetrag</strong> (basic personal allowance) for 2025 is €12,096
-              for single taxpayers and €24,192 for married couples filing jointly. Income up to
+              The <strong>Grundfreibetrag</strong> (basic personal allowance) for 2026 is €12,348
+              for single taxpayers and €24,696 for married couples filing jointly. Income up to
               this amount is tax-free.
             </p>
           </>
@@ -58,15 +57,15 @@ const guideContent: Record<string, {
       },
       {
         id: "tax-brackets",
-        title: "2025 Income Tax Brackets",
+        title: "2026 Income Tax Brackets",
         content: (
           <>
-            <p>Taxable income brackets (after basic allowance) for single filers:</p>
+            <p>Taxable income for single filers under § 32a EStG 2026:</p>
             <ul className="list-disc list-inside space-y-2">
-              <li>€0 – €12,096: 0% (Grundfreibetrag)</li>
-              <li>€12,097 – €29,101: 14% – 24% (progressive zone 1)</li>
-              <li>€29,102 – €62,909: 24% – 42% (progressive zone 2)</li>
-              <li>€62,910 – €277,825: 42% (flat rate)</li>
+              <li>€0 – €12,348: 0% (Grundfreibetrag)</li>
+              <li>€12,349 – €17,799: 14% (start of progressive zone 1)</li>
+              <li>€17,800 – €69,878: 14% – 42% (progressive zone 2)</li>
+              <li>€69,879 – €277,825: 42% (flat rate)</li>
               <li>Over €277,825: 45% (top rate with &ldquo;Reichensteuer&rdquo; surcharge)</li>
             </ul>
             <p>
@@ -88,7 +87,7 @@ const guideContent: Record<string, {
               <li>Unemployment insurance: 2.6% (split 50/50)</li>
               <li>Long-term care insurance: 3.4% (split 50/50, higher for childless over 23)</li>
             </ul>
-            <p>Contribution ceilings apply: €69,300/year for health/long-term care, €96,600 for pension/unemployment (2025 West Germany rates).</p>
+            <p>Contribution ceilings apply: €69,750/year for health/long-term care, €101,400 for pension/unemployment (2026 Beitragsbemessungsgrenze).</p>
           </>
         ),
       },
@@ -140,8 +139,8 @@ const guideContent: Record<string, {
     ],
     faqs: [
       {
-        question: "What is the tax-free allowance in Germany for 2025?",
-        answer: "The Grundfreibetrag is €12,096 for single taxpayers and €24,192 for married couples filing jointly.",
+        question: "What is the tax-free allowance in Germany for 2026?",
+        answer: "The Grundfreibetrag is €12,348 for single taxpayers and €24,696 for married couples filing jointly.",
       },
       {
         question: "When is the German tax return deadline?",
@@ -175,7 +174,7 @@ const guideContent: Record<string, {
               individuals and those with complex tax affairs.
             </p>
             <p>
-              The <strong>Personal Allowance</strong> for 2025/26 is £12,570 (frozen until 2028).
+              The <strong>Personal Allowance</strong> for 2026/27 is £12,570 (frozen until 2028).
               This is the amount you can earn tax-free. It reduces by £1 for every £2 of income
               over £100,000, disappearing completely at £125,140.
             </p>
@@ -184,7 +183,7 @@ const guideContent: Record<string, {
       },
       {
         id: "tax-brackets",
-        title: "2025/26 Income Tax Bands",
+        title: "2026/27 Income Tax Bands",
         content: (
           <>
             <table className="w-full text-left border-collapse my-4">
@@ -211,14 +210,14 @@ const guideContent: Record<string, {
         title: "National Insurance Contributions (NICs)",
         content: (
           <>
-            <p><strong>Class 1 (Employees) 2025/26:</strong></p>
+            <p><strong>Class 1 (Employees) 2026/27:</strong></p>
             <ul className="list-disc list-inside space-y-2">
               <li>Primary Threshold: £12,570/year (£242/week)</li>
               <li>Upper Earnings Limit: £50,270/year (£967/week)</li>
               <li>Rate between thresholds: 8%</li>
               <li>Rate above UEL: 2%</li>
             </ul>
-            <p>Employers pay 13.8% on earnings above £9,100/year (Secondary Threshold).</p>
+            <p>Employer National Insurance rates are published separately on GOV.UK rates and thresholds for employers 2026 to 2027. This calculator models the employee share only.</p>
           </>
         ),
       },
@@ -230,7 +229,7 @@ const guideContent: Record<string, {
             <ul className="list-disc list-inside space-y-2">
               <li><strong>Marriage Allowance:</strong> Transfer £1,260 of unused Personal Allowance to spouse/civil partner (saves up to £252)</li>
               <li><strong>Blind Person&apos;s Allowance:</strong> £3,070 additional tax-free</li>
-              <li><strong>Dividend Allowance:</strong> £500 tax-free (2025/26)</li>
+              <li><strong>Dividend Allowance:</strong> £500 tax-free (2026/27)</li>
               <li><strong>Personal Savings Allowance:</strong> £1,000 (basic rate), £500 (higher rate), £0 (additional rate)</li>
               <li><strong>Trading/Property Allowance:</strong> £1,000 each for small side income</li>
             </ul>
@@ -272,7 +271,7 @@ const guideContent: Record<string, {
     ],
     faqs: [
       {
-        question: "What is the Personal Allowance for 2025/26?",
+        question: "What is the Personal Allowance for 2026/27?",
         answer: "£12,570. It reduces by £1 for every £2 of income over £100,000.",
       },
       {
@@ -311,15 +310,15 @@ const guideContent: Record<string, {
               (June 15 for self-employed, but payment still due April 30).
             </p>
             <p>
-              The <strong>Basic Personal Amount (BPA)</strong> for 2025 is $16,129 federally.
-              Provinces have their own BPAs (e.g., Ontario $12,399, Alberta $21,885).
+              The <strong>Basic Personal Amount (BPA)</strong> for 2026 is $16,452 federally.
+              Provinces have their own BPAs (e.g., Ontario $12,989, Alberta $22,769).
             </p>
           </>
         ),
       },
       {
         id: "federal-brackets",
-        title: "2025 Federal Tax Brackets",
+        title: "2026 Federal Tax Brackets",
         content: (
           <>
             <table className="w-full text-left border-collapse my-4">
@@ -330,11 +329,11 @@ const guideContent: Record<string, {
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-border"><td className="py-2">First $57,375</td><td className="py-2">15%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$57,375 – $114,750</td><td className="py-2">20.5%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$114,750 – $177,882</td><td className="py-2">26%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$177,882 – $253,414</td><td className="py-2">29%</td></tr>
-                <tr><td className="py-2">Over $253,414</td><td className="py-2">33%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">First $58,523</td><td className="py-2">14%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$58,523 – $117,045</td><td className="py-2">20.5%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$117,045 – $181,440</td><td className="py-2">26%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$181,440 – $258,482</td><td className="py-2">29%</td></tr>
+                <tr><td className="py-2">Over $258,482</td><td className="py-2">33%</td></tr>
               </tbody>
             </table>
             <p>Provincial brackets apply on top. See our <Link href="/salary/salary-after-tax/canada" className="text-primary hover:underline">Canada calculator</Link> for combined rates by province.</p>
@@ -346,16 +345,14 @@ const guideContent: Record<string, {
         title: "CPP/QPP & EI Contributions",
         content: (
           <>
-            <p><strong>CPP (Canada Pension Plan) 2025:</strong></p>
+            <p><strong>CPP (Canada Pension Plan) 2026:</strong></p>
             <ul className="list-disc list-inside space-y-2">
-              <li>Employee rate: 5.95% (CPP1 on $3,500–$71,300) + 4% (CPP2 on $71,300–$81,200)</li>
-              <li>Maximum annual contribution: $4,034.10 (CPP1) + $396 (CPP2)</li>
+              <li>Employee rate: 5.95% (CPP1 on $3,500–$74,600) + 4% (CPP2 on $74,600–$85,000)</li>
               <li>Employer matches</li>
             </ul>
-            <p><strong>EI (Employment Insurance) 2025:</strong></p>
+            <p><strong>EI (Employment Insurance) 2026:</strong></p>
             <ul className="list-disc list-inside space-y-2">
-              <li>Employee rate: 1.64% on insurable earnings up to $65,700</li>
-              <li>Maximum annual premium: $1,077.48</li>
+              <li>Employee rate: 1.63% on insurable earnings up to $68,900</li>
               <li>Employer pays 1.4x employee rate</li>
             </ul>
             <p>Quebec has QPP (6.4% + 4% for additional plan) and QPIP instead of federal EI.</p>
@@ -394,12 +391,12 @@ const guideContent: Record<string, {
         title: "Provincial/Territorial Differences",
         content: (
           <>
-            <p>Each province/territory sets its own brackets, rates, and credits. Key examples (2025):</p>
+            <p>Each province/territory sets its own brackets, rates, and credits. Key examples (2026, from CRA T4127 / Revenu Québec):</p>
             <ul className="list-disc list-inside space-y-2">
-              <li><strong>Ontario:</strong> 5.05% – 13.16%, surtax on high income</li>
-              <li><strong>British Columbia:</strong> 5.06% – 20.5% (7 brackets)</li>
-              <li><strong>Alberta:</strong> 10% – 15% (5 brackets), highest BPA ($21,885)</li>
-              <li><strong>Quebec:</strong> 14% – 25.75%, separate return (Revenu Qu&eacute;bec), lower federal tax (16.5% abatement)</li>
+              <li><strong>Ontario:</strong> 5.05% – 13.16%, BPA $12,989, surtax on high income (surtax is not in this calculator)</li>
+              <li><strong>British Columbia:</strong> 5.06% – 20.5% (7 brackets), BPA $13,216</li>
+              <li><strong>Alberta:</strong> 8% – 15% (from $61,200), BPA $22,769</li>
+              <li><strong>Quebec:</strong> 14% – 25.75%, separate return (Revenu Qu&eacute;bec), BPA $18,952</li>
             </ul>
             <p>Use our calculator&apos;s province selector for accurate combined rates.</p>
           </>
@@ -408,8 +405,8 @@ const guideContent: Record<string, {
     ],
     faqs: [
       {
-        question: "What is the Basic Personal Amount for 2025?",
-        answer: "Federal BPA is $16,129. Each province has its own BPA (e.g., Ontario $12,399, Alberta $21,885).",
+        question: "What is the Basic Personal Amount for 2026?",
+        answer: "Federal BPA is $16,452. Each province has its own BPA (e.g., Ontario $12,989, Alberta $22,769).",
       },
       {
         question: "When are Canadian tax returns due?",
@@ -444,14 +441,14 @@ const guideContent: Record<string, {
             </p>
             <p>
               Australia uses a <strong>tax-free threshold</strong> of $18,200 instead of a personal allowance.
-              Income up to this amount is taxed at 0%. The 2024-25 rates reflect Stage 3 tax cuts.
+              Income up to this amount is taxed at 0%. From 1 July 2026 the first taxable band is 15%.
             </p>
           </>
         ),
       },
       {
         id: "tax-brackets",
-        title: "2024-25 Resident Tax Rates",
+        title: "2026-27 Resident Tax Rates",
         content: (
           <>
             <table className="w-full text-left border-collapse my-4">
@@ -463,10 +460,10 @@ const guideContent: Record<string, {
               </thead>
               <tbody>
                 <tr className="border-b border-border"><td className="py-2">0 – $18,200</td><td className="py-2">Nil</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$18,201 – $45,000</td><td className="py-2">16c for each $1 over $18,200</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$45,001 – $135,000</td><td className="py-2">$4,288 + 30c for each $1 over $45,000</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$135,001 – $190,000</td><td className="py-2">$31,288 + 37c for each $1 over $135,000</td></tr>
-                <tr><td className="py-2">$190,001 and over</td><td className="py-2">$51,638 + 45c for each $1 over $190,000</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$18,201 – $45,000</td><td className="py-2">15c for each $1 over $18,200</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$45,001 – $135,000</td><td className="py-2">$4,020 + 30c for each $1 over $45,000</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$135,001 – $190,000</td><td className="py-2">$31,020 + 37c for each $1 over $135,000</td></tr>
+                <tr><td className="py-2">$190,001 and over</td><td className="py-2">$51,370 + 45c for each $1 over $190,000</td></tr>
               </tbody>
             </table>
           </>
@@ -502,7 +499,7 @@ const guideContent: Record<string, {
         title: "Superannuation",
         content: (
           <>
-            <p><strong>Superannuation Guarantee (SG):</strong> 11.5% (2024-25) of ordinary time earnings, paid by employer to super fund.</p>
+            <p><strong>Superannuation Guarantee (SG):</strong> 12% from 1 July 2025 of ordinary time earnings, paid by employer to super fund. Super is not deducted in this calculator.</p>
             <p>Concessional contributions cap: $30,000/year (taxed at 15% in fund).</p>
             <p>Non-concessional cap: $120,000/year (after-tax contributions).</p>
             <p>Salary sacrifice and personal deductible contributions count toward concessional cap.</p>
@@ -536,7 +533,7 @@ const guideContent: Record<string, {
       },
       {
         question: "What is superannuation?",
-        answer: "Australia's mandatory retirement savings system. Employers must pay 11.5% of your earnings into a super fund.",
+        answer: "Australia's mandatory retirement savings system. Employers must pay 12% of ordinary time earnings into a super fund from 1 July 2025.",
       },
     ],
     relatedLinks: [
@@ -558,9 +555,9 @@ const guideContent: Record<string, {
               follow the same calendar.
             </p>
             <p>
-              The <strong>Standard Deduction</strong> for 2025 (OBBB Act) is $15,750 (single),
-              $31,500 (married filing jointly), $23,625 (head of household).
-              No personal exemption since 2018 (TCJA).
+              The <strong>Standard Deduction</strong> for 2026 is $16,100 (single),
+              $32,200 (married filing jointly), $24,150 (head of household)
+              (IRS Rev. Proc. 2025-32). No personal exemption since 2018 (TCJA).
             </p>
             <p>
               Federal tax is progressive with 7 brackets. Most states also impose income tax
@@ -571,7 +568,7 @@ const guideContent: Record<string, {
       },
       {
         id: "federal-brackets",
-        title: "2025 Federal Tax Brackets (Single Filers)",
+        title: "2026 Federal Tax Brackets (Single Filers)",
         content: (
           <>
             <table className="w-full text-left border-collapse my-4">
@@ -582,13 +579,13 @@ const guideContent: Record<string, {
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-border"><td className="py-2">$0 – $11,925</td><td className="py-2">10%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$11,925 – $48,475</td><td className="py-2">12%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$48,475 – $103,350</td><td className="py-2">22%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$103,350 – $197,300</td><td className="py-2">24%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$197,300 – $250,525</td><td className="py-2">32%</td></tr>
-                <tr className="border-b border-border"><td className="py-2">$250,525 – $626,350</td><td className="py-2">35%</td></tr>
-                <tr><td className="py-2">Over $626,350</td><td className="py-2">37%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$0 – $12,400</td><td className="py-2">10%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$12,400 – $50,400</td><td className="py-2">12%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$50,400 – $105,700</td><td className="py-2">22%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$105,700 – $201,775</td><td className="py-2">24%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$201,775 – $256,225</td><td className="py-2">32%</td></tr>
+                <tr className="border-b border-border"><td className="py-2">$256,225 – $640,600</td><td className="py-2">35%</td></tr>
+                <tr><td className="py-2">Over $640,600</td><td className="py-2">37%</td></tr>
               </tbody>
             </table>
           </>
@@ -599,7 +596,7 @@ const guideContent: Record<string, {
         title: "FICA: Social Security & Medicare",
         content: (
           <>
-            <p><strong>Social Security (OASDI):</strong> 6.2% on first $176,100 (2025 wage base). Employer matches.</p>
+            <p><strong>Social Security (OASDI):</strong> 6.2% on first $184,500 (2026 wage base). Employer matches.</p>
             <p><strong>Medicare (HI):</strong> 1.45% on all wages. Employer matches.</p>
             <p><strong>Additional Medicare Tax:</strong> 0.9% on wages {" >"} $200,000 (single) / $250,000 (MFJ) — employee only.</p>
             <p>Self-employed pay both halves (12.4% + 2.9% = 15.3%) but deduct half as business expense.</p>
@@ -647,8 +644,8 @@ const guideContent: Record<string, {
     ],
     faqs: [
       {
-        question: "What is the standard deduction for 2025?",
-        answer: "Single: $15,750; Married Filing Jointly: $31,500; Head of Household: $23,625. Additional amounts for 65+/blind.",
+        question: "What is the standard deduction for 2026?",
+        answer: "Single: $16,100; Married Filing Jointly: $32,200; Head of Household: $24,150. Additional amounts for 65+/blind.",
       },
       {
         question: "When are US tax returns due?",
@@ -656,7 +653,7 @@ const guideContent: Record<string, {
       },
       {
         question: "Do I pay Social Security tax on all income?",
-        answer: "No, only on first $176,100 (2025 wage base). Medicare tax applies to all wages with additional 0.9% over $200k.",
+        answer: "No, only on first $184,500 (2026 wage base). Medicare tax applies to all wages with additional 0.9% over $200k.",
       },
       {
         question: "Which states have no income tax?",
@@ -666,7 +663,7 @@ const guideContent: Record<string, {
     relatedLinks: [
       { label: "US Sales Tax Guide", href: "/tax/sales-tax" },
       { label: "US Salary Calculator", href: "/salary/salary-after-tax/us" },
-      { label: "IRS Tax Brackets", href: "https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2025" },
+      { label: "IRS Tax Brackets", href: "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026" },
     ],
   },
 };

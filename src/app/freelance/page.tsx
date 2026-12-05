@@ -5,15 +5,15 @@ import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { freelanceRoles } from "@/data/freelance-roles";
 import { formatCurrency } from "@/lib/formatting";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata, buildCanonical } from "@/lib/seo";
 import { siteStats } from "@/lib/site-index";
 
-export const metadata: Metadata = {
-  title: "Freelance Calculators – Rates, Day Rates and Annual Income",
+export const metadata: Metadata = pageMetadata({
+  title: "Freelance Calculators",
   description:
-    "Free freelance calculators to set an hourly rate, convert a day rate to salary and turn an hourly wage into annual income. Built for freelancers and contractors.",
-  alternates: { canonical: buildCanonical("/freelance") },
-};
+    "Free freelance calculators to set an hourly rate, convert a day rate to salary and turn an hourly wage into annual income.",
+  path: "/freelance",
+});
 
 const calculators = [
   {

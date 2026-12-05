@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -9,12 +9,12 @@ import FAQSection from "@/components/FAQSection";
 import SiloLinks from "@/components/SiloLinks";
 import SalaryAfterTaxCalculator from "@/components/calculators/SalaryAfterTaxCalculator";
 
-export const metadata: Metadata = {
-  title: "Salary After Tax Calculator \u2013 Calculate Your Net Pay",
+export const metadata: Metadata = pageMetadata({
+  title: "Salary After Tax Calculator 2026",
   description:
-    "Use our free salary after tax calculator to find out your net take-home pay after income tax and social security deductions. Supports multiple countries with accurate tax brackets.",
-  alternates: { canonical: buildCanonical("/salary/salary-after-tax") },
-};
+    "Free salary after tax calculator for 2026. Net take-home pay after income tax and social security in 17 countries, with the tax year and source on every result.",
+  path: "/salary/salary-after-tax",
+});
 
 const faqs = [
   {

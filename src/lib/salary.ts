@@ -47,71 +47,22 @@ function withInfiniteMax(brackets: TaxBracket[]) {
  */
 function taxBracketLabel(country: Country, gross: number): string | undefined {
   const allowance = allowanceFor(country, gross);
-  const taxBase = Math.max(0, gross - (country.deductSocialSecurityFromTaxBase ? 0 : 0));
-  const taxable = Math.max(0, taxBase - allowance);
-  const brackets = country.taxBrackets.map((bracket) => ({
-    min: bracket.min,
-    max: bracket.max ?? Infinity,
-    rate: bracket.rate,
-  }));
+  const taxable = Math.max(0, gross - allowance);
+  let matched: TaxBracket | undefined;
 
-  // Find the bracket where taxable income falls
-  let marginalRate = 0;
-  let bracketLabel = undefined;
-
-  for (const bracket of brackets) {
-    if (taxable <= bracket.min) break;
-    marginalRate = bracket.rate;
-    // Determine label based on country-specific bracket names
-    if (country.slug === "uk") {
-      if (taxable <= 50270) {
-        bracketLabel = "Basic (20%)";
-      } else if (taxable <= 125140) {
-        bracketLabel = "Higher (40%)";
-      } else {
-        bracketLabel = "Additional (45%)";
-      }
-    } else if (country.slug === "us") {
-      // Federal brackets for single filer 2025
-      if (taxable <= 11925) {
-        bracketLabel = "10%";
-      } else if (taxable <= 48475) {
-        bracketLabel = "12%";
-      } else if (taxable <= 103350) {
-        bracketLabel = "22%";
-      } else if (taxable <= 197300) {
-        bracketLabel = "24%";
-      } else if (taxable <= 250525) {
-        bracketLabel = "32%";
-      } else if (taxable <= 626350) {
-        bracketLabel = "35%";
-      } else {
-        bracketLabel = "37%";
-      }
-    } else if (country.slug === "france") {
-      if (taxable <= 11497) {
-        bracketLabel = "0%";
-      } else if (taxable <= 29315) {
-        bracketLabel = "11%";
-      } else if (taxable <= 83823) {
-        bracketLabel = "30%";
-      } else if (taxable <= 180294) {
-        bracketLabel = "41%";
-      } else {
-        bracketLabel = "45%";
-      }
-    }
-
-    // Once we've set a label, continue to find the highest applicable bracket
-    // but we'll use the last one set (highest bracket)
+  for (const bracket of country.taxBrackets) {
+    if (taxable > bracket.min) matched = bracket;
   }
 
-  // If no specific country label, use the marginal rate
-  if (!bracketLabel) {
-    return `${Math.round(marginalRate * 100)}%`;
+  if (!matched) return undefined;
+
+  if (country.slug === "uk") {
+    if (matched.rate === 0.2) return "Basic (20%)";
+    if (matched.rate === 0.4) return "Higher (40%)";
+    if (matched.rate === 0.45) return "Additional (45%)";
   }
 
-  return bracketLabel;
+  return `${Math.round(matched.rate * 100)}%`;
 }
 
 /**
@@ -333,4 +284,48 @@ export function calculateSalaryBreakdown(
         : undefined,
     taxBracketLabel: bracketLabel,
   };
+}
+
+function formatMoney(country: Country, amount: number): string {
+  const rounded = Math.round(amount);
+  const formatted = Math.abs(rounded).toLocaleString("en-GB");
+  return rounded < 0
+    ? `-${country.currencySymbol}${formatted}`
+    : `${country.currencySymbol}${formatted}`;
+}
+
+/**
+ * Band-by-band sample copy from the live engine so published examples
+ * cannot drift from the calculator.
+ */
+export function describeIncomeTaxSample(country: Country, gross: number): string {
+  const result = calculateSalaryBreakdown(country, gross);
+  const fmt = (value: number) => formatMoney(country, value);
+  const parts = [
+    `Tax-free allowance ${fmt(result.allowance)}. Taxable income ${fmt(result.taxable)}.`,
+  ];
+
+  const slices: string[] = [];
+  for (const bracket of country.taxBrackets) {
+    if (result.taxable <= bracket.min) break;
+    const amount = Math.min(result.taxable, bracket.max ?? Infinity) - bracket.min;
+    if (amount <= 0) continue;
+    const percent = bracket.rate * 100;
+    const rateLabel = Number.isInteger(percent) ? String(percent) : percent.toFixed(2);
+    slices.push(`Tax at ${rateLabel}% on ${fmt(amount)} = ${fmt(amount * bracket.rate)}`);
+  }
+  if (slices.length > 0) parts.push(`${slices.join(". ")}.`);
+
+  const incomeTax =
+    result.federalTax ??
+    result.incomeTax - (result.stateTax ?? 0) - (result.provincialTax ?? 0);
+  parts.push(`Total income tax ${fmt(incomeTax)}.`);
+  if (result.socialSecurity > 0) {
+    parts.push(`${country.socialSecurityLabel} ${fmt(result.socialSecurity)}.`);
+  }
+  if (result.healthContribution > 0 && result.healthLabel) {
+    parts.push(`${result.healthLabel} ${fmt(result.healthContribution)}.`);
+  }
+  parts.push(`Net ${fmt(result.net)}.`);
+  return parts.join(" ");
 }

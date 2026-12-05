@@ -9,23 +9,20 @@ import { ComparisonTable } from "@/components/comparison/ComparisonTable";
 import { USMap } from "@/components/comparison/USMap";
 import { usStates } from "@/data/us-states";
 import { formatPercent } from "@/lib/formatting";
-import { buildCanonical, buildBreadcrumbList } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "US Sales Tax Comparison – All 50 States + DC | TaxCalcBase",
-  description: "Compare state, local, and combined sales tax rates across all 50 US states and DC. Interactive map and sortable table with official source links.",
-  alternates: {
-    canonical: "/compare/us-sales-tax/",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "US Sales Tax Comparison 2026",
+  description:
+    "Compare state, local and combined sales tax rates across all 50 US states and DC. Interactive map and sortable table.",
+  path: "/compare/us-sales-tax",
+});
 
 const breadcrumbItems = [
   { label: "Home", href: "/" },
   { label: "Compare", href: "/compare" },
-  { label: "US Sales Tax", href: "/compare/us-sales-tax" },
+  { label: "US Sales Tax" },
 ];
-const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-const canonicalPath = "/compare/us-sales-tax";
 
 const noTaxStates = usStates.filter((s) => s.stateTaxRate === 0 && s.avgLocalRate === 0);
 
@@ -83,20 +80,6 @@ export default function USSalesTaxComparisonPage() {
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 py-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebPage",
-              canonicalUrl: buildCanonical(canonicalPath),
-            }),
-          }}
-        />
         <Breadcrumbs items={breadcrumbItems} />
 
         <h1 className="text-3xl font-bold text-foreground mb-4">

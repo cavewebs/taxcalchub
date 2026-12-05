@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -10,12 +10,12 @@ import SiloLinks from "@/components/SiloLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import VATCalculator from "@/components/calculators/VATCalculator";
 
-export const metadata: Metadata = {
-  title: "VAT Calculator \u2013 Add or Remove VAT Instantly",
+export const metadata: Metadata = pageMetadata({
+  title: "VAT Calculator 2026",
   description:
-    "Free VAT calculator to quickly add or remove VAT from any amount. Supports all VAT rates for businesses, freelancers, and consumers worldwide.",
-  alternates: { canonical: buildCanonical("/tax/vat-calculator") },
-};
+    "Free VAT calculator to add or remove VAT from any amount. Works with any rate for businesses, freelancers and consumers.",
+  path: "/tax/vat-calculator",
+});
 
 const faqs = [
   {

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { buildBreadcrumbList } from "@/lib/seo";
+import { buildCanonical } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export interface GuideSection {
   id: string;
@@ -29,8 +30,6 @@ export function GuideContent({
   faqs = [],
   relatedLinks = [],
 }: GuideContentProps) {
-  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
-
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -38,7 +37,7 @@ export function GuideContent({
     description: description,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": canonicalPath,
+      "@id": buildCanonical(canonicalPath),
     },
     author: {
       "@type": "Organization",
@@ -68,10 +67,6 @@ export function GuideContent({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -158,8 +153,11 @@ export function GuideContent({
               {relatedLinks.map((link) => {
                 const isExternal = (() => {
                   try {
-                    const url = new URL(link.href, "https://taxcalcbase.com");
-                    return url.origin !== "https://taxcalcbase.com";
+                    const url = new URL(link.href, SITE_URL);
+                    return (
+                      url.host !== "www.taxcalcbase.com" &&
+                      url.host !== "taxcalcbase.com"
+                    );
                   } catch {
                     return true;
                   }

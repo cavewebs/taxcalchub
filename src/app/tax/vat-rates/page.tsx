@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonical } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
@@ -11,12 +11,12 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { vatRates } from "@/data/vat-rates";
 import { formatPercent } from "@/lib/formatting";
 
-export const metadata: Metadata = {
-  title: "VAT Rates by Country \u2013 Complete Global VAT Rate List",
+export const metadata: Metadata = pageMetadata({
+  title: "VAT Rates by Country 2026",
   description:
-    "Browse up-to-date VAT and GST rates for countries worldwide. View standard and reduced rates, and link to country-specific VAT calculators.",
-  alternates: { canonical: buildCanonical("/tax/vat-rates") },
-};
+    "Standard and reduced VAT and GST rates for 26 countries, with a calculator for each rate and the official source on the page.",
+  path: "/tax/vat-rates",
+});
 
 const faqs = [
   {

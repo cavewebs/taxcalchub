@@ -83,6 +83,55 @@ export function isIndexNowSuccess(status: number): boolean {
   return status === 200 || status === 202;
 }
 
+/** Backoff after each 403 before the next POST. Persistent 403 then fails. */
+export const INDEXNOW_403_BACKOFF_MS = [30_000, 60_000, 120_000] as const;
+
 export function isIndexNowRetryable(status: number): boolean {
-  return status === 429 || status >= 500;
+  return status === 403 || status === 429 || status >= 500;
+}
+
+/**
+ * Delay before the next attempt after `failureIndex` failed POSTs (0-based).
+ * 403 uses 30s / 60s / 120s. 429 and 5xx use 4s, 8s, 16s. null means stop.
+ */
+export function indexNowRetryDelayMs(
+  status: number,
+  failureIndex: number
+): number | null {
+  if (status === 403) {
+    return INDEXNOW_403_BACKOFF_MS[failureIndex] ?? null;
+  }
+  if (status === 429 || status >= 500) {
+    if (failureIndex >= 3) return null;
+    return 4000 * 2 ** failureIndex;
+  }
+  return null;
+}
+
+export type IndexNowSubmitPlan =
+  | { mode: "full"; urls: string[] }
+  | { mode: "diff"; urls: string[] }
+  | { mode: "seed"; urls: [] };
+
+/**
+ * With no previous snapshot, default is seed (treat the live sitemap as already
+ * submitted). Use `full` to POST every URL. The first production run of #13
+ * POSTed 275 URLs and got 403; a later manual POST succeeded, so a missing
+ * snapshot must not mass-resubmit.
+ */
+export function planIndexNowSubmit(
+  current: SitemapEntry[],
+  previous: IndexNowState | null,
+  full: boolean
+): IndexNowSubmitPlan {
+  if (full) {
+    return { mode: "full", urls: current.map((entry) => entry.loc) };
+  }
+  if (!previous) {
+    return { mode: "seed", urls: [] };
+  }
+  return {
+    mode: "diff",
+    urls: diffSitemap(current, previous).map((entry) => entry.loc),
+  };
 }

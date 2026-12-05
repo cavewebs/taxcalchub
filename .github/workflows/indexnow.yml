@@ -1,3 +1,8 @@
+# IndexNow after Vercel Production deploys.
+# deployment_status is not tied to a branch/tag ref, so actions/cache cannot
+# restore or save. The sitemap snapshot is an artifact from the last successful
+# run of this workflow (commit-free). First run with no artifact seeds the live
+# sitemap as already submitted and POSTs nothing.
 name: IndexNow
 
 on:
@@ -26,28 +31,42 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: write
     steps:
-      - name: Checkout deployed SHA
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v6
         with:
           ref: ${{ github.event.deployment.sha || github.sha }}
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
-          cache: npm
 
       - name: Install
         run: npm ci
 
-      - name: Restore previous sitemap snapshot
-        uses: actions/cache@v4
-        with:
-          path: .indexnow-state.json
-          key: indexnow-state-${{ github.run_id }}
-          restore-keys: |
-            indexnow-state-
+      - name: Restore snapshot from last successful run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=indexnow-state&per_page=30" \
+            --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | reverse | .[0].id // empty')"
+          if [ -z "${artifact_id}" ]; then
+            echo "No previous indexnow-state artifact; the script will seed the live sitemap."
+            exit 0
+          fi
+          echo "Downloading artifact ${artifact_id}"
+          curl -fsSL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
+            -o /tmp/indexnow-state.zip
+          unzip -o /tmp/indexnow-state.zip -d .
+          test -f .indexnow-state.json
+          echo "Restored .indexnow-state.json"
 
       - name: Submit to IndexNow
         env:
@@ -58,3 +77,12 @@ jobs:
           else
             npm run indexnow
           fi
+
+      - name: Upload snapshot for the next run
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: indexnow-state
+          path: .indexnow-state.json
+          retention-days: 90
+          if-no-files-found: error

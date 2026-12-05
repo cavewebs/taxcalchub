@@ -8,9 +8,13 @@ import {
   chunkUrls,
   describeIndexNowStatus,
   diffSitemap,
+  INDEXNOW_403_BACKOFF_MS,
   indexNowPayload,
+  indexNowRetryDelayMs,
+  isIndexNowRetryable,
   isIndexNowSuccess,
   parseSitemapXml,
+  planIndexNowSubmit,
   stateFromEntries,
 } from "./indexnow";
 
@@ -95,5 +99,61 @@ describe("IndexNow payload and batches", () => {
     expect(describeIndexNowStatus(403)).toBe("key invalid");
     expect(describeIndexNowStatus(422)).toBe("host mismatch");
     expect(describeIndexNowStatus(429)).toBe("rate limited");
+  });
+});
+
+describe("IndexNow retries", () => {
+  it("retries 403 at 30s, 60s, 120s then stops", () => {
+    expect(INDEXNOW_403_BACKOFF_MS).toEqual([30_000, 60_000, 120_000]);
+    expect(isIndexNowRetryable(403)).toBe(true);
+    expect(indexNowRetryDelayMs(403, 0)).toBe(30_000);
+    expect(indexNowRetryDelayMs(403, 1)).toBe(60_000);
+    expect(indexNowRetryDelayMs(403, 2)).toBe(120_000);
+    expect(indexNowRetryDelayMs(403, 3)).toBeNull();
+  });
+
+  it("does not retry 422 host mismatch", () => {
+    expect(indexNowRetryDelayMs(422, 0)).toBeNull();
+  });
+
+  it("retries 429 at 4s, 8s, 16s then stops", () => {
+    expect(indexNowRetryDelayMs(429, 0)).toBe(4000);
+    expect(indexNowRetryDelayMs(429, 1)).toBe(8000);
+    expect(indexNowRetryDelayMs(429, 2)).toBe(16000);
+    expect(indexNowRetryDelayMs(429, 3)).toBeNull();
+  });
+});
+
+describe("planIndexNowSubmit", () => {
+  const current = [
+    { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05" },
+    { loc: "https://www.taxcalcbase.com/about/", lastmod: "2026-01-01" },
+  ];
+
+  it("seeds the live sitemap when there is no snapshot (no mass resubmit)", () => {
+    expect(planIndexNowSubmit(current, null, false)).toEqual({
+      mode: "seed",
+      urls: [],
+    });
+  });
+
+  it("submits every URL only when full is set", () => {
+    const plan = planIndexNowSubmit(current, null, true);
+    expect(plan.mode).toBe("full");
+    expect(plan.urls).toEqual([
+      "https://www.taxcalcbase.com/",
+      "https://www.taxcalcbase.com/about/",
+    ]);
+  });
+
+  it("diffs against a previous snapshot", () => {
+    const previous = stateFromEntries([
+      { loc: "https://www.taxcalcbase.com/", lastmod: "2026-12-05" },
+    ]);
+    const plan = planIndexNowSubmit(current, previous, false);
+    expect(plan).toEqual({
+      mode: "diff",
+      urls: ["https://www.taxcalcbase.com/about/"],
+    });
   });
 });

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { calculateVAT } from "@/lib/calculators";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
+import { formatLocaleMoney, formatLocalePercent } from "@/lib/i18n-format";
 import { buildQuery, finiteNumber, useQueryDefaults, useShareQuery } from "@/lib/use-share-query";
 import CopyLink from "@/components/calc/CopyLink";
 import {
@@ -15,11 +16,72 @@ import {
 interface VATCalculatorProps {
   defaultRate?: number;
   currencySymbol?: string;
+  currency?: string;
+  locale?: "en" | "pt-BR" | "de";
 }
+
+const COPY = {
+  en: {
+    amountAdd: "Amount before VAT",
+    amountRemove: "Amount including VAT",
+    rate: "VAT rate (%)",
+    calculation: "Calculation",
+    add: "Add VAT to a net amount",
+    remove: "Remove VAT from a gross amount",
+    empty: "Enter an amount and a rate to see the VAT breakdown.",
+    grossTotal: "Gross total",
+    netAmount: "Net amount",
+    vatAt: (rate: string) => `VAT at ${rate}`,
+    vatIs: (rate: string, vat: string) => `VAT at ${rate} is ${vat}`,
+    grossAmount: "Gross amount",
+    addNote: "Gross = net × (1 + rate).",
+    removeNote:
+      "Net = gross ÷ (1 + rate), which is not the same as taking the rate off the gross.",
+    copy: "Copy result link",
+  },
+  "pt-BR": {
+    amountAdd: "Valor sem imposto",
+    amountRemove: "Valor com imposto",
+    rate: "Alíquota (%)",
+    calculation: "Cálculo",
+    add: "Somar o imposto a um valor líquido",
+    remove: "Tirar o imposto de um valor bruto",
+    empty: "Informe um valor e uma alíquota para ver o resultado.",
+    grossTotal: "Total com imposto",
+    netAmount: "Valor sem imposto",
+    vatAt: (rate: string) => `Imposto a ${rate}`,
+    vatIs: (rate: string, vat: string) => `O imposto a ${rate} é ${vat}`,
+    grossAmount: "Valor com imposto",
+    addNote: "Bruto = líquido × (1 + alíquota).",
+    removeNote:
+      "Líquido = bruto ÷ (1 + alíquota). Não é o mesmo que descontar a alíquota do bruto.",
+    copy: "Copiar link do resultado",
+  },
+  de: {
+    amountAdd: "Betrag ohne Umsatzsteuer",
+    amountRemove: "Betrag einschließlich Umsatzsteuer",
+    rate: "Umsatzsteuersatz (%)",
+    calculation: "Berechnung",
+    add: "USt auf einen Nettobetrag aufschlagen",
+    remove: "USt aus einem Bruttobetrag herausrechnen",
+    empty: "Betrag und Satz eingeben, um die Aufschlüsselung zu sehen.",
+    grossTotal: "Bruttobetrag",
+    netAmount: "Nettobetrag",
+    vatAt: (rate: string) => `USt ${rate}`,
+    vatIs: (rate: string, vat: string) => `USt ${rate} beträgt ${vat}`,
+    grossAmount: "Bruttobetrag",
+    addNote: "Brutto = Netto × (1 + Satz).",
+    removeNote:
+      "Netto = Brutto ÷ (1 + Satz). Das ist nicht dasselbe wie den Satz vom Brutto abzuziehen.",
+    copy: "Link zum Ergebnis kopieren",
+  },
+} as const;
 
 export default function VATCalculator({
   defaultRate = 20,
   currencySymbol = "$",
+  currency,
+  locale = "en",
 }: VATCalculatorProps) {
   const [amount, setAmount] = useState("1000");
   const [rate, setRate] = useState(String(defaultRate));
@@ -57,12 +119,22 @@ export default function VATCalculator({
     })
   );
 
+  const t = COPY[locale];
+  const money = (value: number) =>
+    currency && locale !== "en"
+      ? formatLocaleMoney(value, locale, currency)
+      : formatCurrency(value, currencySymbol);
+  const percent = (value: number) =>
+    locale === "en"
+      ? formatPercent(value)
+      : formatLocalePercent(value, locale);
+
   return (
     <div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="vat-amount" className="field-label">
-            {mode === "add" ? "Amount before VAT" : "Amount including VAT"}
+            {mode === "add" ? t.amountAdd : t.amountRemove}
           </label>
           <input
             id="vat-amount"
@@ -79,7 +151,7 @@ export default function VATCalculator({
 
         <div>
           <label htmlFor="vat-rate" className="field-label">
-            VAT rate (%)
+            {t.rate}
           </label>
           <input
             id="vat-rate"
@@ -96,12 +168,12 @@ export default function VATCalculator({
         </div>
 
         <fieldset className="sm:col-span-2">
-          <legend className="field-label">Calculation</legend>
+          <legend className="field-label">{t.calculation}</legend>
           <div className="flex flex-wrap gap-2">
             {(
               [
-                { value: "add", label: "Add VAT to a net amount" },
-                { value: "remove", label: "Remove VAT from a gross amount" },
+                { value: "add", label: t.add },
+                { value: "remove", label: t.remove },
               ] as const
             ).map((option) => (
               <label
@@ -130,34 +202,30 @@ export default function VATCalculator({
 
       {!result ? (
         <p className="mt-6 border-t border-hairline pt-5 text-sm text-muted-foreground" aria-live="polite">
-          Enter an amount and a rate to see the VAT breakdown.
+          {t.empty}
         </p>
       ) : (
         <ResultShell>
           <ResultHeadline
-            label={mode === "add" ? "Gross total" : "Net amount"}
-            value={formatCurrency(mode === "add" ? result.gross : result.net, currencySymbol)}
-            note={`VAT at ${formatPercent(parsedRate)} is ${formatCurrency(result.vat, currencySymbol)}`}
-            action={<CopyLink label="Copy result link" />}
+            label={mode === "add" ? t.grossTotal : t.netAmount}
+            value={money(mode === "add" ? result.gross : result.net)}
+            note={t.vatIs(percent(parsedRate), money(result.vat))}
+            action={<CopyLink label={t.copy} />}
           />
 
           <ResultRows
             rows={[
-              { label: "Net amount", value: formatCurrency(result.net, currencySymbol) },
+              { label: t.netAmount, value: money(result.net) },
               {
-                label: `VAT at ${formatPercent(parsedRate)}`,
-                value: formatCurrency(result.vat, currencySymbol),
+                label: t.vatAt(percent(parsedRate)),
+                value: money(result.vat),
                 emphasis: true,
               },
-              { label: "Gross amount", value: formatCurrency(result.gross, currencySymbol) },
+              { label: t.grossAmount, value: money(result.gross) },
             ]}
           />
 
-          <ResultNote>
-            {mode === "add"
-              ? "Gross = net × (1 + rate)."
-              : "Net = gross ÷ (1 + rate), which is not the same as taking the rate off the gross."}
-          </ResultNote>
+          <ResultNote>{mode === "add" ? t.addNote : t.removeNote}</ResultNote>
         </ResultShell>
       )}
     </div>

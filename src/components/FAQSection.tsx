@@ -5,18 +5,28 @@ interface FAQ {
 
 interface FAQSectionProps {
   faqs: FAQ[];
+  heading?: string;
+  inLanguage?: string;
+  countLabel?: string;
 }
 
-export default function FAQSection({ faqs }: FAQSectionProps) {
+export default function FAQSection({
+  faqs,
+  heading = "Frequently asked questions",
+  inLanguage,
+  countLabel,
+}: FAQSectionProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(inLanguage ? { inLanguage } : {}),
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: {
         "@type": "Answer",
         text: faq.answer,
+        ...(inLanguage ? { inLanguage } : {}),
       },
     })),
   };
@@ -25,10 +35,10 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
     <section className="mt-10">
       <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-hairline pb-2">
         <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink">
-          Frequently asked questions
+          {heading}
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground tnum">
-          {faqs.length} answers
+          {countLabel ?? `${faqs.length} answers`}
         </span>
       </div>
 
